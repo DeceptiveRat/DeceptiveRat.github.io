@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DeceptiveRat // Seungsu Kim — DFIR &amp; OS Internals</title>
+  <title>DeceptiveRat — Seungsu Kim</title>
   <meta
     name="description"
-    content="Seungsu Kim (DeceptiveRat) — Digital Forensics, OS Internals, Memory Analysis, Malware Research, and Systems Security."
+    content="Seungsu Kim (DeceptiveRat) — File System Forensics, Memory Forensics, Malware Analysis, OS Internals."
   />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -18,47 +18,45 @@
 </head>
 <body>
   <div class="layout">
-    <!-- Sticky Left Sidebar Dossier -->
-    <aside class="sidebar" aria-label="Profile dossier">
+    <!-- Sticky Left Sidebar -->
+    <aside class="sidebar" aria-label="Profile sidebar">
       <div class="sidebar-top">
         <div class="handle-row">
-          <span class="handle">// DECEPTIVERAT</span>
+          <span class="handle">deceptiverat.github.io</span>
           <button
             id="theme-toggle"
             class="icon-btn"
             type="button"
             aria-label="Toggle color theme"
-            title="Toggle Dark / Light Mode"
           >
             <span id="theme-label">LIGHT</span>
           </button>
         </div>
 
         <h1 class="name">Seungsu Kim</h1>
-        <p class="role">Digital Forensics, OS Internals &amp; Systems Security</p>
-        <p class="bio">
-          Focused on byte-level artifact verification, file system and memory forensics,
-          malware internals, and reproducible DFIR tooling.
-        </p>
+        <p class="role">DFIR · OS Internals · Malware Analysis</p>
 
-        <div class="meta-pills">
-          <span class="meta-pill">Seoul, KR</span>
-          <span class="meta-pill">BoB 15th DF</span>
-          <span class="meta-pill">EN · KR · DE</span>
-        </div>
+        <dl class="side-meta">
+          <dt>LOC</dt>
+          <dd>Seoul, KR</dd>
+          <dt>TRACK</dt>
+          <dd>BoB 15th (DF)</dd>
+          <dt>LANG</dt>
+          <dd>KR · EN · DE</dd>
+        </dl>
 
         <nav class="side-nav" aria-label="Section navigation">
-          <a href="#about" class="nav-link active" data-section="about">
-            <span class="nav-idx">01</span> About
+          <a href="#profile" class="nav-link active" data-section="profile">
+            <span class="nav-idx">01</span> Profile
           </a>
-          <a href="#work" class="nav-link" data-section="work">
-            <span class="nav-idx">02</span> Selected Work
+          <a href="#projects" class="nav-link" data-section="projects">
+            <span class="nav-idx">02</span> Projects
           </a>
-          <a href="#stack" class="nav-link" data-section="stack">
-            <span class="nav-idx">03</span> Technical Stack
+          <a href="#capabilities" class="nav-link" data-section="capabilities">
+            <span class="nav-idx">03</span> Capabilities
           </a>
-          <a href="#experience" class="nav-link" data-section="experience">
-            <span class="nav-idx">04</span> Experience
+          <a href="#background" class="nav-link" data-section="background">
+            <span class="nav-idx">04</span> Background
           </a>
         </nav>
       </div>
@@ -71,7 +69,7 @@
             rel="noopener noreferrer"
             class="action-btn primary"
           >
-            GitHub ↗
+            github/DeceptiveRat ↗
           </a>
           <button
             id="copy-email"
@@ -79,79 +77,62 @@
             class="action-btn"
             data-email="0101087ssk@gmail.com"
           >
-            Copy Email
+            0101087ssk@gmail.com [copy]
           </button>
         </div>
-        <p class="email-display">0101087ssk@gmail.com</p>
       </div>
     </aside>
 
-    <!-- Scrollable Right Main Column -->
+    <!-- Main Column -->
     <main class="content">
-      <!-- 01. About -->
-      <section id="about" class="section">
+      <!-- 01. Profile Spec -->
+      <section id="profile" class="section">
         <div class="section-header">
-          <span class="section-code">01 // ABOUT</span>
-          <h2>Evidence at the System Boundary</h2>
+          <span class="section-code">01 / PROFILE</span>
+          <h2>Technical Scope</h2>
         </div>
 
-        <p class="lead">
-          Ground truth does not live in abstract logs—it lives at the lowest layers of the
-          operating system. Rather than treating automated forensic suites as black boxes,
-          I verify findings against raw filesystem structures, volatile memory layouts, and
-          kernel-level traces, writing custom parsers and analysis harnesses when existing
-          tools fall short.
-        </p>
-
-        <div class="pillars-grid">
-          <div class="pillar-card">
-            <span class="pillar-label">VERIFICATION</span>
-            <h3>Byte-Level Proof</h3>
-            <p>
-              Validate claims directly against raw hex dumps, on-disk metadata structures,
-              and memory pools instead of trusting surface-level tool output.
-            </p>
+        <dl class="spec-table">
+          <div class="spec-row">
+            <dt>Focus</dt>
+            <dd>File System Forensics, Memory Forensics, Malware Analysis, Windows/Linux Internals, DFIR</dd>
           </div>
-          <div class="pillar-card">
-            <span class="pillar-label">CORRELATION</span>
-            <h3>Full Causal Chains</h3>
-            <p>
-              Reconstruct multi-host intrusions by aligning Linux logs, Windows EVTX,
-              filesystem journals, execution artifacts, and volatile state into one timeline.
-            </p>
+          <div class="spec-row">
+            <dt>Artifacts</dt>
+            <dd>
+              <code>$MFT</code> <code>$UsnJrnl</code> <code>$LogFile</code> <code>EXT4</code>
+              <code>XFS</code> <code>FAT</code> <code>EVTX</code> <code>Prefetch</code>
+              <code>Amcache</code> <code>Shimcache</code> <code>SRUM</code> <code>Registry</code>
+            </dd>
           </div>
-          <div class="pillar-card">
-            <span class="pillar-label">ENGINEERING</span>
-            <h3>Contract-Driven Tooling</h3>
-            <p>
-              Build deterministic Python/C parsers, isolated execution sandboxes, and
-              structured technical documentation across 800+ research notes.
-            </p>
+          <div class="spec-row">
+            <dt>Code</dt>
+            <dd><code>C</code> <code>Python</code> <code>PowerShell</code> <code>Bash</code> <code>x86/x64 ASM</code></dd>
           </div>
-        </div>
+          <div class="spec-row">
+            <dt>Current</dt>
+            <dd>Best of the Best (BoB) 15th DF Track · HSPACE DF Lab · Gachon Univ. Software Engineering</dd>
+          </div>
+          <div class="spec-row">
+            <dt>Languages</dt>
+            <dd>Korean (Native) · English (Fluent) · German (Conversational)</dd>
+          </div>
+        </dl>
       </section>
 
-      <!-- 02. Selected Work -->
-      <section id="work" class="section">
+      <!-- 02. Projects -->
+      <section id="projects" class="section">
         <div class="section-header section-header-row">
           <div>
-            <span class="section-code">02 // SELECTED WORK</span>
-            <h2>Research, Investigations &amp; Systems</h2>
+            <span class="section-code">02 / PROJECTS</span>
+            <h2>Research &amp; Engineering</h2>
           </div>
 
-          <div class="filter-bar" role="group" aria-label="Filter projects by category">
-            <button class="filter-btn active" type="button" data-filter="all" aria-pressed="true">
-              All
-            </button>
-            <button class="filter-btn" type="button" data-filter="forensics" aria-pressed="false">
-              Forensics
-            </button>
-            <button class="filter-btn" type="button" data-filter="malware" aria-pressed="false">
-              Malware / RE
-            </button>
-            <button class="filter-btn" type="button" data-filter="systems" aria-pressed="false">
-              Systems
-            </button>
+          <div class="filter-bar" role="group" aria-label="Filter projects">
+            <button class="filter-btn active" type="button" data-filter="all" aria-pressed="true">all</button>
+            <button class="filter-btn" type="button" data-filter="forensics" aria-pressed="false">forensics</button>
+            <button class="filter-btn" type="button" data-filter="malware" aria-pressed="false">malware/re</button>
+            <button class="filter-btn" type="button" data-filter="systems" aria-pressed="false">systems</button>
           </div>
         </div>
 
@@ -159,47 +140,43 @@
           <!-- Card 1 -->
           <article class="project-card" data-categories="forensics systems">
             <div class="card-top">
-              <span class="card-domain">PROVENANCE · BOB 15TH</span>
-              <span class="status-badge private">Private Research</span>
+              <span class="card-domain">PROVENANCE / BOB 15TH</span>
+              <span class="status-badge private">private</span>
             </div>
             <h3>AI Coding Agent Forensic Provenance</h3>
-            <p>
-              Led the architecture and development of a forensic pipeline extracting local
-              AI coding agent artifacts, enriching them with host OS evidence, and modeling
-              prompt-to-system-change lineage in Neo4j alongside a privacy-preserving DLP
-              masking layer.
-            </p>
+            <ul class="card-bullets">
+              <li>Parses local execution artifacts across Claude Code, Cursor, Codex, and Antigravity.</li>
+              <li>Correlates agent activity with host OS evidence (<code>$MFT</code>, <code>$UsnJrnl</code>, <code>Prefetch</code>, <code>SRUM</code>, <code>EVTX</code>, <code>Amcache</code>).</li>
+              <li>Models prompt-to-system-change graphs in Neo4j with a DLP masking layer for external LLM queries.</li>
+            </ul>
             <div class="tag-list">
-              <span>Neo4j</span>
-              <span>$MFT / $UsnJrnl</span>
-              <span>EVTX / SRUM</span>
-              <span>DLP Masking</span>
               <span>Python</span>
+              <span>Neo4j</span>
+              <span>OS Artifacts</span>
+              <span>DLP</span>
             </div>
             <div class="card-footer">
-              <span class="footer-note">Ongoing BoB 15th Track Project</span>
+              <span class="footer-note">BoB 15th track project (unpublished)</span>
             </div>
           </article>
 
           <!-- Card 2 -->
           <article class="project-card" data-categories="forensics">
             <div class="card-top">
-              <span class="card-domain">INCIDENT RESPONSE · HSPACE DF LAB</span>
-              <span class="status-badge public">Public Write-up</span>
+              <span class="card-domain">INCIDENT RESPONSE / HSPACE DF LAB</span>
+              <span class="status-badge public">public</span>
             </div>
-            <h3>Enterprise AD Intrusion &amp; Disk Reconstruction</h3>
-            <p>
-              Built a realistic Active Directory, MSSQL, and Linux Apache lab with Python
-              IP-aliasing traffic simulation, then reconstructed the full attack chain
-              (webshell, GodPotato, LSASS dump, SMB exfiltration) directly from raw disk
-              images and NTFS journals.
-            </p>
+            <h3>AD Intrusion Lab &amp; Disk Reconstruction</h3>
+            <ul class="card-bullets">
+              <li>Built Linux Apache &amp; client hosts with Python IP-aliasing traffic scripts and <code>journald</code>/<code>syslog</code> tuning.</li>
+              <li>Extracted compressed web logs via <code>fls</code>/<code>icat</code>; correlated MSSQL Sysmon &amp; Security EVTX (ID 4720).</li>
+              <li>Recovered deleted GodPotato/Mimikatz traces, LSASS dump, and SMB exfil via <code>$MFT</code>, <code>$UsnJrnl</code>, and <code>$LogFile</code>.</li>
+            </ul>
             <div class="tag-list">
-              <span>Active Directory</span>
-              <span>$MFT</span>
-              <span>$UsnJrnl</span>
-              <span>$LogFile</span>
-              <span>Sysmon EVTX</span>
+              <span>AD / SMB</span>
+              <span>NTFS Journals</span>
+              <span>EvtxECmd</span>
+              <span>MFTECmd</span>
             </div>
             <div class="card-footer">
               <a
@@ -208,7 +185,7 @@
                 rel="noopener noreferrer"
                 class="card-link"
               >
-                Read in Study_Blog →
+                github.com/DeceptiveRat/Study_Blog →
               </a>
             </div>
           </article>
@@ -216,22 +193,21 @@
           <!-- Card 3 -->
           <article class="project-card" data-categories="forensics systems">
             <div class="card-top">
-              <span class="card-domain">FILE SYSTEM INTERNALS</span>
-              <span class="status-badge public">Public Research</span>
+              <span class="card-domain">FILE SYSTEMS / PARSING &amp; CARVING</span>
+              <span class="status-badge public">public</span>
             </div>
-            <h3>Low-Level Filesystem Parsing &amp; Carving</h3>
-            <p>
-              Implemented custom Python tools directly against filesystem specs: an XFS
-              superblock parser with CRC endianness verification and inode slack inspection,
-              EXT4 extent-tree and NTFS data-run carvers, FAT deleted recovery,
-              timestomping/wiping detection, and Petya MBR recovery.
-            </p>
+            <h3>Custom Filesystem Parsers &amp; Anti-Forensics</h3>
+            <ul class="card-bullets">
+              <li>Python XFS superblock parser with CRC endianness verification and inode slack inspection.</li>
+              <li>Fragmentation-aware carving across EXT4 extent trees, NTFS data runs, and FAT clusters.</li>
+              <li>NTFS <code>$SI</code> vs. <code>$FN</code> timestomping &amp; wiping detection; Petya MBR / fake CHKDSK recovery analysis.</li>
+            </ul>
             <div class="tag-list">
               <span>NTFS</span>
               <span>EXT4</span>
               <span>XFS</span>
               <span>FAT</span>
-              <span>Anti-Forensics</span>
+              <span>Python</span>
             </div>
             <div class="card-footer">
               <a
@@ -240,7 +216,7 @@
                 rel="noopener noreferrer"
                 class="card-link"
               >
-                Explore Study_Blog →
+                github.com/DeceptiveRat/Study_Blog →
               </a>
             </div>
           </article>
@@ -248,20 +224,18 @@
           <!-- Card 4 -->
           <article class="project-card" data-categories="forensics malware">
             <div class="card-top">
-              <span class="card-domain">MEMORY FORENSICS</span>
-              <span class="status-badge public">Public Write-ups</span>
+              <span class="card-domain">MEMORY FORENSICS / STUDY_BLOG</span>
+              <span class="status-badge public">public</span>
             </div>
-            <h3>Volatile Heap Carving &amp; Keylogger Analysis</h3>
-            <p>
-              Authored deep-dive memory analysis studies tracing a downloader and
-              <code>SetWindowsHookEx</code> keylogger via Volatility 3 and IAT inspection,
-              carving unsaved Notepad text and Ctrl+Z undo buffers from raw heap memory,
-              and mapping KakaoTalk desktop volatile states.
-            </p>
+            <h3>Volatility 3 &amp; Raw Heap Analysis</h3>
+            <ul class="card-bullets">
+              <li>Traced a downloader and <code>SetWindowsHookExA</code> keylogger via Volatility 3, IAT references, and entry points.</li>
+              <li>Carved unsaved Notepad buffers and mapped Ctrl+Z undo state layouts directly in process memory.</li>
+              <li>Analyzed KakaoTalk desktop volatile artifacts across sequential memory snapshots.</li>
+            </ul>
             <div class="tag-list">
               <span>Volatility 3</span>
               <span>Heap Carving</span>
-              <span>IAT / Entry Point</span>
               <span>Windows Internals</span>
             </div>
             <div class="card-footer">
@@ -271,7 +245,7 @@
                 rel="noopener noreferrer"
                 class="card-link"
               >
-                View Memory Posts →
+                github.com/DeceptiveRat/Study_Blog →
               </a>
             </div>
           </article>
@@ -279,19 +253,19 @@
           <!-- Card 5 -->
           <article class="project-card" data-categories="malware">
             <div class="card-top">
-              <span class="card-domain">MALWARE &amp; RE · PAY1OAD</span>
-              <span class="status-badge public">Public Repo</span>
+              <span class="card-domain">MALWARE &amp; RE / PAY1OAD</span>
+              <span class="status-badge public">public</span>
             </div>
-            <h3>Malware Internals &amp; Reverse Engineering Lab</h3>
-            <p>
-              Four-month hands-on research track dissecting PE internals, x86/x64 assembly,
-              API hooking, DLL injection, direct syscalls, and anti-analysis techniques,
-              culminating in controlled team malware development and static/dynamic triage.
-            </p>
+            <h3>Malware Internals &amp; Binary Analysis</h3>
+            <ul class="card-bullets">
+              <li>Implemented API hooking, DLL injection, direct syscalls, and anti-analysis checks in C.</li>
+              <li>Static and dynamic triage of Windows PE binaries using x86/x64 assembly and Ghidra.</li>
+              <li>4-month build-and-analyze project covering Windows API execution paths.</li>
+            </ul>
             <div class="tag-list">
               <span>C</span>
-              <span>x86/x64 ASM</span>
               <span>PE Format</span>
+              <span>x86/x64 ASM</span>
               <span>Direct Syscalls</span>
               <span>Ghidra</span>
             </div>
@@ -302,7 +276,7 @@
                 rel="noopener noreferrer"
                 class="card-link"
               >
-                View malware-dev →
+                github.com/DeceptiveRat/malware-dev →
               </a>
             </div>
           </article>
@@ -310,21 +284,20 @@
           <!-- Card 6 -->
           <article class="project-card" data-categories="systems forensics">
             <div class="card-top">
-              <span class="card-domain">TOOLING &amp; DETECTION</span>
-              <span class="status-badge public">Selected Repos</span>
+              <span class="card-domain">SYSTEMS &amp; DETECTION</span>
+              <span class="status-badge public">selected</span>
             </div>
-            <h3>Sandboxed Harnesses, C Sniffer &amp; SOC Lab</h3>
-            <p>
-              Built an isolated Docker multi-agent harness (<code>agent-board</code>) with
-              host-allowlist proxying and adversarial sabotage tests, a custom C packet
-              sniffer for protocol inspection, and led Pay1oad's SOC detection curriculum
-              (Project MVP Award).
-            </p>
+            <h3>agent-board, C Packet Sniffer &amp; SOC Lab</h3>
+            <ul class="card-bullets">
+              <li><code>agent-board</code>: Docker-sandboxed multi-agent runner with host-allowlist proxy (<code>proxy.py</code>) and <code>sabotage.py</code> test harness.</li>
+              <li>C packet sniffer: raw capture and protocol parsing built in C.</li>
+              <li>Pay1oad SOC Lab (Project MVP): ELK, Suricata, Zeek, and MITRE ATT&amp;CK curriculum.</li>
+            </ul>
             <div class="tag-list">
               <span>C</span>
               <span>Docker</span>
               <span>ELK / Suricata / Zeek</span>
-              <span>MITRE ATT&amp;CK</span>
+              <span>Python</span>
             </div>
             <div class="card-footer">
               <a
@@ -333,38 +306,38 @@
                 rel="noopener noreferrer"
                 class="card-link"
               >
-                SOC Curriculum →
+                github.com/DeceptiveRat/LogOn_learning_material →
               </a>
             </div>
           </article>
         </div>
       </section>
 
-      <!-- 03. Technical Stack -->
-      <section id="stack" class="section">
+      <!-- 03. Capabilities -->
+      <section id="capabilities" class="section">
         <div class="section-header">
-          <span class="section-code">03 // TECHNICAL STACK</span>
-          <h2>Domain Capabilities</h2>
+          <span class="section-code">03 / CAPABILITIES</span>
+          <h2>Technical Stack</h2>
         </div>
 
         <div class="stack-grid">
           <div class="stack-card">
-            <h3>Disk &amp; File Systems</h3>
+            <h3>File Systems &amp; Disk</h3>
             <div class="tag-list">
               <span>NTFS ($MFT, $UsnJrnl, $LogFile, ADS)</span>
               <span>EXT4 Extent Trees</span>
-              <span>XFS Superblocks &amp; Slack</span>
-              <span>FAT Recovery</span>
+              <span>XFS Superblocks / Slack</span>
+              <span>FAT</span>
               <span>Timestomping Detection</span>
-              <span>Custom Carving</span>
+              <span>File Carving</span>
             </div>
           </div>
 
           <div class="stack-card">
-            <h3>Memory &amp; OS Artifacts</h3>
+            <h3>Memory &amp; Host Artifacts</h3>
             <div class="tag-list">
               <span>Volatility 3</span>
-              <span>Raw Heap / Buffer Analysis</span>
+              <span>Heap / Buffer Carving</span>
               <span>Prefetch</span>
               <span>Amcache / Shimcache</span>
               <span>SRUM</span>
@@ -376,7 +349,7 @@
           <div class="stack-card">
             <h3>Malware &amp; Reverse Engineering</h3>
             <div class="tag-list">
-              <span>PE File Format</span>
+              <span>PE Internals</span>
               <span>x86/x64 Assembly</span>
               <span>Windows API</span>
               <span>API Hooking</span>
@@ -388,12 +361,12 @@
           </div>
 
           <div class="stack-card">
-            <h3>Systems, Detection &amp; Code</h3>
+            <h3>Systems, Network &amp; Detection</h3>
             <div class="tag-list">
               <span>C</span>
               <span>Python</span>
               <span>PowerShell</span>
-              <span>Bash / Linux Internals</span>
+              <span>Bash / Linux</span>
               <span>Docker</span>
               <span>Neo4j</span>
               <span>ELK / Suricata / Zeek</span>
@@ -403,11 +376,11 @@
         </div>
       </section>
 
-      <!-- 04. Experience & Education -->
-      <section id="experience" class="section">
+      <!-- 04. Background -->
+      <section id="background" class="section">
         <div class="section-header">
-          <span class="section-code">04 // EXPERIENCE &amp; EDUCATION</span>
-          <h2>Timeline</h2>
+          <span class="section-code">04 / BACKGROUND</span>
+          <h2>Experience &amp; Education</h2>
         </div>
 
         <div class="timeline">
@@ -415,11 +388,8 @@
             <div class="timeline-date">2026.07 – Present</div>
             <div class="timeline-body">
               <h3>Best of the Best (BoB) 15th — Digital Forensics Track</h3>
-              <p class="timeline-org">Korea Information Technology Research Institute (KITRI)</p>
-              <p>
-                Intensive track covering low-level NTFS/EXT4/XFS internals, memory forensics,
-                anti-forensics, and incident reconstruction. Leading a team project building
-                an AI coding agent forensic provenance graph platform.
+              <p class="timeline-desc">
+                NTFS/EXT4/XFS internals, memory forensics, anti-forensics, and AI coding agent provenance graph project.
               </p>
             </div>
           </div>
@@ -427,12 +397,9 @@
           <div class="timeline-item">
             <div class="timeline-date">2026</div>
             <div class="timeline-body">
-              <h3>Researcher — HSPACE Digital Forensics Lab</h3>
-              <p class="timeline-org">HSPACE</p>
-              <p>
-                Designed realistic multi-subnet intrusion environments (Active Directory,
-                MSSQL, Linux Apache) and conducted cross-host disk and log forensic
-                investigations.
+              <h3>HSPACE Digital Forensics Lab — Researcher</h3>
+              <p class="timeline-desc">
+                Enterprise AD/MSSQL/Linux intrusion lab construction and cross-host disk/event-log reconstruction.
               </p>
             </div>
           </div>
@@ -440,12 +407,9 @@
           <div class="timeline-item">
             <div class="timeline-date">2025.03 – 2025.12</div>
             <div class="timeline-body">
-              <h3>Project Lead &amp; MVP Award Recipient — Pay1oad</h3>
-              <p class="timeline-org">Gachon University Information Security Club</p>
-              <p>
-                Completed a 4-month malware analysis &amp; development track, then led the
-                club's SOC engineering project (ELK, Suricata, Zeek, MITRE ATT&amp;CK),
-                authoring internal training material and receiving the Project MVP Award.
+              <h3>Pay1oad (Gachon Univ. Security Club) — Project Lead · MVP Award</h3>
+              <p class="timeline-desc">
+                Malware analysis/dev track (2025.03–06) and SOC engineering track lead (2025.09–12; ELK, Suricata, Zeek, MITRE ATT&amp;CK).
               </p>
             </div>
           </div>
@@ -453,13 +417,8 @@
           <div class="timeline-item">
             <div class="timeline-date">2021.03 – Present</div>
             <div class="timeline-body">
-              <h3>B.S. in Software Engineering</h3>
-              <p class="timeline-org">Gachon University · GPA 4.25 / 4.5</p>
-              <p>
-                Core focus on computer security, operating systems, networks, and systems
-                programming. Fluent in Korean (native), English (native-level), and
-                conversational German.
-              </p>
+              <h3>Gachon University — B.S. Software Engineering</h3>
+              <p class="timeline-desc">GPA 4.25 / 4.5</p>
             </div>
           </div>
         </div>
@@ -467,13 +426,12 @@
 
       <footer class="site-footer">
         <span>DeceptiveRat.github.io</span>
-        <span>Plain HTML &amp; CSS · Zero Trackers</span>
+        <span>Static HTML/CSS</span>
       </footer>
     </main>
   </div>
 
   <script>
-    // 1. Dark / Light Theme Toggle (Dark default)
     const root = document.documentElement;
     const themeBtn = document.getElementById("theme-toggle");
     const themeLabel = document.getElementById("theme-label");
@@ -481,9 +439,7 @@
     function applyTheme(theme) {
       root.setAttribute("data-theme", theme);
       themeLabel.textContent = theme === "dark" ? "LIGHT" : "DARK";
-      try {
-        localStorage.setItem("deceptiverat-theme", theme);
-      } catch (_) {}
+      try { localStorage.setItem("deceptiverat-theme", theme); } catch (_) {}
     }
 
     try {
@@ -492,11 +448,9 @@
     } catch (_) {}
 
     themeBtn.addEventListener("click", () => {
-      const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
-      applyTheme(next);
+      applyTheme(root.getAttribute("data-theme") === "dark" ? "light" : "dark");
     });
 
-    // 2. Project Category Filtering
     const filterButtons = document.querySelectorAll(".filter-btn");
     const projectCards = document.querySelectorAll(".project-card");
 
@@ -504,35 +458,30 @@
       btn.addEventListener("click", () => {
         const filter = btn.dataset.filter;
         filterButtons.forEach((b) => {
-          const isActive = b === btn;
-          b.classList.toggle("active", isActive);
-          b.setAttribute("aria-pressed", String(isActive));
+          const active = b === btn;
+          b.classList.toggle("active", active);
+          b.setAttribute("aria-pressed", String(active));
         });
-
         projectCards.forEach((card) => {
           const cats = (card.dataset.categories || "").split(" ");
-          const show = filter === "all" || cats.includes(filter);
-          card.hidden = !show;
+          card.hidden = !(filter === "all" || cats.includes(filter));
         });
       });
     });
 
-    // 3. One-Click Email Copy
     const copyBtn = document.getElementById("copy-email");
     copyBtn.addEventListener("click", async () => {
       const email = copyBtn.dataset.email;
+      const original = copyBtn.textContent;
       try {
         await navigator.clipboard.writeText(email);
-        copyBtn.textContent = "Copied ✓";
-        setTimeout(() => {
-          copyBtn.textContent = "Copy Email";
-        }, 1800);
+        copyBtn.textContent = "copied to clipboard";
+        setTimeout(() => { copyBtn.textContent = original; }, 1600);
       } catch (_) {
         window.location.href = "mailto:" + email;
       }
     });
 
-    // 4. Sidebar Scroll-Spy Highlighting
     const navLinks = document.querySelectorAll(".nav-link");
     const sections = document.querySelectorAll("main .section");
 
@@ -547,7 +496,7 @@
           }
         });
       },
-      { rootMargin: "-25% 0px -60% 0px", threshold: 0 }
+      { rootMargin: "-20% 0px -65% 0px", threshold: 0 }
     );
 
     sections.forEach((sec) => observer.observe(sec));
