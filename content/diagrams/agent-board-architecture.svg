@@ -1,26 +1,26 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="640" viewBox="0 0 1200 640">
   <style>
-    .bg { fill: #13171f; }
-    .box { fill: #1b212b; stroke: #3c4657; stroke-width: 1.5; }
-    .key { fill: #1b212b; stroke: #d29922; stroke-width: 1.5; }
-    .net { fill: none; stroke: #58a6ff; stroke-width: 1.5; stroke-dasharray: 7 5; }
-    .t { font-family: "DejaVu Sans", sans-serif; font-size: 18px; font-weight: bold; fill: #e4e9f0; }
-    .s { font-family: "DejaVu Sans", sans-serif; font-size: 14px; fill: #8b94a3; }
-    .m { font-family: "DejaVu Sans Mono", monospace; font-size: 13px; fill: #c9d1dc; }
-    .label { font-family: "DejaVu Sans Mono", monospace; font-size: 13px; fill: #d29922; }
-    .netlabel { font-family: "DejaVu Sans Mono", monospace; font-size: 13px; fill: #58a6ff; }
-    .bad { font-family: "DejaVu Sans Mono", monospace; font-size: 13px; fill: #f0887e; }
-    .h { font-family: "DejaVu Sans Mono", monospace; font-size: 16px; fill: #d29922; }
-    .line { stroke: #8b94a3; stroke-width: 2; fill: none; marker-end: url(#arrow); }
-    .both { stroke: #8b94a3; stroke-width: 2; fill: none; marker-end: url(#arrow); marker-start: url(#arrow-start); }
-    .blocked { stroke: #f0887e; stroke-width: 2; fill: none; stroke-dasharray: 6 5; }
+    .bg { fill: #0f172a; }
+    .box { fill: #1e293b; stroke: #475569; stroke-width: 1.5; }
+    .key { fill: #1e293b; stroke: #22d3ee; stroke-width: 1.5; }
+    .net { fill: none; stroke: #7dd3fc; stroke-width: 1.5; stroke-dasharray: 7 5; }
+    .t { font-family: "DejaVu Sans", sans-serif; font-size: 18px; font-weight: bold; fill: #e2e8f0; }
+    .s { font-family: "DejaVu Sans", sans-serif; font-size: 14px; fill: #94a3b8; }
+    .m { font-family: "DejaVu Sans Mono", monospace; font-size: 13px; fill: #cbd5e1; }
+    .label { font-family: "DejaVu Sans Mono", monospace; font-size: 13px; fill: #22d3ee; }
+    .netlabel { font-family: "DejaVu Sans Mono", monospace; font-size: 13px; fill: #7dd3fc; }
+    .bad { font-family: "DejaVu Sans Mono", monospace; font-size: 13px; fill: #fca5a5; }
+    .h { font-family: "DejaVu Sans Mono", monospace; font-size: 16px; fill: #22d3ee; }
+    .line { stroke: #94a3b8; stroke-width: 2; fill: none; marker-end: url(#arrow); }
+    .both { stroke: #94a3b8; stroke-width: 2; fill: none; marker-end: url(#arrow); marker-start: url(#arrow-start); }
+    .blocked { stroke: #fca5a5; stroke-width: 2; fill: none; stroke-dasharray: 6 5; }
   </style>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
-      <path d="M0,0 L10,5 L0,10 z" fill="#8b94a3"/>
+      <path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/>
     </marker>
     <marker id="arrow-start" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto">
-      <path d="M10,0 L0,5 L10,10 z" fill="#8b94a3"/>
+      <path d="M10,0 L0,5 L10,10 z" fill="#94a3b8"/>
     </marker>
   </defs>
   <rect class="bg" width="1200" height="640"/>
