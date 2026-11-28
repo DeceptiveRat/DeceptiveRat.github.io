@@ -20,6 +20,8 @@
   --private-text: #f0887e;
   --public-bg: rgba(88, 166, 255, 0.1);
   --public-text: #79c0ff;
+  --mixed-bg: rgba(210, 153, 34, 0.12);
+  --mixed-text: #e3b341;
 }
 
 [data-theme="light"] {
@@ -39,6 +41,8 @@
   --private-text: #cf222e;
   --public-bg: rgba(9, 105, 218, 0.08);
   --public-text: #0969da;
+  --mixed-bg: rgba(154, 103, 0, 0.1);
+  --mixed-text: #9a6700;
 }
 
 *,
@@ -405,6 +409,7 @@ button:focus-visible {
   font-size: 0.66rem;
   padding: 1px 6px;
   border-radius: 2px;
+  white-space: nowrap;
 }
 
 .status-badge.public {
@@ -415,6 +420,11 @@ button:focus-visible {
 .status-badge.private {
   background: var(--private-bg);
   color: var(--private-text);
+}
+
+.status-badge.mixed {
+  background: var(--mixed-bg);
+  color: var(--mixed-text);
 }
 
 .project-card h3 {
@@ -440,6 +450,11 @@ button:focus-visible {
   margin-bottom: 0;
 }
 
+.card-bullets strong {
+  color: var(--text);
+  font-weight: 500;
+}
+
 /* Tags */
 .tag-list {
   display: flex;
@@ -461,6 +476,12 @@ button:focus-visible {
   padding-top: 10px;
   border-top: 1px solid var(--border);
   font-size: 0.74rem;
+}
+
+.card-footer.links-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
 }
 
 .footer-note {
