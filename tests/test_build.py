@@ -568,3 +568,209 @@ def test_real_content_produces_both_pages_for_every_project(real_site):
     expected = {f"projects/{i}.html" for i in ids} | {f"ko/projects/{i}.html" for i in ids}
     actual = {p for p in file_set(real_site) if p.startswith(("projects/", "ko/projects/"))}
     assert actual == expected
+
+
+# ---------------------------------------------------------------------------
+# Published posts (writing entries with a "slug" and content/posts/<slug>/index.md)
+#
+# Specification:
+# - A writing entry with "slug" gets writing/<slug>.html and ko/writing/<slug>.html
+#   (UI in the page language, body in the post's own language). Only images the
+#   post embeds are copied, to writing/<slug>/.
+# - Obsidian embeds ![[name.png]] / ![[folder/name.png|300]] resolve by file name
+#   inside the post folder; alt text is the file name without its extension.
+# - [[note]] and [[note|label]] become plain text.
+# - Raw HTML is escaped, except <sup>...</sup> outside code blocks.
+# - Fenced blocks with no info string or a shell/output info string longer than 40
+#   lines keep their first 25 and last 10 lines around a "[... N lines trimmed ...]"
+#   marker. Code blocks in a programming language are never trimmed.
+# - Missing posts, missing images, and non-embedded (external) images raise
+#   ContentError at writing[i].slug.
+# ---------------------------------------------------------------------------
+
+PNG_A = b"\x89PNG\r\n\x1a\nfake-image-a"
+PNG_B = b"\x89PNG\r\n\x1a\nfake-image-b"
+
+
+def make_post_site(tmp_path, body, slug="post", images=None, extra_writing=None):
+    posts = tmp_path / "posts" / slug
+    posts.mkdir(parents=True, exist_ok=True)
+    (posts / "index.md").write_text(body, encoding="utf-8")
+    for name, data in (images or {}).items():
+        (posts / name).write_bytes(data)
+    writing = [
+        {"title": {"en": "Post EN", "ko": "글 KO"}, "desc": "d", "topic": "T", "postLang": "en",
+         "url": "https://github.com/x/post.md", "slug": slug}
+    ] + (extra_writing or [])
+    out = tmp_path / "out"
+    out.mkdir(exist_ok=True)
+    build_site(write_content(tmp_path, make_content(writing=writing)), out)
+    return out
+
+
+def prose(page):
+    (container,) = page.find("div", class_="prose")
+    start = container.order
+    depth_end = next(
+        (el.order for el in page.elements[start + 1:] if el.tag == "nav" and "detail-pager" in el.attrs.get("class", "")),
+        len(page.elements),
+    )
+    return container, [el for el in page.elements[start + 1:depth_end]]
+
+
+def test_published_post_gets_both_pages_and_only_its_embedded_images(tmp_path):
+    out = make_post_site(
+        tmp_path, "Text\n\n![[a b.png]]\n", images={"a b.png": PNG_A, "unused.png": PNG_B}
+    )
+    assert file_set(out) == GENERATED_PAGES | {"writing/post.html", "ko/writing/post.html", "writing/post/a b.png"}
+
+
+def test_writing_list_links_published_posts_locally_and_others_to_github(tmp_path):
+    other = {"title": "Two", "desc": "d", "topic": "T", "postLang": "ko", "url": "https://github.com/x/2.md"}
+    out = make_post_site(tmp_path, "Text\n", extra_writing=[other])
+    hrefs = {
+        rel: [a.attrs["href"] for a in read_page(out / rel).find("a", class_="writing-link")]
+        for rel in ("index.html", "ko/index.html")
+    }
+    assert hrefs == {
+        "index.html": ["writing/post.html", "https://github.com/x/2.md"],
+        "ko/index.html": ["writing/post.html", "https://github.com/x/2.md"],
+    }
+
+
+def test_post_page_header_original_link_language_and_switch(tmp_path):
+    out = make_post_site(tmp_path, "Text\n")
+    observed = {}
+    for rel, other in (("writing/post.html", "ko/writing/post.html"), ("ko/writing/post.html", "writing/post.html")):
+        page = read_page(out / rel)
+        (switch,) = page.find("a", **{"data-lang-switch": True})
+        target = ((out / rel).parent / switch.attrs["href"]).resolve().relative_to(out.resolve()).as_posix()
+        (container,) = page.find("div", class_="prose")
+        observed[rel] = (
+            page.find("html")[0].attrs["lang"],
+            [el.text for el in page.find("h1")],
+            [a.attrs["href"] for a in page.find("a", class_="original-link")],
+            container.attrs.get("lang"),
+            target == other,
+        )
+    assert observed == {
+        "writing/post.html": ("en", ["Post EN"], ["https://github.com/x/post.md"], "en", True),
+        "ko/writing/post.html": ("ko", ["글 KO"], ["https://github.com/x/post.md"], "en", True),
+    }
+
+
+def test_post_body_renders_headings_paragraphs_and_code(tmp_path):
+    body = "## Scenario\n\nFirst paragraph.\n\n### Detail\n\n```python\nprint(1)\n```\n"
+    out = make_post_site(tmp_path, body)
+    _, elements = prose(read_page(out / "writing/post.html"))
+    structure = [(el.tag, el.text) for el in elements if el.tag in ("h2", "h3", "p", "pre")]
+    assert structure == [("h2", "Scenario"), ("p", "First paragraph."), ("h3", "Detail"), ("pre", "print(1)\n")]
+
+
+@pytest.mark.parametrize("embed", ["![[a b.png]]", "![[Some Folder/a b.png]]", "![[a b.png|300]]"])
+def test_image_embed_points_at_a_copy_of_the_original_bytes(tmp_path, embed):
+    out = make_post_site(tmp_path, f"Intro\n\n{embed}\n", images={"a b.png": PNG_A})
+    observed = []
+    for rel in ("writing/post.html", "ko/writing/post.html"):
+        _, elements = prose(read_page(out / rel))
+        imgs = [el for el in elements if el.tag == "img"]
+        observed.append(
+            [(img.attrs["alt"], ((out / rel).parent / unquote(img.attrs["src"])).resolve().read_bytes()) for img in imgs]
+        )
+    assert observed == [[("a b", PNG_A)], [("a b", PNG_A)]]
+
+
+def test_wikilinks_become_plain_text(tmp_path):
+    out = make_post_site(tmp_path, "See [[Other note]] and [[Target|the label]].\n")
+    _, elements = prose(read_page(out / "writing/post.html"))
+    assert ([el.text for el in elements if el.tag == "p"], [el for el in elements if el.tag == "a"]) == (
+        ["See Other note and the label."],
+        [],
+    )
+
+
+def test_raw_html_is_escaped_but_sup_footnotes_render(tmp_path):
+    body = "Claim<sup>[1]</sup> and <script>alert(1)</script> <b>bold</b>\n\n```sh\necho <sup>x</sup>\n```\n"
+    out = make_post_site(tmp_path, body)
+    _, elements = prose(read_page(out / "writing/post.html"))
+    observed = (
+        [el.text for el in elements if el.tag == "sup"],
+        [el.tag for el in elements if el.tag in ("script", "b")],
+        [el.text for el in elements if el.tag == "p"],
+        [el.text for el in elements if el.tag == "pre"],
+    )
+    assert observed == (
+        ["[1]"],
+        [],
+        ["Claim[1] and <script>alert(1)</script> <b>bold</b>"],
+        ["echo <sup>x</sup>\n"],
+    )
+
+
+def expected_block(lines, info):
+    """Brute-force oracle for the trimming rule."""
+    trimmable = info in ("", "sh", "shell", "bash", "console", "text", "txt", "data", "hex", "output", "log", "plaintext")
+    if not trimmable or len(lines) <= 40:
+        return "\n".join(lines) + "\n"
+    kept = lines[:25] + [f"[... {len(lines) - 35} lines trimmed ...]"] + lines[-10:]
+    return "\n".join(kept) + "\n"
+
+
+@pytest.mark.parametrize(
+    "count, info",
+    [(1, "sh"), (39, "sh"), (40, "sh"), (41, "sh"), (91, "sh"), (41, ""), (60, "text"), (91, "python"), (50, "C")],
+)
+def test_long_output_blocks_are_trimmed_and_code_is_not(tmp_path, count, info):
+    lines = [f"line {i:03d}" for i in range(count)]
+    body = "Intro\n\n```" + info + "\n" + "\n".join(lines) + "\n```\n"
+    out = make_post_site(tmp_path, body)
+    _, elements = prose(read_page(out / "writing/post.html"))
+    assert [el.text for el in elements if el.tag == "pre"] == [expected_block(lines, info)]
+
+
+@settings(max_examples=30, deadline=None, suppress_health_check=[HealthCheck.too_slow, HealthCheck.function_scoped_fixture])
+@given(count=st.integers(min_value=1, max_value=200))
+def test_trimming_keeps_ends_and_never_exceeds_36_lines(count):
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        lines = [f"row {i}" for i in range(count)]
+        out = make_post_site(tmp, "```sh\n" + "\n".join(lines) + "\n```\n")
+        _, elements = prose(read_page(out / "writing/post.html"))
+        (pre,) = [el.text for el in elements if el.tag == "pre"]
+        shown = pre.rstrip("\n").split("\n")
+        assert (shown[0], shown[-1], len(shown)) == (lines[0], lines[-1], min(count, 36) if count > 40 else count)
+
+
+@pytest.mark.parametrize(
+    "body, images, slug",
+    [
+        (None, {}, "post"),
+        ("![[missing.png]]\n", {}, "post"),
+        ("![[../../secret.png]]\n", {}, "post"),
+        ("![remote](https://example.com/x.png)\n", {}, "post"),
+        ("![local](x.png)\n", {"x.png": PNG_A}, "post"),
+        ("Text\n", {}, "../escape"),
+        ("Text\n", {}, "Bad Slug"),
+    ],
+)
+def test_bad_posts_are_rejected_at_the_slug(tmp_path, body, images, slug):
+    safe_dir = tmp_path / "posts" / "post"
+    safe_dir.mkdir(parents=True)
+    if body is not None:
+        (safe_dir / "index.md").write_text(body, encoding="utf-8")
+    for name, data in images.items():
+        (safe_dir / name).write_bytes(data)
+    (tmp_path / "secret.png").write_bytes(PNG_B)
+    writing = [{"title": "P", "desc": "d", "topic": "T", "postLang": "en", "url": "https://github.com/x/p.md", "slug": slug}]
+    out = tmp_path / "out"
+    out.mkdir()
+    with pytest.raises(ContentError) as info:
+        build_site(write_content(tmp_path, make_content(writing=writing)), out)
+    assert (info.value.path, file_set(out)) == ("writing[0].slug", set())
+
+
+def test_real_content_produces_both_pages_for_every_published_post(real_site):
+    content = json.loads(REAL_CONTENT.read_text(encoding="utf-8"))
+    slugs = [w["slug"] for w in content["writing"] if "slug" in w]
+    actual = {p for p in file_set(real_site) if p.endswith(".html") and p.startswith(("writing/", "ko/writing/"))}
+    assert (len(slugs) >= 1, actual) == (True, {f"writing/{s}.html" for s in slugs} | {f"ko/writing/{s}.html" for s in slugs})

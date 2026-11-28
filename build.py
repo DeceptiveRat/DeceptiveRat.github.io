@@ -31,10 +31,18 @@ import unicodedata
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from markdown_it import MarkdownIt
+
 LANGS = ("en", "ko")
 STATUSES = ("public", "private", "mixed")
 ID_RE = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*\Z")
-OWNED_DIRS = ("projects", "ko")
+OWNED_DIRS = ("projects", "ko", "writing")
+
+# Published posts: fenced blocks of command output longer than TRIM_LIMIT lines
+# keep their first TRIM_HEAD and last TRIM_TAIL lines. Code is never trimmed.
+TRIMMABLE_INFO = {"", "sh", "shell", "bash", "console", "text", "txt", "data", "hex", "output", "log", "plaintext"}
+TRIM_LIMIT, TRIM_HEAD, TRIM_TAIL = 40, 25, 10
+IMAGE_SCHEME = "post-image:"
 THEME_KEY = "deceptiverat-theme"
 
 THEME_SCRIPT = (
@@ -81,6 +89,10 @@ UI = {
         "pager_aria": "Adjacent projects",
         "footer": "Static HTML/CSS · Self-hosted fonts · No trackers",
         "og_locale": "en_US",
+        "writing_label": "WRITING",
+        "all_writing": "← All Writing",
+        "original": "Original on GitHub ↗",
+        "post_in": {"en": "Written in English", "ko": "Written in Korean"},
     },
     "ko": {
         "lang_switch": "English",
@@ -105,6 +117,10 @@ UI = {
         "pager_aria": "이전·다음 프로젝트",
         "footer": "정적 HTML/CSS · 자체 호스팅 폰트 · 추적기 없음",
         "og_locale": "ko_KR",
+        "writing_label": "글",
+        "all_writing": "← 전체 글",
+        "original": "GitHub 원문 ↗",
+        "post_in": {"en": "영어로 작성한 글입니다", "ko": "한국어로 작성한 글입니다"},
     },
 }
 SECTION_IDS = ["profile", "projects", "writing", "capabilities", "background"]
@@ -295,7 +311,89 @@ def _validate_project(proj, i, filter_keys, seen_ids):
     }
 
 
-def _validate_writing(raw):
+# ---------------------------------------------------------------------------
+# Published posts: Obsidian-flavoured Markdown -> HTML
+# ---------------------------------------------------------------------------
+
+EMBED_RE = re.compile(r"!\[\[([^\]\n]+?)\]\]")
+WIKILINK_RE = re.compile(r"(?<!!)\[\[([^\]\n]+?)\]\]")
+FENCE_OPEN_RE = re.compile(r"^\s{0,3}(`{3,}|~{3,})")
+SUP_RE = re.compile(r"&lt;sup&gt;(.{1,40}?)&lt;/sup&gt;")
+PRE_RE = re.compile(r"(<pre\b.*?</pre>)", re.S)
+
+
+def _md_escape(text):
+    return re.sub(r"([\\\[\]*_`<>])", r"\\\1", text)
+
+
+def _rewrite_obsidian(source, path, post_dir):
+    """Turn ![[embeds]] into Markdown images and [[links]] into plain text,
+    outside fenced code. Returns (markdown, embedded image file names)."""
+    lines, images, fence = [], [], None
+
+    def embed(match):
+        target = match.group(1).split("|", 1)[0].strip()
+        name = target.replace("\\", "/").rsplit("/", 1)[-1]
+        if not name or not (post_dir / name).is_file():
+            raise ContentError(path, f"embedded image not found in the post folder: {target}")
+        if name not in images:
+            images.append(name)
+        return f"![{_md_escape(name.rsplit('.', 1)[0])}](<{IMAGE_SCHEME}{name}>)"
+
+    for line in source.split("\n"):
+        stripped = line.strip()
+        if fence:
+            if stripped.startswith(fence) and set(stripped) == {fence[0]}:
+                fence = None
+            lines.append(line)
+            continue
+        opening = FENCE_OPEN_RE.match(line)
+        if opening:
+            fence = opening.group(1)
+            lines.append(line)
+            continue
+        line = EMBED_RE.sub(embed, line)
+        line = WIKILINK_RE.sub(lambda m: m.group(1).split("|", 1)[-1].strip(), line)
+        lines.append(line)
+    return "\n".join(lines), images
+
+
+def _trim_block(content):
+    lines = content.rstrip("\n").split("\n")
+    if len(lines) <= TRIM_LIMIT:
+        return content
+    hidden = len(lines) - TRIM_HEAD - TRIM_TAIL
+    kept = lines[:TRIM_HEAD] + [f"[... {hidden} lines trimmed ...]"] + lines[-TRIM_TAIL:]
+    return "\n".join(kept) + "\n"
+
+
+def _walk(tokens):
+    for tok in tokens:
+        yield tok
+        if tok.children:
+            yield from _walk(tok.children)
+
+
+def render_post_markdown(source, path, post_dir):
+    """Return (html with IMAGE_SCHEME placeholders, embedded image names)."""
+    markdown, images = _rewrite_obsidian(source, path, post_dir)
+    md = MarkdownIt("commonmark", {"html": False, "breaks": True}).enable(["table", "strikethrough"])
+    tokens = md.parse(markdown)
+    for tok in _walk(tokens):
+        if tok.type == "fence":
+            info = tok.info.strip().split()[0].lower() if tok.info.strip() else ""
+            if info in TRIMMABLE_INFO:
+                tok.content = _trim_block(tok.content)
+        elif tok.type == "image" and not str(tok.attrGet("src") or "").startswith(IMAGE_SCHEME):
+            raise ContentError(path, "only embedded images (![[file.png]]) from the post folder are allowed")
+    rendered = md.renderer.render(tokens, md.options, {})
+    rendered = "".join(
+        part if part.startswith("<pre") else SUP_RE.sub(r"<sup>\1</sup>", part) for part in PRE_RE.split(rendered)
+    )
+    return rendered, images
+
+
+def _validate_writing(raw, posts_root):
     items = []
     for i, w in enumerate(_list(_req(raw, "writing", "content"), "writing", True)):
         p = f"writing[{i}]"
@@ -303,15 +401,25 @@ def _validate_writing(raw):
         post_lang = _req(w, "postLang", p)
         if post_lang not in LANGS:
             raise ContentError(f"{p}.postLang", "must be 'en' or 'ko'")
-        items.append(
-            {
-                "title": _text(_req(w, "title", p), f"{p}.title"),
-                "desc": _text(_req(w, "desc", p), f"{p}.desc"),
-                "topic": _text(_req(w, "topic", p), f"{p}.topic"),
-                "post_lang": post_lang,
-                "url": _url(_req(w, "url", p), f"{p}.url"),
-            }
-        )
+        item = {
+            "title": _text(_req(w, "title", p), f"{p}.title"),
+            "desc": _text(_req(w, "desc", p), f"{p}.desc"),
+            "topic": _text(_req(w, "topic", p), f"{p}.topic"),
+            "post_lang": post_lang,
+            "url": _url(_req(w, "url", p), f"{p}.url"),
+            "slug": None,
+        }
+        if "slug" in w:
+            slug = w["slug"]
+            if not isinstance(slug, str) or not ID_RE.match(slug):
+                raise ContentError(f"{p}.slug", "must be a lowercase slug such as 'notepad-memory'")
+            post_dir = posts_root / slug
+            source = post_dir / "index.md"
+            if not source.is_file():
+                raise ContentError(f"{p}.slug", f"missing posts/{slug}/index.md")
+            body, images = render_post_markdown(source.read_text(encoding="utf-8"), f"{p}.slug", post_dir)
+            item.update(slug=slug, body=body, images=images, post_dir=post_dir)
+        items.append(item)
     return items
 
 
@@ -360,7 +468,7 @@ def load_content(content_file: Path) -> dict:
         "filters": filters,
         "profile": profile,
         "projects": projects,
-        "writing": _validate_writing(raw),
+        "writing": _validate_writing(raw, Path(content_file).parent / "posts"),
         "capabilities": _validate_capabilities(raw),
         "background": _validate_background(raw),
     }
@@ -562,10 +670,16 @@ def render_index(content, lang, cv_exists):
           </article>"""
         )
 
+    def writing_link(w):
+        if w["slug"]:
+            href = ctx.href(page_rel(lang, f"writing/{w['slug']}.html"))
+            return f'<a class="writing-link" href="{href}">{ctx.t(w["title"])} →</a>'
+        return f'<a class="writing-link" href="{esc(w["url"])}" target="_blank" rel="noopener noreferrer">{ctx.t(w["title"])} ↗</a>'
+
     writing = "".join(
         f"""<li class="writing-item">
             <div class="writing-top"><span class="card-domain">{ctx.t(w['topic'])}</span><span class="post-lang">{esc(ui['post_lang'][w['post_lang']])}</span></div>
-            <a class="writing-link" href="{esc(w['url'])}" target="_blank" rel="noopener noreferrer">{ctx.t(w['title'])} ↗</a>
+            {writing_link(w)}
             <p class="writing-desc">{ctx.t(w['desc'])}</p>
           </li>"""
         for w in content["writing"]
@@ -780,12 +894,94 @@ def render_redirect(content):
 """
 
 
+def render_post(content, lang, post, published, cv_exists):
+    slug = post["slug"]
+    rel = page_rel(lang, f"writing/{slug}.html")
+    ctx = Ctx(content, lang, rel)
+    ui = ctx.ui
+    title = post["title"][lang]
+    counterpart = page_rel("ko" if lang == "en" else "en", f"writing/{slug}.html")
+    home = page_rel(lang, "index.html")
+    index = published.index(post)
+
+    nav = "\n".join(
+        f'          <a href="{ctx.href(page_rel(lang, f"writing/{p["slug"]}.html"))}" class="nav-link{" active" if p is post else ""}">'
+        f'<span class="nav-idx">{i + 1:02d}</span> {ctx.t(p["title"])}</a>'
+        for i, p in enumerate(published)
+    )
+    image_prefix = ctx.href(f"writing/{slug}") + "/"
+    body = post["body"].replace(f'src="{IMAGE_SCHEME}', f'src="{esc(image_prefix)}')
+
+    prev_link = "<span></span>"
+    next_link = ""
+    if index > 0:
+        prev = published[index - 1]
+        prev_link = f'<a class="pager-link" href="{ctx.href(page_rel(lang, f"writing/{prev["slug"]}.html"))}">← {ctx.t(prev["title"])}</a>'
+    if index < len(published) - 1:
+        nxt = published[index + 1]
+        next_link = f'<a class="pager-link" href="{ctx.href(page_rel(lang, f"writing/{nxt["slug"]}.html"))}">{ctx.t(nxt["title"])} →</a>'
+
+    all_writing = f'<a href="{ctx.href(home)}#writing" class="action-btn">{esc(ui["all_writing"])}</a>'
+    page = head(
+        ctx,
+        f"{title} — DeceptiveRat",
+        post["desc"][lang],
+        page_rel("en", f"writing/{slug}.html"),
+        page_rel("ko", f"writing/{slug}.html"),
+        og_type="article",
+    )
+    page += f"""<body>
+  <div class="layout">
+    <aside class="sidebar" aria-label="{esc(ui['writing_label'])}">
+      <div class="sidebar-top">
+        <div class="handle-row">
+          <a href="{ctx.href(home)}" class="handle">← {esc(ctx.site['handle'])}</a>
+{handle_actions(ctx, counterpart)}
+        </div>
+        <p class="side-section-label">{esc(ui['writing_label'])}</p>
+        <nav class="side-nav" aria-label="{esc(ui['writing_label'])}">
+{nav}
+        </nav>
+      </div>
+{contact_links(ctx, cv_exists, all_writing)}
+    </aside>
+
+    <main class="content">
+      <article class="detail-article">
+        <header class="detail-header">
+          <div class="detail-top-row"><span class="section-code">{ctx.t(post['topic'])}</span><span class="post-lang">{esc(ui['post_lang'][post['post_lang']])}</span></div>
+          <h1 class="detail-title">{esc(title)}</h1>
+          <p class="detail-subtitle">{ctx.t(post['desc'])}</p>
+        </header>
+        <div class="detail-links post-links">
+          <a href="{esc(post['url'])}" target="_blank" rel="noopener noreferrer" class="action-btn primary detail-link-btn original-link">{esc(ui['original'])}</a>
+          <span class="footer-note">{esc(ui['post_in'][post['post_lang']])}</span>
+        </div>
+        <div class="prose" lang="{post['post_lang']}">
+{body}
+        </div>
+      </article>
+
+      <nav class="detail-pager" aria-label="{esc(ui['writing_label'])}">{prev_link}{next_link}</nav>
+
+{footer(ctx)}
+    </main>
+  </div>
+</body>
+</html>
+"""
+    return rel, page
+
+
 def render_site(content, cv_exists):
     pages = []
+    published = [w for w in content["writing"] if w["slug"]]
     for lang in LANGS:
         pages.append(render_index(content, lang, cv_exists))
         for i in range(len(content["projects"])):
             pages.append(render_project(content, lang, i, cv_exists))
+        for post in published:
+            pages.append(render_post(content, lang, post, published, cv_exists))
     pages.append(render_404(content))
     pages.append(render_redirect(content))
     return pages
@@ -816,6 +1012,14 @@ def build_site(content_file, out_dir) -> list[str]:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8")
         written.append(rel)
+    for post in content["writing"]:
+        if not post["slug"]:
+            continue
+        target_dir = out_dir / "writing" / post["slug"]
+        for name in post["images"]:
+            target_dir.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(post["post_dir"] / name, target_dir / name)
+            written.append(f"writing/{post['slug']}/{name}")
     return written
 
 

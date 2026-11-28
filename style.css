@@ -754,6 +754,117 @@ html:not([data-theme="light"]) .when-light {
   font-size: 0.8rem;
 }
 
+/* Published posts */
+.post-links {
+  align-items: center;
+}
+
+.prose {
+  font-size: 0.95rem;
+  line-height: 1.7;
+  color: var(--text);
+  overflow-wrap: break-word;
+}
+
+.prose h1,
+.prose h2 {
+  margin: 34px 0 12px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+.prose h3 {
+  margin: 26px 0 10px;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.prose h4,
+.prose h5,
+.prose h6 {
+  margin: 20px 0 8px;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.prose p,
+.prose ul,
+.prose ol,
+.prose blockquote,
+.prose table,
+.prose pre {
+  margin: 0 0 14px;
+}
+
+.prose ul,
+.prose ol {
+  padding-left: 22px;
+}
+
+.prose li {
+  margin-bottom: 4px;
+}
+
+.prose pre {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 12px 14px;
+  overflow-x: auto;
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.prose pre code {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: inherit;
+  white-space: pre;
+}
+
+.prose img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 6px 0;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+}
+
+.prose table {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.prose th,
+.prose td {
+  border: 1px solid var(--border);
+  padding: 6px 10px;
+  text-align: left;
+}
+
+.prose blockquote {
+  padding: 2px 14px;
+  border-left: 3px solid var(--border-strong);
+  color: var(--text-muted);
+}
+
+.prose sup {
+  font-size: 0.72em;
+  line-height: 0;
+}
+
+.prose hr {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 24px 0;
+}
+
 /* Not-found and redirect pages */
 .standalone {
   max-width: 560px;
@@ -903,6 +1014,12 @@ html:not([data-theme="light"]) .when-light {
 
   .section {
     margin-bottom: 24px;
+  }
+
+  .prose pre,
+  .prose pre code {
+    white-space: pre-wrap;
+    word-break: break-all;
   }
 
   .writing-link::after,
