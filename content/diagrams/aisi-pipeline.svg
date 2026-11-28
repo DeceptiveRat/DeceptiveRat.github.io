@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="560" viewBox="0 0 1200 560">
+  <!-- High-level AISI pipeline. Deliberately shows stages only, no rules or methods. -->
+  <style>
+    .bg { fill: #13171f; }
+    .box { fill: #1b212b; stroke: #3c4657; stroke-width: 1.5; }
+    .key { fill: #1b212b; stroke: #d29922; stroke-width: 1.5; }
+    .t { font-family: "DejaVu Sans", sans-serif; font-size: 19px; font-weight: bold; fill: #e4e9f0; }
+    .s { font-family: "DejaVu Sans", sans-serif; font-size: 14px; fill: #8b94a3; }
+    .m { font-family: "DejaVu Sans Mono", monospace; font-size: 13px; fill: #c9d1dc; }
+    .label { font-family: "DejaVu Sans Mono", monospace; font-size: 13px; fill: #d29922; }
+    .h { font-family: "DejaVu Sans Mono", monospace; font-size: 16px; fill: #d29922; }
+    .line { stroke: #8b94a3; stroke-width: 2; fill: none; marker-end: url(#arrow); }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#8b94a3"/>
+    </marker>
+  </defs>
+  <rect class="bg" width="1200" height="560"/>
+  <text class="h" x="40" y="48">AISI — HOW THE PIPELINE FITS TOGETHER</text>
+
+  <!-- Row 1 -->
+  <rect class="box" x="40" y="90" width="250" height="150" rx="4"/>
+  <text class="t" x="60" y="125">Agent artifacts</text>
+  <text class="s" x="60" y="152">Antigravity · Claude Code</text>
+  <text class="s" x="60" y="172">Codex · Cursor</text>
+  <text class="m" x="60" y="205">transcripts · SQLite</text>
+  <text class="m" x="60" y="224">Protobuf · CLI logs</text>
+
+  <rect class="key" x="340" y="90" width="230" height="150" rx="4"/>
+  <text class="t" x="360" y="125">Parse &amp; verify</text>
+  <text class="s" x="360" y="152">one schema for</text>
+  <text class="s" x="360" y="172">all four agents</text>
+  <text class="s" x="360" y="205">tamper detection,</text>
+  <text class="s" x="360" y="224">deleted / rewound sessions</text>
+
+  <rect class="key" x="620" y="90" width="230" height="150" rx="4"/>
+  <text class="t" x="640" y="125">Provenance graph</text>
+  <text class="m" x="640" y="152">Neo4j</text>
+  <text class="s" x="640" y="185">sessions, actions,</text>
+  <text class="s" x="640" y="205">files and processes,</text>
+  <text class="s" x="640" y="225">linked by evidence</text>
+
+  <rect class="key" x="900" y="90" width="260" height="150" rx="4"/>
+  <text class="t" x="920" y="125">Masking layer</text>
+  <text class="s" x="920" y="152">case data pseudonymized</text>
+  <text class="s" x="920" y="172">before it leaves the PC</text>
+  <text class="s" x="920" y="205">analyst approves what</text>
+  <text class="s" x="920" y="224">the model may see</text>
+
+  <path class="line" d="M290,165 L336,165"/>
+  <path class="line" d="M570,165 L616,165"/>
+  <path class="line" d="M850,165 L896,165"/>
+
+  <!-- Row 2 -->
+  <rect class="box" x="620" y="330" width="230" height="170" rx="4"/>
+  <text class="t" x="640" y="365">Windows evidence</text>
+  <text class="s" x="640" y="390">from a disk image</text>
+  <text class="m" x="640" y="423">$MFT · $UsnJrnl</text>
+  <text class="m" x="640" y="443">EVTX · Prefetch</text>
+  <text class="m" x="640" y="463">Amcache · BAM</text>
+  <text class="m" x="640" y="483">SRUM</text>
+  <path class="line" d="M735,330 L735,244"/>
+  <text class="label" x="748" y="292">confirms what the</text>
+  <text class="label" x="748" y="310">agent claims it did</text>
+
+  <rect class="box" x="900" y="330" width="260" height="170" rx="4"/>
+  <text class="t" x="920" y="365">LLM analyst</text>
+  <text class="s" x="920" y="392">asks questions of the</text>
+  <text class="s" x="920" y="412">graph, read-only (MCP)</text>
+  <text class="s" x="920" y="445">answers cite the nodes</text>
+  <text class="s" x="920" y="465">and links they rely on</text>
+  <path class="line" d="M1030,240 L1030,326"/>
+
+  <rect class="box" x="40" y="330" width="530" height="170" rx="4"/>
+  <text class="t" x="60" y="365">Without the graph</text>
+  <text class="s" x="60" y="395">An LLM reading raw artifacts directly. The benchmark</text>
+  <text class="s" x="60" y="417">runs both analysts on the same questions, including a</text>
+  <text class="s" x="60" y="439">deliberately tampered dataset, to measure what the</text>
+  <text class="s" x="60" y="461">graph adds (accuracy and answer consistency).</text>
+</svg>

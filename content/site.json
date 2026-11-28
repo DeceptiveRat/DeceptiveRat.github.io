@@ -301,7 +301,18 @@
           ]
         }
       ],
-      "links": []
+      "links": [],
+      "image": {
+        "src": "aisi-pipeline.png",
+        "alt": {
+          "en": "Diagram of the AISI pipeline: agent artifacts are parsed and verified, built into a provenance graph that Windows disk evidence confirms, and queried by an LLM analyst through a masking layer.",
+          "ko": "AISI 파이프라인 구성도: 에이전트 아티팩트를 파싱·검증해 프로비넌스 그래프로 만들고, Windows 디스크 증거로 확인한 뒤, 마스킹 계층을 거쳐 LLM 분석가가 질의합니다."
+        },
+        "caption": {
+          "en": "High-level view only; rule and method details are omitted.",
+          "ko": "개략적인 구성만 표시했으며, 세부 규칙과 기법은 생략했습니다."
+        }
+      }
     },
     {
       "id": "antigravity-rewinder",
@@ -460,7 +471,18 @@
           "label": "GitHub: Antigravity-Rewinder",
           "url": "https://github.com/DeceptiveRat/Antigravity-Rewinder"
         }
-      ]
+      ],
+      "image": {
+        "src": "antigravity-rewinder-session.png",
+        "alt": {
+          "en": "Terminal screenshot of a Google Antigravity CLI session that was rewound to just after a tool result and then resumed: the agent continues from the restored state.",
+          "ko": "도구 결과 직후 시점으로 되감은 뒤 재개한 Google Antigravity CLI 세션의 터미널 화면: 에이전트가 복원된 상태에서 이어서 작업합니다."
+        },
+        "caption": {
+          "en": "A session rewound to a tool result and resumed with the real agent.",
+          "ko": "도구 결과 시점으로 되감은 세션을 실제 에이전트로 재개한 모습."
+        }
+      }
     },
     {
       "id": "agent-board",
@@ -621,7 +643,18 @@
           ]
         }
       ],
-      "links": []
+      "links": [],
+      "image": {
+        "src": "agent-board-architecture.png",
+        "alt": {
+          "en": "Architecture diagram: a host runner wakes agent containers on an internal Docker network; agents share findings through an evidence-gated board, and the only way out is an allow-list proxy to model APIs.",
+          "ko": "아키텍처 구성도: 호스트 러너가 내부 Docker 네트워크의 에이전트 컨테이너를 깨우고, 에이전트는 증거로 검증되는 보드로 발견을 공유하며, 외부로 나가는 유일한 길은 모델 API만 허용하는 프록시입니다."
+        },
+        "caption": {
+          "en": "Each agent runs in its own container; nothing leaves the network except model API traffic.",
+          "ko": "에이전트마다 별도 컨테이너에서 실행되며, 모델 API 트래픽 외에는 네트워크를 벗어날 수 없습니다."
+        }
+      }
     },
     {
       "id": "volatility-memory",
@@ -748,7 +781,18 @@
           },
           "url": "https://github.com/DeceptiveRat/Study_Blog"
         }
-      ]
+      ],
+      "image": {
+        "src": "notepad-vad-layout.png",
+        "alt": {
+          "en": "Diagram of Notepad's memory layout: a private read-write VAD next to the StaticCache.dat font-cache mapping holds a pointer to the note's UTF-16 text in a heap VAD.",
+          "ko": "메모장 메모리 구조도: StaticCache.dat 폰트 캐시 매핑 옆의 private 읽기·쓰기 VAD에 힙 VAD 안의 UTF-16 본문을 가리키는 포인터가 있습니다."
+        },
+        "caption": {
+          "en": "From the research post: the landmark the plugin uses to find Notepad's text.",
+          "ko": "연구 글에서 가져온 그림: 플러그인이 메모장 본문을 찾을 때 쓰는 기준점."
+        }
+      }
     },
     {
       "id": "ad-intrusion",
@@ -878,7 +922,18 @@
           },
           "url": "https://github.com/DeceptiveRat/Study_Blog"
         }
-      ]
+      ],
+      "image": {
+        "src": "ad-attack-chain.png",
+        "alt": {
+          "en": "Attack chain across three hosts: SQL injection and a webshell on the web server; xp_cmdshell, GodPotato and an LSASS dump on the MSSQL server; then share access and exfiltration on the user PC.",
+          "ko": "3개 호스트에 걸친 공격 흐름: 웹 서버의 SQL 인젝션과 웹셸, MSSQL 서버의 xp_cmdshell·GodPotato·LSASS 덤프, 이어서 사용자 PC의 공유 폴더 접근과 유출."
+        },
+        "caption": {
+          "en": "The eight steps reconstructed from the disk images, and the artifacts behind them.",
+          "ko": "디스크 이미지로 재구성한 8단계와 그 근거가 된 아티팩트."
+        }
+      }
     },
     {
       "id": "filesystems",

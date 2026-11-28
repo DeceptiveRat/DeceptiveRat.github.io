@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="640" viewBox="0 0 1200 640">
+  <style>
+    .bg { fill: #13171f; }
+    .box { fill: #1b212b; stroke: #3c4657; stroke-width: 1.5; }
+    .key { fill: #1b212b; stroke: #d29922; stroke-width: 1.5; }
+    .net { fill: none; stroke: #58a6ff; stroke-width: 1.5; stroke-dasharray: 7 5; }
+    .t { font-family: "DejaVu Sans", sans-serif; font-size: 18px; font-weight: bold; fill: #e4e9f0; }
+    .s { font-family: "DejaVu Sans", sans-serif; font-size: 14px; fill: #8b94a3; }
+    .m { font-family: "DejaVu Sans Mono", monospace; font-size: 13px; fill: #c9d1dc; }
+    .label { font-family: "DejaVu Sans Mono", monospace; font-size: 13px; fill: #d29922; }
+    .netlabel { font-family: "DejaVu Sans Mono", monospace; font-size: 13px; fill: #58a6ff; }
+    .bad { font-family: "DejaVu Sans Mono", monospace; font-size: 13px; fill: #f0887e; }
+    .h { font-family: "DejaVu Sans Mono", monospace; font-size: 16px; fill: #d29922; }
+    .line { stroke: #8b94a3; stroke-width: 2; fill: none; marker-end: url(#arrow); }
+    .both { stroke: #8b94a3; stroke-width: 2; fill: none; marker-end: url(#arrow); marker-start: url(#arrow-start); }
+    .blocked { stroke: #f0887e; stroke-width: 2; fill: none; stroke-dasharray: 6 5; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#8b94a3"/>
+    </marker>
+    <marker id="arrow-start" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M10,0 L0,5 L10,10 z" fill="#8b94a3"/>
+    </marker>
+  </defs>
+  <rect class="bg" width="1200" height="640"/>
+  <text class="h" x="40" y="48">AGENT-BOARD — AGENTS THAT CHECK EACH OTHER'S WORK</text>
+
+  <!-- Runner -->
+  <rect class="box" x="40" y="100" width="250" height="270" rx="4"/>
+  <text class="t" x="60" y="134">Runner (host)</text>
+  <text class="s" x="60" y="164">wakes agents when the</text>
+  <text class="s" x="60" y="184">board changes</text>
+  <text class="s" x="60" y="214">replaces stalled agents</text>
+  <text class="s" x="60" y="244">time and cost budgets</text>
+  <text class="s" x="60" y="274">asks a person when</text>
+  <text class="s" x="60" y="294">every agent is blocked</text>
+  <text class="label" x="60" y="328">passes IDs between agents,</text>
+  <text class="label" x="60" y="348">never their text</text>
+
+  <!-- Internal network with agents -->
+  <rect class="net" x="340" y="80" width="420" height="400" rx="6"/>
+  <text class="netlabel" x="356" y="104">internal Docker network (no route out)</text>
+
+  <rect class="box" x="370" y="125" width="360" height="80" rx="4"/>
+  <text class="t" x="390" y="157">worker · Claude Code</text>
+  <text class="m" x="390" y="183">own container · read-only rules</text>
+
+  <rect class="box" x="370" y="220" width="360" height="80" rx="4"/>
+  <text class="t" x="390" y="252">worker · Antigravity CLI</text>
+  <text class="m" x="390" y="278">own container · read-only rules</text>
+
+  <rect class="box" x="370" y="315" width="360" height="80" rx="4"/>
+  <text class="t" x="390" y="347">verifier</text>
+  <text class="m" x="390" y="373">re-runs other agents' proof</text>
+
+  <text class="m" x="390" y="440">challenge files mounted read-only</text>
+  <text class="m" x="390" y="460">private scratch folder per agent</text>
+
+  <path class="line" d="M290,215 L366,215"/>
+
+  <!-- Board -->
+  <rect class="key" x="810" y="100" width="350" height="230" rx="4"/>
+  <text class="t" x="830" y="134">Findings board</text>
+  <text class="s" x="830" y="164">append-only log; nothing deleted</text>
+  <text class="s" x="830" y="194">every claim carries a command</text>
+  <text class="s" x="830" y="214">that reproduces it</text>
+  <text class="s" x="830" y="244">another agent must re-run it;</text>
+  <text class="s" x="830" y="264">self-verification is refused</text>
+  <text class="s" x="830" y="294">refuting a claim flags everything</text>
+  <text class="s" x="830" y="314">built on it</text>
+  <path class="both" d="M734,260 L806,215"/>
+
+  <!-- Egress -->
+  <rect class="key" x="370" y="530" width="260" height="80" rx="4"/>
+  <text class="t" x="390" y="562">Allow-list proxy</text>
+  <text class="m" x="390" y="588">HTTPS CONNECT only</text>
+  <path class="line" d="M550,480 L550,526"/>
+
+  <rect class="box" x="700" y="530" width="210" height="80" rx="4"/>
+  <text class="t" x="720" y="562">Model APIs</text>
+  <text class="m" x="720" y="588">allowed hosts only</text>
+  <path class="line" d="M630,570 L696,570"/>
+
+  <rect class="box" x="960" y="530" width="200" height="80" rx="4"/>
+  <text class="t" x="980" y="562">Everything else</text>
+  <text class="bad" x="980" y="588">refused</text>
+  <path class="blocked" d="M910,590 L956,590"/>
+
+  <!-- Dashboard -->
+  <rect class="box" x="40" y="400" width="250" height="80" rx="4"/>
+  <text class="t" x="60" y="432">Dashboard</text>
+  <text class="m" x="60" y="458">127.0.0.1 only, read-only</text>
+</svg>
