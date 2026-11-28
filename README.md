@@ -1,51 +1,29 @@
 # Seungsu Kim (DeceptiveRat)
-**Digital Forensics, OS Internals & Systems Security**
 
-Ground truth does not live in abstract logs—it lives at the lowest layers of the operating system. I focus on file system internals, memory forensics, malware analysis, and intrusion reconstruction, preferring to verify artifacts from the byte level up and build custom tooling when automated suites fall short.
+Digital forensics, OS internals, and AI agent security.
 
----
-
-## Focus Areas
-- **File System & Memory Forensics:** NTFS, EXT4, XFS, FAT internals, Volatility 3, custom Python parsers and carvers.
-- **Incident Reconstruction & Threat Analysis:** Cross-correlating disk, memory, registry, and event logs across Windows/AD and Linux environments.
-- **Malware & Reverse Engineering:** PE internals, Windows API, hooking/injection mechanics, assembly-level triage.
-- **Forensic & Security Tooling:** Reproducible analysis harnesses, provenance graphs, and low-level network/system utilities in C and Python.
+The portfolio itself is at https://deceptiverat.github.io (Korean: https://deceptiverat.github.io/ko/).
 
 ---
 
-## Selected Work
+## Maintaining this site
 
-### AI Coding Agent Forensic Provenance (BoB 15th Track Project)
-Led the architecture and development of a forensic analysis pipeline that extracts local AI coding agent artifacts, correlates them with Windows OS artifacts (`$MFT`, `$UsnJrnl`, `Prefetch`, `SRUM`, `EVTX`, `Amcache`), and reconstructs end-to-end execution provenance in Neo4j alongside a privacy-preserving masking layer. *(Private research repository)*
+All page text, in English and Korean, lives in one file: `content/site.json`. The HTML pages are generated from it, so never edit them by hand.
 
-### Enterprise AD Intrusion Simulation & Disk Reconstruction — HSPACE DF Lab
-Built a multi-host Active Directory and Linux web server lab with simulated production traffic, then reconstructed a full compromise chain (webshell → MSSQL → GodPotato → LSASS dump → SMB exfiltration) directly from raw disk images and filesystem journals.
-→ [Read Write-up](https://github.com/DeceptiveRat/Study_Blog)
+1. Edit `content/site.json`. Any text value can be a plain string (same in both languages) or `{"en": "...", "ko": "..."}`.
+2. Run `python3 build.py`. It validates the content first, and on an error it names the failing field (for example `projects[2].subtitle.ko`) and writes nothing.
+3. Run the tests: `python3 -m pytest` (needs `pytest` and `hypothesis`).
 
-### Low-Level Filesystem Carving & Memory Forensics Research
-Authored technical write-ups and custom Python parsers covering FAT/EXT4/NTFS file carving, XFS superblock and inode slack inspection, Petya MBR recovery, Volatility 3 keylogger analysis, and raw heap buffer recovery (Notepad undo state, KakaoTalk desktop artifacts).
-→ [Explore Study_Blog](https://github.com/DeceptiveRat/Study_Blog)
+Generated (do not edit): `index.html`, `404.html`, `project.html`, `projects/`, `ko/`. The build deletes and rebuilds `projects/` and `ko/` every time.
 
-### Malware Internals & SOC Training Projects — Pay1oad
-Built a 4-month malware analysis and development lab covering API hooking, DLL injection, and direct syscalls (`malware-dev`), and led the club's SOC project covering ELK, Suricata, Zeek, and MITRE ATT&CK (`LogOn_learning_material`, Project MVP Award).
-→ [malware-dev](https://github.com/DeceptiveRat/malware-dev) · [LogOn_learning_material](https://github.com/DeceptiveRat/LogOn_learning_material)
+Hand-edited: `style.css`, `site.js`, `favicon.svg`, `og.png`, `fonts/`, `content/`, `build.py`, `tests/`.
 
-### Low-Level Systems & Tooling
-- **C Packet Sniffer:** Custom packet capture and protocol inspection tool written in C.
-- **agent-board:** Isolated Docker-based multi-agent execution harness with proxy allowlisting and an adversarial self-test suite.
+Optional extras:
 
----
+- **CV:** put a PDF at `cv.pdf` in the repository root and rebuild. A CV button appears in the sidebar only while that file exists.
+- **Introduction:** set `site.intro` in `content/site.json` to show a short paragraph above the profile table.
+- **Link preview image:** `og.png` is rendered from `content/og.svg` with `inkscape content/og.svg --export-type=png --export-filename=og.png`.
 
-## Experience & Education
-- **Best of the Best (BoB) 15th** — Digital Forensics Track *(2026.07 – Present)*
-- **HSPACE Digital Forensics Lab** — Researcher *(2026)*
-- **Gachon University** — B.S. in Software Engineering *(GPA 4.25 / 4.5)*
-- **Pay1oad Security Club** — Project Lead & MVP Award Recipient *(2025)*
+Fonts (IBM Plex Sans, JetBrains Mono) are self-hosted under the SIL Open Font License; see `fonts/OFL-*.txt`.
 
-**Languages:** Korean (Native) · English (Native-level fluency) · German (Conversational)
-
----
-
-## Links & Contact
-- **GitHub:** [github.com/DeceptiveRat](https://github.com/DeceptiveRat)
-- **Email:** 0101087ssk@gmail.com
+Commit messages follow the template in `.gitmessage`. Enable it once with `git config commit.template .gitmessage`.
