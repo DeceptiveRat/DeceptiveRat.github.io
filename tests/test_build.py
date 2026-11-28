@@ -869,3 +869,231 @@ def test_bad_project_images_are_rejected(tmp_path, image, files, expected_path):
     with pytest.raises(ContentError) as info:
         build_with_image(tmp_path, image, files)
     assert (info.value.path, file_set(tmp_path / "out")) == (expected_path, set())
+
+
+# ---------------------------------------------------------------------------
+# Round 3: post links, image sizes, WebP, headings/TOC, highlighting,
+# featured cards, sitemap.
+#
+# Specification:
+# - A project link or cardLink may be {"label", "post": slug} instead of a URL;
+#   it points at that published post's page in the current language. Unknown
+#   or unpublished slugs fail at projects[i].links[j].post / cardLink.post.
+# - Images embedded in posts get width/height (read from the file), plus
+#   loading="lazy". Project and post images may be PNG, SVG or WebP.
+# - Post headings get unique ids (lowercase, words joined by "-", Hangul kept,
+#   duplicates numbered -2, -3). Posts with 4 or more h2/h3 headings get a table
+#   of contents linking to them.
+# - Code in a programming language is syntax-highlighted with Pygments (classes
+#   prefixed "tok-"); shell/output blocks are not. The text is unchanged.
+# - "featured": true moves a project into a featured row shown first, with its
+#   image as a thumbnail. Only featured cards have thumbnails.
+# - build_sitemap(content_file, out_dir) writes sitemap.xml (every page, with
+#   language alternates, no 404/redirect) and robots.txt pointing at it.
+# ---------------------------------------------------------------------------
+
+import xml.etree.ElementTree as ET
+
+from build import build_sitemap
+
+
+def webp_bytes(kind, width, height):
+    """Independent oracle: minimal WebP headers of the three container kinds."""
+    if kind == "VP8X":
+        payload = b"\x00\x00\x00\x00" + (width - 1).to_bytes(3, "little") + (height - 1).to_bytes(3, "little")
+    elif kind == "VP8L":
+        bits = (width - 1) | ((height - 1) << 14)
+        payload = b"\x2f" + bits.to_bytes(4, "little") + b"\x00"
+    else:
+        payload = b"\x00\x00\x00" + b"\x9d\x01\x2a" + width.to_bytes(2, "little") + height.to_bytes(2, "little")
+    chunk = kind.encode().ljust(4, b" ") + len(payload).to_bytes(4, "little") + payload
+    return b"RIFF" + (4 + len(chunk)).to_bytes(4, "little") + b"WEBP" + chunk
+
+
+def post_content(tmp_path, body, images=None, slug="post", projects=None, extra=None):
+    posts = tmp_path / "posts" / slug
+    posts.mkdir(parents=True, exist_ok=True)
+    (posts / "index.md").write_text(body, encoding="utf-8")
+    for name, data in (images or {}).items():
+        (posts / name).write_bytes(data)
+    writing = [{"title": "Post", "desc": "d", "topic": "T", "postLang": "en",
+                "url": "https://github.com/x/post.md", "slug": slug}]
+    content = make_content(projects=projects, writing=writing, **(extra or {}))
+    return write_content(tmp_path, content)
+
+
+def test_project_links_can_point_at_published_posts(tmp_path):
+    projects = [
+        make_project("alpha", links=[{"label": "Read", "post": "post"}, {"label": "repo", "url": "https://github.com/x/y"}],
+                     cardLink={"label": "write-up", "post": "post"}),
+        make_project("beta"),
+    ]
+    out = tmp_path / "out"
+    out.mkdir()
+    build_site(post_content(tmp_path, "Text\n", projects=projects), out)
+    observed = {}
+    for rel in ("projects/alpha.html", "ko/projects/alpha.html", "index.html", "ko/index.html"):
+        page = read_page(out / rel)
+        hrefs = [a.attrs["href"] for a in page.find("a", class_="detail-link-btn")] + [
+            a.attrs["href"] for a in page.find("a", class_="repo-link")
+        ]
+        observed[rel] = [((out / rel).parent / h).resolve().relative_to(out.resolve()).as_posix() if "://" not in h else h for h in hrefs]
+    assert observed == {
+        "projects/alpha.html": ["writing/post.html", "https://github.com/x/y"],
+        "ko/projects/alpha.html": ["ko/writing/post.html", "https://github.com/x/y"],
+        "index.html": ["writing/post.html"],
+        "ko/index.html": ["ko/writing/post.html"],
+    }
+
+
+@pytest.mark.parametrize(
+    "project, expected_path",
+    [
+        (make_project("alpha", links=[{"label": "x", "post": "nope"}]), "projects[0].links[0].post"),
+        (make_project("alpha", cardLink={"label": "x", "post": "nope"}), "projects[0].cardLink.post"),
+        (make_project("alpha", links=[{"label": "x", "post": "post", "url": "https://a.b/c"}]), "projects[0].links[0]"),
+        (make_project("alpha", links=[{"label": "x"}]), "projects[0].links[0]"),
+    ],
+)
+def test_bad_post_links_are_rejected(tmp_path, project, expected_path):
+    with pytest.raises(ContentError) as info:
+        build_site(post_content(tmp_path, "Text\n", projects=[project]), tmp_path)
+    assert info.value.path == expected_path
+
+
+def test_post_images_get_their_real_size_and_lazy_loading(tmp_path):
+    images = {"shot.png": png_bytes(1200, 700), "wide.webp": webp_bytes("VP8L", 640, 480)}
+    out = tmp_path / "out"
+    out.mkdir()
+    build_site(post_content(tmp_path, "![[shot.png]]\n\n![[wide.webp]]\n", images=images), out)
+    _, elements = prose(read_page(out / "writing/post.html"))
+    attrs = [(el.attrs["width"], el.attrs["height"], el.attrs["loading"]) for el in elements if el.tag == "img"]
+    assert attrs == [("1200", "700", "lazy"), ("640", "480", "lazy")]
+
+
+@pytest.mark.parametrize("kind, width, height", [("VP8X", 1600, 900), ("VP8L", 333, 222), ("VP8 ", 800, 600)])
+def test_webp_project_images_report_their_size(tmp_path, kind, width, height):
+    data = webp_bytes(kind.strip() if kind != "VP8 " else "VP8 ", width, height)
+    out = build_with_image(tmp_path, {"src": "d.webp", "alt": "A"}, {"d.webp": data})
+    assert figures(out, "projects/alpha.html") == [("A", str(width), str(height), [], data)]
+
+
+def test_headings_get_unique_ids_and_a_table_of_contents(tmp_path):
+    body = "## Scenario\n\ntext\n\n## Scenario\n\n### 1. Analysis!\n\n## 디지털 증거\n\n#### Deep\n"
+    out = tmp_path / "out"
+    out.mkdir()
+    build_site(post_content(tmp_path, body), out)
+    page = read_page(out / "writing/post.html")
+    _, elements = prose(page)
+    ids = [(el.tag, el.attrs.get("id")) for el in elements if el.tag in ("h2", "h3", "h4")]
+    (toc,) = page.find("nav", class_="toc")
+    toc_links = [(a.attrs["href"], a.text) for a in page.elements if a.tag == "a" and a.order > toc.order and a.attrs.get("class") == "toc-link"]
+    assert (ids, toc_links) == (
+        [("h2", "scenario"), ("h2", "scenario-2"), ("h3", "1-analysis"), ("h2", "디지털-증거"), ("h4", "deep")],
+        [("#scenario", "Scenario"), ("#scenario-2", "Scenario"), ("#1-analysis", "1. Analysis!"), ("#디지털-증거", "디지털 증거")],
+    )
+
+
+def test_short_posts_have_no_table_of_contents(tmp_path):
+    out = tmp_path / "out"
+    out.mkdir()
+    build_site(post_content(tmp_path, "## One\n\n## Two\n\n### Three\n"), out)
+    assert read_page(out / "writing/post.html").find("nav", class_="toc") == []
+
+
+def test_code_is_highlighted_but_output_is_not_and_text_is_unchanged(tmp_path):
+    body = "```python\ndef f():\n    return '<script>'\n```\n\n```sh\n$ ls -la\n```\n"
+    out = tmp_path / "out"
+    out.mkdir()
+    build_site(post_content(tmp_path, body), out)
+    page = read_page(out / "writing/post.html")
+    _, elements = prose(page)
+    pres = [el for el in elements if el.tag == "pre"]
+    keyword_spans = [
+        [s.text for s in elements if s.tag == "span" and "tok-k" in s.attrs.get("class", "").split() and pre.order < s.order]
+        for pre in pres
+    ]
+    observed = (
+        [pre.text for pre in pres],
+        keyword_spans[0][:2],
+        [s for s in elements if s.tag == "span" and s.order > pres[1].order],
+        [el for el in page.elements if el.tag == "script" and "<script>" in el.text],
+    )
+    assert observed == (["def f():\n    return '<script>'\n", "$ ls -la\n"], ["def", "return"], [], [])
+
+
+def test_featured_projects_come_first_with_thumbnails(tmp_path):
+    images = tmp_path / "images"
+    images.mkdir()
+    (images / "a.png").write_bytes(png_bytes(800, 400))
+    (images / "c.png").write_bytes(png_bytes(800, 400))
+    projects = [
+        make_project("alpha", title="A", image={"src": "a.png", "alt": "A"}),
+        make_project("beta", title="B"),
+        make_project("gamma", title="C", featured=True, image={"src": "c.png", "alt": "C"}),
+        make_project("delta", title="D", featured=True),
+    ]
+    out = tmp_path / "out"
+    out.mkdir()
+    build_site(write_content(tmp_path, make_content(projects=projects)), out)
+    page = read_page(out / "index.html")
+    cards = page.find("article", class_="project-card")
+    summary = []
+    for card in cards:
+        nxt = [c.order for c in cards if c.order > card.order]
+        end = nxt[0] if nxt else len(page.elements)
+        inner = page.elements[card.order + 1:end]
+        title = [a.text for a in inner if a.tag == "a" and a.attrs.get("class") == "title-link"][0]
+        thumbs = [((out / unquote(i.attrs["src"])).read_bytes(), i.attrs["alt"]) for i in inner if i.tag == "img"]
+        summary.append((title, "featured" in card.attrs["class"].split(), thumbs))
+    assert summary == [
+        ("C", True, [(png_bytes(800, 400), "")]),
+        ("D", True, []),
+        ("A", False, []),
+        ("B", False, []),
+    ]
+
+
+@pytest.mark.parametrize("value", ["yes", 1, None, [], {}])
+def test_featured_must_be_a_boolean(tmp_path, value):
+    content = make_content(projects=[make_project("alpha", featured=value)])
+    with pytest.raises(ContentError) as info:
+        build_site(write_content(tmp_path, content), tmp_path)
+    assert info.value.path == "projects[0].featured"
+
+
+SITEMAP_NS = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9", "x": "http://www.w3.org/1999/xhtml"}
+
+
+def test_sitemap_lists_every_page_with_alternates_and_robots_points_to_it(tmp_path):
+    out = tmp_path / "out"
+    out.mkdir()
+    cfile = post_content(tmp_path, "Text\n")
+    build_sitemap(cfile, out)
+    root = ET.fromstring((out / "sitemap.xml").read_bytes())
+    entries = {}
+    for url in root.findall("sm:url", SITEMAP_NS):
+        loc = url.find("sm:loc", SITEMAP_NS).text
+        entries[loc] = {link.get("hreflang"): link.get("href") for link in url.findall("x:link", SITEMAP_NS)}
+    base = "https://example.github.io"
+    pairs = [("/", "/ko/"), ("/projects/alpha.html", "/ko/projects/alpha.html"),
+             ("/projects/beta.html", "/ko/projects/beta.html"), ("/writing/post.html", "/ko/writing/post.html")]
+    expected = {}
+    for en, ko in pairs:
+        alt = {"en": base + en, "ko": base + ko, "x-default": base + en}
+        expected[base + en] = alt
+        expected[base + ko] = alt
+    assert (entries, (out / "robots.txt").read_text(encoding="utf-8"), sorted(file_set(out))) == (
+        expected,
+        "User-agent: *\nAllow: /\n\nSitemap: https://example.github.io/sitemap.xml\n",
+        ["robots.txt", "sitemap.xml"],
+    )
+
+
+def test_sitemap_is_not_written_for_invalid_content(tmp_path):
+    out = tmp_path / "out"
+    out.mkdir()
+    content = make_content(projects=[make_project("Bad Id")])
+    with pytest.raises(ContentError):
+        build_sitemap(write_content(tmp_path, content), out)
+    assert file_set(out) == set()

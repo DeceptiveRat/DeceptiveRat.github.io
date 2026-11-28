@@ -40,6 +40,12 @@
   --public-text: #79c0ff;
   --mixed-bg: rgba(210, 153, 34, 0.12);
   --mixed-text: #e3b341;
+  --syn-kw: #ff7b72;
+  --syn-str: #a5d6ff;
+  --syn-com: #8b949e;
+  --syn-num: #79c0ff;
+  --syn-fn: #d2a8ff;
+  --syn-bi: #ffa657;
 }
 
 [data-theme="light"] {
@@ -61,6 +67,12 @@
   --public-text: #0969da;
   --mixed-bg: rgba(154, 103, 0, 0.1);
   --mixed-text: #9a6700;
+  --syn-kw: #cf222e;
+  --syn-str: #0a3069;
+  --syn-com: #6e7781;
+  --syn-num: #0550ae;
+  --syn-fn: #8250df;
+  --syn-bi: #953800;
 }
 
 *,
@@ -459,6 +471,37 @@ html:not([data-theme="light"]) .when-light {
 
 .project-card[hidden] {
   display: none;
+}
+
+/* Featured projects: one wide row each, image on the left */
+.featured-grid {
+  grid-template-columns: 1fr;
+  margin-bottom: 14px;
+}
+
+.project-card.featured {
+  display: grid;
+  grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+  column-gap: 20px;
+  align-content: start;
+  border-color: var(--border-strong);
+}
+
+.project-card.featured > :not(.card-thumb) {
+  grid-column: 2;
+}
+
+.project-card.featured .card-thumb {
+  grid-column: 1;
+  grid-row: 1 / span 6;
+  width: 100%;
+  height: 100%;
+  max-height: 230px;
+  object-fit: cover;
+  object-position: top left;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: var(--bg);
 }
 
 .card-top {
@@ -889,6 +932,71 @@ html:not([data-theme="light"]) .when-light {
   margin: 24px 0;
 }
 
+/* Table of contents on long posts */
+.toc {
+  margin: 0 0 24px;
+  padding: 12px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+}
+
+.toc-title {
+  margin: 0 0 6px;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+}
+
+.toc ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 0.875rem;
+}
+
+.toc li {
+  margin: 3px 0;
+}
+
+.toc .toc-h3 {
+  padding-left: 16px;
+}
+
+.prose h1,
+.prose h2,
+.prose h3,
+.prose h4 {
+  scroll-margin-top: 20px;
+}
+
+/* Syntax highlighting (Pygments classes, prefixed tok-) */
+.tok-k, .tok-kd, .tok-kn, .tok-kr, .tok-kc, .tok-kp, .tok-ow, .tok-cp, .tok-cpf {
+  color: var(--syn-kw);
+}
+
+.tok-s, .tok-s1, .tok-s2, .tok-sd, .tok-sa, .tok-sb, .tok-sc, .tok-se, .tok-sh, .tok-si, .tok-sx, .tok-sr, .tok-ss {
+  color: var(--syn-str);
+}
+
+.tok-c, .tok-c1, .tok-cm, .tok-ch, .tok-cs {
+  color: var(--syn-com);
+  font-style: italic;
+}
+
+.tok-m, .tok-mi, .tok-mf, .tok-mh, .tok-mo, .tok-mb, .tok-il {
+  color: var(--syn-num);
+}
+
+.tok-nf, .tok-fm, .tok-nc {
+  color: var(--syn-fn);
+}
+
+.tok-nb, .tok-bp, .tok-kt, .tok-nd {
+  color: var(--syn-bi);
+}
+
 /* Not-found and redirect pages */
 .standalone {
   max-width: 560px;
@@ -926,8 +1034,14 @@ html:not([data-theme="light"]) .when-light {
 /* Responsive */
 @media (max-width: 960px) {
   .layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 28px;
+  }
+
+  /* On project and post pages, skip the long list of siblings on small screens. */
+  .side-section-label,
+  .side-section-label + .side-nav {
+    display: none;
   }
 
   .sidebar {
@@ -963,6 +1077,15 @@ html:not([data-theme="light"]) .when-light {
   .projects-grid,
   .stack-grid {
     grid-template-columns: 1fr;
+  }
+
+  .project-card.featured {
+    display: flex;
+  }
+
+  .project-card.featured .card-thumb {
+    height: 170px;
+    margin-bottom: 12px;
   }
 
   .spec-row {

@@ -29,15 +29,27 @@ import shutil
 import sys
 import unicodedata
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit
 
 from markdown_it import MarkdownIt
+from pygments import highlight as pygments_highlight
+from pygments.formatters import HtmlFormatter
+from pygments.lexers import get_lexer_by_name
 
 LANGS = ("en", "ko")
 STATUSES = ("public", "private", "mixed")
 ID_RE = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*\Z")
 OWNED_DIRS = ("projects", "ko", "writing", "images")
-IMAGE_NAME_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*\.(png|svg)\Z")
+IMAGE_NAME_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*\.(png|svg|webp)\Z")
+POST_IMAGE_SUFFIXES = (".png", ".svg", ".webp")
+TOC_MIN_HEADINGS = 4
+HIGHLIGHT_LANGS = {
+    "python": "python", "py": "python", "c": "c", "cpp": "cpp", "c++": "cpp", "php": "php",
+    "js": "javascript", "javascript": "javascript", "powershell": "powershell", "ps1": "powershell",
+    "json": "json", "yaml": "yaml", "html": "html", "xml": "xml", "sql": "sql", "java": "java",
+    "go": "go", "rust": "rust", "kotlin": "kotlin",
+}
+_HL_FORMATTER = HtmlFormatter(nowrap=True, classprefix="tok-")
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 
 # Published posts: fenced blocks of command output longer than TRIM_LIMIT lines
@@ -95,6 +107,7 @@ UI = {
         "all_writing": "← All Writing",
         "original": "Original on GitHub ↗",
         "post_in": {"en": "Written in English", "ko": "Written in Korean"},
+        "contents": "Contents",
     },
     "ko": {
         "lang_switch": "English",
@@ -123,6 +136,7 @@ UI = {
         "all_writing": "← 전체 글",
         "original": "GitHub 원문 ↗",
         "post_in": {"en": "영어로 작성한 글입니다", "ko": "한국어로 작성한 글입니다"},
+        "contents": "목차",
     },
 }
 SECTION_IDS = ["profile", "projects", "writing", "capabilities", "background"]
@@ -215,9 +229,18 @@ def _label_value_list(value, path):
     return rows
 
 
-def _link(value, path):
+def _link(value, path, published=()):
+    """A link is {"label", "url"} or {"label", "post": slug} (a published post).
+    Returns (label, url or None, slug or None)."""
     _obj(value, path)
-    return (_text(_req(value, "label", path), f"{path}.label"), _url(_req(value, "url", path), f"{path}.url"))
+    label = _text(_req(value, "label", path), f"{path}.label")
+    if ("url" in value) == ("post" in value):
+        raise ContentError(path, "needs exactly one of 'url' or 'post'")
+    if "post" in value:
+        if value["post"] not in published:
+            raise ContentError(f"{path}.post", "not the slug of a published post")
+        return (label, None, value["post"])
+    return (label, _url(value["url"], f"{path}.url"), None)
 
 
 def _validate_site(raw):
@@ -270,6 +293,17 @@ def _validate_profile(raw):
 def _image_size(path, error_path):
     """Pixel size of a PNG (from its IHDR chunk) or an SVG (width/height or viewBox)."""
     data = path.read_bytes()
+    if path.suffix == ".webp":
+        if len(data) >= 25 and data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+            kind = data[12:16]
+            if kind == b"VP8X" and len(data) >= 30:
+                return int.from_bytes(data[24:27], "little") + 1, int.from_bytes(data[27:30], "little") + 1
+            if kind == b"VP8L" and data[20] == 0x2F:
+                bits = int.from_bytes(data[21:25], "little")
+                return (bits & 0x3FFF) + 1, ((bits >> 14) & 0x3FFF) + 1
+            if kind == b"VP8 " and len(data) >= 30 and data[23:26] == b"\x9d\x01\x2a":
+                return int.from_bytes(data[26:28], "little") & 0x3FFF, int.from_bytes(data[28:30], "little") & 0x3FFF
+        raise ContentError(error_path, "not a readable WebP file")
     if path.suffix == ".png":
         if len(data) >= 24 and data[:8] == PNG_SIGNATURE and data[12:16] == b"IHDR":
             width, height = int.from_bytes(data[16:20], "big"), int.from_bytes(data[20:24], "big")
@@ -308,7 +342,15 @@ def _validate_image(proj, p, images_root):
     }
 
 
-def _validate_project(proj, i, filter_keys, seen_ids, images_root):
+def _featured(proj, p):
+    if "featured" not in proj:
+        return False
+    if type(proj["featured"]) is not bool:
+        raise ContentError(f"{p}.featured", "must be true or false")
+    return proj["featured"]
+
+
+def _validate_project(proj, i, filter_keys, seen_ids, images_root, published=()):
     p = f"projects[{i}]"
     _obj(proj, p)
     pid = _req(proj, "id", p)
@@ -348,8 +390,11 @@ def _validate_project(proj, i, filter_keys, seen_ids, images_root):
         "tags": [_text(t, f"{p}.tags[{j}]") for j, t in enumerate(_list(_req(proj, "tags", p), f"{p}.tags"))],
         "meta": _label_value_list(_req(proj, "meta", p), f"{p}.meta"),
         "sections": sections,
-        "links": [_link(l, f"{p}.links[{j}]") for j, l in enumerate(_list(_req(proj, "links", p), f"{p}.links", True))],
-        "card_link": None if card_link is None else _link(card_link, f"{p}.cardLink"),
+        "links": [
+            _link(l, f"{p}.links[{j}]", published) for j, l in enumerate(_list(_req(proj, "links", p), f"{p}.links", True))
+        ],
+        "card_link": None if card_link is None else _link(card_link, f"{p}.cardLink", published),
+        "featured": _featured(proj, p),
         "card_note": _optional_text(proj, "cardNote", p),
         "image": _validate_image(proj, p, images_root),
     }
@@ -418,12 +463,58 @@ def _walk(tokens):
             yield from _walk(tok.children)
 
 
+def _highlight(code, lang, _attrs):
+    name = HIGHLIGHT_LANGS.get((lang or "").strip().lower())
+    if not name:
+        return ""
+    lexer = get_lexer_by_name(name, stripnl=False, ensurenl=False)
+    return pygments_highlight(code, lexer, _HL_FORMATTER)
+
+
+def _heading_slug(text):
+    slug = re.sub(r"[^\w\s-]", "", text.lower())
+    slug = re.sub(r"[\s_]+", "-", slug).strip("-")
+    return re.sub(r"-{2,}", "-", slug) or "section"
+
+
+def _plain_text(inline):
+    return "".join(child.content for child in (inline.children or []) if child.type in ("text", "code_inline"))
+
+
 def render_post_markdown(source, path, post_dir):
-    """Return (html with IMAGE_SCHEME placeholders, embedded image names)."""
+    """Return (html with IMAGE_SCHEME placeholders, embedded image names, table of contents)."""
     markdown, images = _rewrite_obsidian(source, path, post_dir)
-    md = MarkdownIt("commonmark", {"html": False, "breaks": True}).enable(["table", "strikethrough"])
+    sizes = {}
+    for name in images:
+        if not name.lower().endswith(POST_IMAGE_SUFFIXES):
+            raise ContentError(path, f"post images must be PNG, SVG or WebP: {name}")
+        try:
+            sizes[name] = _image_size(post_dir / name, path)
+        except ContentError:
+            sizes[name] = None  # still shown, just without width/height
+    md = MarkdownIt("commonmark", {"html": False, "breaks": True, "highlight": _highlight}).enable(["table", "strikethrough"])
     tokens = md.parse(markdown)
+    toc, used_ids = [], set()
+    for index, tok in enumerate(tokens):
+        if tok.type == "heading_open":
+            text = _plain_text(tokens[index + 1])
+            base = slug = _heading_slug(text)
+            n = 1
+            while slug in used_ids:
+                n += 1
+                slug = f"{base}-{n}"
+            used_ids.add(slug)
+            tok.attrSet("id", slug)
+            if tok.tag in ("h2", "h3"):
+                toc.append((tok.tag, slug, text))
     for tok in _walk(tokens):
+        if tok.type == "image" and str(tok.attrGet("src") or "").startswith(IMAGE_SCHEME):
+            name = unquote(str(tok.attrGet("src"))[len(IMAGE_SCHEME):])
+            if sizes[name]:
+                tok.attrSet("width", str(sizes[name][0]))
+                tok.attrSet("height", str(sizes[name][1]))
+            tok.attrSet("loading", "lazy")
+            tok.attrSet("decoding", "async")
         if tok.type == "fence":
             info = tok.info.strip().split()[0].lower() if tok.info.strip() else ""
             if info in TRIMMABLE_INFO:
@@ -434,7 +525,7 @@ def render_post_markdown(source, path, post_dir):
     rendered = "".join(
         part if part.startswith("<pre") else SUP_RE.sub(r"<sup>\1</sup>", part) for part in PRE_RE.split(rendered)
     )
-    return rendered, images
+    return rendered, images, (toc if len(toc) >= TOC_MIN_HEADINGS else [])
 
 
 def _validate_writing(raw, posts_root):
@@ -461,8 +552,8 @@ def _validate_writing(raw, posts_root):
             source = post_dir / "index.md"
             if not source.is_file():
                 raise ContentError(f"{p}.slug", f"missing posts/{slug}/index.md")
-            body, images = render_post_markdown(source.read_text(encoding="utf-8"), f"{p}.slug", post_dir)
-            item.update(slug=slug, body=body, images=images, post_dir=post_dir)
+            body, images, toc = render_post_markdown(source.read_text(encoding="utf-8"), f"{p}.slug", post_dir)
+            item.update(slug=slug, body=body, images=images, post_dir=post_dir, toc=toc)
         items.append(item)
     return items
 
@@ -502,9 +593,11 @@ def load_content(content_file: Path) -> dict:
     filters = _validate_filters(raw)
     profile = _validate_profile(raw)
     filter_keys = {key for key, _ in filters}
+    writing = _validate_writing(raw, Path(content_file).parent / "posts")
+    published = {w["slug"] for w in writing if w["slug"]}
     seen_ids: set[str] = set()
     projects = [
-        _validate_project(proj, i, filter_keys, seen_ids, Path(content_file).parent / "images")
+        _validate_project(proj, i, filter_keys, seen_ids, Path(content_file).parent / "images", published)
         for i, proj in enumerate(_list(_req(raw, "projects", "content"), "projects"))
     ]
     return {
@@ -512,7 +605,7 @@ def load_content(content_file: Path) -> dict:
         "filters": filters,
         "profile": profile,
         "projects": projects,
-        "writing": _validate_writing(raw, Path(content_file).parent / "posts"),
+        "writing": writing,
         "capabilities": _validate_capabilities(raw),
         "background": _validate_background(raw),
     }
@@ -694,25 +787,39 @@ def render_index(content, lang, cv_exists):
         f'<div class="filter-bar js-only" role="group" aria-label="{esc(ui["filter_aria"])}">' + "".join(filter_buttons) + "</div>"
     )
 
-    cards = []
-    for proj in content["projects"]:
+    def card(proj):
         detail = ctx.href(page_rel(lang, f"projects/{proj['id']}.html"))
         if proj["card_link"]:
-            label, url = proj["card_link"]
-            right = f'<a href="{esc(url)}" target="_blank" rel="noopener noreferrer" class="repo-link">{ctx.t(label)} ↗</a>'
+            label, url, slug = proj["card_link"]
+            if slug:
+                right = f'<a href="{ctx.href(page_rel(lang, f"writing/{slug}.html"))}" class="repo-link">{ctx.t(label)} →</a>'
+            else:
+                right = f'<a href="{esc(url)}" target="_blank" rel="noopener noreferrer" class="repo-link">{ctx.t(label)} ↗</a>'
         elif proj["card_note"]:
             right = f'<span class="footer-note">{ctx.t(proj["card_note"])}</span>'
         else:
             right = ""
-        cards.append(
-            f"""<article class="project-card" data-categories="{esc(' '.join(proj['categories']))}">
-            <div class="card-top"><span class="card-domain">{ctx.t(proj['domain'])}</span><span class="status-badge {proj['status']}">{status_label(ctx, proj)}</span></div>
+        thumb = ""
+        if proj["featured"] and proj["image"]:
+            img = proj["image"]
+            thumb = (
+                f'<img class="card-thumb" src="{esc(ctx.href("images/" + img["src"]))}" alt="" '
+                f'width="{img["width"]}" height="{img["height"]}" loading="lazy" decoding="async" />'
+            )
+        css = "project-card featured" if proj["featured"] else "project-card"
+        return f"""<article class="{css}" data-categories="{esc(' '.join(proj['categories']))}">
+            {thumb}<div class="card-top"><span class="card-domain">{ctx.t(proj['domain'])}</span><span class="status-badge {proj['status']}">{status_label(ctx, proj)}</span></div>
             <h3><a href="{detail}" class="title-link">{ctx.t(proj['title'])}</a></h3>
             <p class="card-summary">{ctx.t(proj['summary'])}</p>
             <div class="tag-list">{tags_html(ctx, proj['tags'])}</div>
             <div class="card-footer split-footer"><a href="{detail}" class="card-link">{esc(ui['details'])}</a>{right}</div>
           </article>"""
-        )
+
+    featured_cards = "".join(card(p) for p in content["projects"] if p["featured"])
+    other_cards = "".join(card(p) for p in content["projects"] if not p["featured"])
+    project_grids = (f'<div class="projects-grid featured-grid">{featured_cards}</div>\n        ' if featured_cards else "") + (
+        f'<div class="projects-grid">{other_cards}</div>' if other_cards else ""
+    )
 
     def writing_link(w):
         if w["slug"]:
@@ -784,9 +891,7 @@ def render_index(content, lang, cv_exists):
 
       <section id="projects" class="section">
         {section_header(1, filter_bar)}
-        <div class="projects-grid">
-          {''.join(cards)}
-        </div>
+        {project_grids}
       </section>
 {writing_section}
       <section id="capabilities" class="section">
@@ -838,8 +943,10 @@ def render_project(content, lang, index, cv_exists):
         links = (
             '<div class="detail-links">'
             + "".join(
-                f'<a href="{esc(url)}" target="_blank" rel="noopener noreferrer" class="action-btn primary detail-link-btn">{ctx.t(label)} ↗</a>'
-                for label, url in proj["links"]
+                f'<a href="{ctx.href(page_rel(lang, f"writing/{slug}.html"))}" class="action-btn primary detail-link-btn">{ctx.t(label)} →</a>'
+                if slug
+                else f'<a href="{esc(url)}" target="_blank" rel="noopener noreferrer" class="action-btn primary detail-link-btn">{ctx.t(label)} ↗</a>'
+                for label, url, slug in proj["links"]
             )
             + "</div>"
         )
@@ -965,6 +1072,16 @@ def render_post(content, lang, post, published, cv_exists):
     )
     image_prefix = ctx.href(f"writing/{slug}") + "/"
     body = post["body"].replace(f'src="{IMAGE_SCHEME}', f'src="{esc(image_prefix)}')
+    toc_html = ""
+    if post["toc"]:
+        items = "".join(
+            f'<li class="toc-{tag}"><a class="toc-link" href="#{esc(anchor)}">{esc(text)}</a></li>'
+            for tag, anchor, text in post["toc"]
+        )
+        toc_html = (
+            f'<nav class="toc" aria-label="{esc(ui["contents"])}"><p class="toc-title">{esc(ui["contents"])}</p>'
+            f"<ol>{items}</ol></nav>"
+        )
 
     prev_link = "<span></span>"
     next_link = ""
@@ -1011,6 +1128,7 @@ def render_post(content, lang, post, published, cv_exists):
           <a href="{esc(post['url'])}" target="_blank" rel="noopener noreferrer" class="action-btn primary detail-link-btn original-link">{esc(ui['original'])}</a>
           <span class="post-note">{esc(ui['post_in'][post['post_lang']])}</span>
         </div>
+        {toc_html}
         <div class="prose" lang="{post['post_lang']}">
 {body}
         </div>
@@ -1082,14 +1200,47 @@ def build_site(content_file, out_dir) -> list[str]:
     return written
 
 
+def build_sitemap(content_file, out_dir) -> list[str]:
+    """Write sitemap.xml (every page with its language alternates) and robots.txt.
+
+    Raises ContentError (and writes nothing) if the content is invalid.
+    """
+    out_dir = Path(out_dir)
+    content = load_content(Path(content_file))
+    base = content["site"]["url"]
+    ctx = Ctx(content, "en", "index.html")
+    pairs = ["index.html"] + [f"projects/{p['id']}.html" for p in content["projects"]]
+    pairs += [f"writing/{w['slug']}.html" for w in content["writing"] if w["slug"]]
+    entries = []
+    for rel in pairs:
+        en_url, ko_url = ctx.abs_url(page_rel("en", rel)), ctx.abs_url(page_rel("ko", rel))
+        alternates = "".join(
+            f'\n    <xhtml:link rel="alternate" hreflang="{lang}" href="{esc(url)}"/>'
+            for lang, url in (("en", en_url), ("ko", ko_url), ("x-default", en_url))
+        )
+        for loc in (en_url, ko_url):
+            entries.append(f"  <url>\n    <loc>{esc(loc)}</loc>{alternates}\n  </url>")
+    sitemap = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
+        + "\n".join(entries)
+        + "\n</urlset>\n"
+    )
+    robots = f"User-agent: *\nAllow: /\n\nSitemap: {base}/sitemap.xml\n"
+    (out_dir / "sitemap.xml").write_text(sitemap, encoding="utf-8")
+    (out_dir / "robots.txt").write_text(robots, encoding="utf-8")
+    return ["sitemap.xml", "robots.txt"]
+
+
 def main(argv=None) -> int:
     root = Path(__file__).resolve().parent
     try:
         written = build_site(root / "content" / "site.json", root)
+        written += build_sitemap(root / "content" / "site.json", root)
     except ContentError as exc:
         print(f"content/site.json: {exc}", file=sys.stderr)
         return 1
-    print(f"Wrote {len(written)} pages.")
+    print(f"Wrote {len(written)} files.")
     return 0
 
 
