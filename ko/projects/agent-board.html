@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>(function(){var d=document.documentElement,t=null;d.className+=' js';try{t=localStorage.getItem('deceptiverat-theme')}catch(e){}if(t!=='light'&&t!=='dark'){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark'}d.setAttribute('data-theme',t)})();</script>
+  <title>agent-board — DeceptiveRat</title>
+  <meta name="description" content="증거로 검증되는 발견 공유와 엄격한 외부 통신 격리를 갖춘 컨테이너 기반 멀티 에이전트 CTF 프레임워크." />
+  <link rel="canonical" href="https://deceptiverat.github.io/ko/projects/agent-board.html" />
+  <link rel="alternate" hreflang="en" href="https://deceptiverat.github.io/projects/agent-board.html" />
+  <link rel="alternate" hreflang="ko" href="https://deceptiverat.github.io/ko/projects/agent-board.html" />
+  <link rel="alternate" hreflang="x-default" href="https://deceptiverat.github.io/projects/agent-board.html" />
+  <meta property="og:url" content="https://deceptiverat.github.io/ko/projects/agent-board.html" />
+  <meta property="og:title" content="agent-board — DeceptiveRat" />
+  <meta property="og:description" content="증거로 검증되는 발견 공유와 엄격한 외부 통신 격리를 갖춘 컨테이너 기반 멀티 에이전트 CTF 프레임워크." />
+  <meta property="og:type" content="article" />
+  <meta property="og:image" content="https://deceptiverat.github.io/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:locale" content="ko_KR" />
+  <meta property="og:locale:alternate" content="en_US" />
+  <meta property="og:site_name" content="DeceptiveRat" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+  <link rel="stylesheet" href="../../style.css" />
+  <script src="../../site.js" defer></script>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar" aria-label="전체 프로젝트">
+      <div class="sidebar-top">
+        <div class="handle-row">
+          <a href="../index.html" class="handle">← deceptiverat.github.io</a>
+          <div class="handle-actions">
+            <a class="icon-btn lang-switch" data-lang-switch href="../../projects/agent-board.html" hreflang="en" lang="en" aria-label="이 페이지를 영어로 보기">English</a>
+            <button id="theme-toggle" class="icon-btn js-only" type="button" aria-label="색상 테마 전환"><span class="when-dark">LIGHT</span><span class="when-light">DARK</span></button>
+          </div>
+        </div>
+        <p class="side-section-label">프로젝트</p>
+        <nav class="side-nav" aria-label="전체 프로젝트">
+          <a href="aisi.html" class="nav-link"><span class="nav-idx">01</span> AISI — AI 코딩 에이전트 포렌식</a>
+          <a href="antigravity-rewinder.html" class="nav-link"><span class="nav-idx">02</span> Antigravity-Rewinder</a>
+          <a href="agent-board.html" class="nav-link active"><span class="nav-idx">03</span> agent-board</a>
+          <a href="volatility-memory.html" class="nav-link"><span class="nav-idx">04</span> Volatility 3 플러그인 및 힙 리버스 엔지니어링</a>
+          <a href="ad-intrusion.html" class="nav-link"><span class="nav-idx">05</span> AD 침투 실습 환경 및 다중 호스트 재구성</a>
+          <a href="filesystems.html" class="nav-link"><span class="nav-idx">06</span> 파일 시스템 파서, 카빙 및 안티 포렌식</a>
+          <a href="malware-re.html" class="nav-link"><span class="nav-idx">07</span> 악성코드 내부 구조 및 바이너리 분석</a>
+          <a href="net-soc.html" class="nav-link"><span class="nav-idx">08</span> 네트워크 도구 및 SOC 실습 커리큘럼</a>
+        </nav>
+      </div>
+      <div class="sidebar-bottom">
+        <div class="contact-links">
+          <a href="../index.html#projects" class="action-btn">← 전체 프로젝트</a>
+          <a href="https://github.com/DeceptiveRat" target="_blank" rel="noopener noreferrer" class="action-btn primary">github/DeceptiveRat ↗</a>
+          <a href="https://www.linkedin.com/in/%EC%8A%B9%EC%88%98-%EA%B9%80-8833362b3/" target="_blank" rel="noopener noreferrer" class="action-btn">LinkedIn ↗</a>
+          <button id="copy-email" type="button" class="action-btn js-only" data-u="0101087ssk" data-d="gmail.com" data-copied="클립보드에 복사됨">이메일 복사</button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="content">
+      <article class="detail-article">
+        <header class="detail-header">
+          <div class="detail-top-row"><span class="section-code">AI 보안 / 샌드박스 하네스</span><span class="status-badge private">비공개</span></div>
+          <h1 class="detail-title">agent-board</h1>
+          <p class="detail-subtitle">증거로 검증되는 발견 공유와 엄격한 외부 통신 격리를 갖춘 컨테이너 기반 멀티 에이전트 CTF 프레임워크.</p>
+        </header>
+        <dl class="spec-table detail-meta"><div class="spec-row"><dt>역할</dt><dd>단독 설계 및 아키텍트</dd></div><div class="spec-row"><dt>기간</dt><dd>2026.11</dd></div><div class="spec-row"><dt>규모</dt><dd>약 6,950 LOC(Python 표준 라이브러리, Bash, 프런트엔드, Docker) · 테스트 11,134 LOC(테스트 케이스 1,273개)</dd></div><div class="spec-row"><dt>스택</dt><dd>Python 표준 라이브러리(asyncio), Bash, Docker 내부 네트워크, pytest, Hypothesis, sabotage.py</dd></div><div class="spec-row"><dt>공개 여부</dt><dd>비공개 (공개 전 민감 정보 정리 예정)</dd></div></dl>
+        
+        <section class="detail-section"><h2>협업 및 증거 프로토콜</h2><ul class="detail-bullets"><li>여러 AI 코딩 에이전트(Claude Code, Google Antigravity CLI)가 서로를 신뢰하지 않고도 하나의 문제를 함께 풀 수 있게 합니다.</li><li>파일 락, fsync, 원자적 증거 스테이징으로 보호되는 추가 전용 JSONL 발견 보드. 모든 주장에는 재현 가능한 명령이 첨부되어야 하고, 다른 에이전트가 이를 다시 실행해야 합니다(자기 검증 거부).</li><li>잘못된 발견은 삭제하지 않고 반박됨으로 표시하며, 이에 직간접적으로 의존한 발견은 모두 자동으로 재확인 필요로 표시됩니다.</li><li>헤드리스 러너(약 1,100 LOC)가 이벤트 기반 깨우기, 정체된 에이전트 교체, 시간·비용·토큰 상한, 막혔을 때 사람에게 에스컬레이션을 처리합니다.</li></ul></section><section class="detail-section"><h2>보안 및 격리 통제</h2><ul class="detail-bullets"><li>에이전트마다 컨테이너 1개(메모리 8GB / CPU 4개 상한). 문제와 규칙은 읽기 전용으로 마운트하며, sudo로도 바꿀 수 없음을 검증했습니다.</li><li>프롬프트 인젝션 차단: 오케스트레이터는 에이전트 사이에 ID와 개수만 전달하며, 양방향·제어 문자를 거부합니다.</li><li>2단계 --no-web 외부 통신 통제: 에이전트의 웹 도구를 끄고, 유일한 출구가 모델 API 호스트만 허용하는 표준 라이브러리 asyncio 기반 HTTPS CONNECT 프록시인 Docker 내부 네트워크를 사용합니다.</li><li>자격 증명은 이미지에 남기지 않고(doctor.sh로 검증), 내보낸 트랜스크립트에서는 같은 길이의 &#x27;*&#x27;로 가려 SQLite 로그를 그대로 읽을 수 있게 했습니다. 대시보드는 localhost 전용이며 엄격한 CSP와 DNS 리바인딩 방지용 Host 검사를 적용했습니다.</li></ul></section><section class="detail-section"><h2>검증</h2><ul class="detail-bullets"><li>Hypothesis 속성 테스트, 실제 Docker 컨테이너 검사 24개, 헤드리스 Chrome XSS 검증을 포함한 테스트 케이스 1,273개.</li><li>tests/sabotage.py로 이름 붙인 버그 181개를 심는 뮤테이션 테스트에서 179개를 잡았고, 남은 2개는 문서화했습니다. 모듈별 테스트 감사 체크리스트 10개를 함께 둡니다.</li><li>엄격한 테스트 우선·뮤테이션 테스트 원칙 아래 AI 보조 코딩으로 설계·명세·리뷰·검증했습니다.</li></ul></section>
+      </article>
+
+      <nav class="detail-pager" aria-label="이전·다음 프로젝트"><a class="pager-link" href="antigravity-rewinder.html">← Antigravity-Rewinder</a><a class="pager-link" href="volatility-memory.html">Volatility 3 플러그인 및 힙 리버스 엔지니어링 →</a></nav>
+
+      <footer class="site-footer">
+        <span>deceptiverat.github.io</span>
+        <span>정적 HTML/CSS · 자체 호스팅 폰트 · 추적기 없음</span>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

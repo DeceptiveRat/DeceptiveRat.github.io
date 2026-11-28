@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>(function(){var d=document.documentElement,t=null;d.className+=' js';try{t=localStorage.getItem('deceptiverat-theme')}catch(e){}if(t!=='light'&&t!=='dark'){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark'}d.setAttribute('data-theme',t)})();</script>
+  <title>파일 시스템 파서, 카빙 및 안티 포렌식 — DeceptiveRat</title>
+  <meta name="description" content="NTFS, EXT4, XFS, FAT32의 디스크 구조를 직접 파싱하고, 단편화를 고려한 카빙과 안티 포렌식 탐지를 수행했습니다." />
+  <link rel="canonical" href="https://deceptiverat.github.io/ko/projects/filesystems.html" />
+  <link rel="alternate" hreflang="en" href="https://deceptiverat.github.io/projects/filesystems.html" />
+  <link rel="alternate" hreflang="ko" href="https://deceptiverat.github.io/ko/projects/filesystems.html" />
+  <link rel="alternate" hreflang="x-default" href="https://deceptiverat.github.io/projects/filesystems.html" />
+  <meta property="og:url" content="https://deceptiverat.github.io/ko/projects/filesystems.html" />
+  <meta property="og:title" content="파일 시스템 파서, 카빙 및 안티 포렌식 — DeceptiveRat" />
+  <meta property="og:description" content="NTFS, EXT4, XFS, FAT32의 디스크 구조를 직접 파싱하고, 단편화를 고려한 카빙과 안티 포렌식 탐지를 수행했습니다." />
+  <meta property="og:type" content="article" />
+  <meta property="og:image" content="https://deceptiverat.github.io/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:locale" content="ko_KR" />
+  <meta property="og:locale:alternate" content="en_US" />
+  <meta property="og:site_name" content="DeceptiveRat" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+  <link rel="stylesheet" href="../../style.css" />
+  <script src="../../site.js" defer></script>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar" aria-label="전체 프로젝트">
+      <div class="sidebar-top">
+        <div class="handle-row">
+          <a href="../index.html" class="handle">← deceptiverat.github.io</a>
+          <div class="handle-actions">
+            <a class="icon-btn lang-switch" data-lang-switch href="../../projects/filesystems.html" hreflang="en" lang="en" aria-label="이 페이지를 영어로 보기">English</a>
+            <button id="theme-toggle" class="icon-btn js-only" type="button" aria-label="색상 테마 전환"><span class="when-dark">LIGHT</span><span class="when-light">DARK</span></button>
+          </div>
+        </div>
+        <p class="side-section-label">프로젝트</p>
+        <nav class="side-nav" aria-label="전체 프로젝트">
+          <a href="aisi.html" class="nav-link"><span class="nav-idx">01</span> AISI — AI 코딩 에이전트 포렌식</a>
+          <a href="antigravity-rewinder.html" class="nav-link"><span class="nav-idx">02</span> Antigravity-Rewinder</a>
+          <a href="agent-board.html" class="nav-link"><span class="nav-idx">03</span> agent-board</a>
+          <a href="volatility-memory.html" class="nav-link"><span class="nav-idx">04</span> Volatility 3 플러그인 및 힙 리버스 엔지니어링</a>
+          <a href="ad-intrusion.html" class="nav-link"><span class="nav-idx">05</span> AD 침투 실습 환경 및 다중 호스트 재구성</a>
+          <a href="filesystems.html" class="nav-link active"><span class="nav-idx">06</span> 파일 시스템 파서, 카빙 및 안티 포렌식</a>
+          <a href="malware-re.html" class="nav-link"><span class="nav-idx">07</span> 악성코드 내부 구조 및 바이너리 분석</a>
+          <a href="net-soc.html" class="nav-link"><span class="nav-idx">08</span> 네트워크 도구 및 SOC 실습 커리큘럼</a>
+        </nav>
+      </div>
+      <div class="sidebar-bottom">
+        <div class="contact-links">
+          <a href="../index.html#projects" class="action-btn">← 전체 프로젝트</a>
+          <a href="https://github.com/DeceptiveRat" target="_blank" rel="noopener noreferrer" class="action-btn primary">github/DeceptiveRat ↗</a>
+          <a href="https://www.linkedin.com/in/%EC%8A%B9%EC%88%98-%EA%B9%80-8833362b3/" target="_blank" rel="noopener noreferrer" class="action-btn">LinkedIn ↗</a>
+          <button id="copy-email" type="button" class="action-btn js-only" data-u="0101087ssk" data-d="gmail.com" data-copied="클립보드에 복사됨">이메일 복사</button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="content">
+      <article class="detail-article">
+        <header class="detail-header">
+          <div class="detail-top-row"><span class="section-code">파일 시스템 / 파싱 및 안티 포렌식</span><span class="status-badge mixed">공개 + BoB</span></div>
+          <h1 class="detail-title">파일 시스템 파서, 카빙 및 안티 포렌식</h1>
+          <p class="detail-subtitle">NTFS, EXT4, XFS, FAT32의 디스크 구조를 직접 파싱하고, 단편화를 고려한 카빙과 안티 포렌식 탐지를 수행했습니다.</p>
+        </header>
+        <dl class="spec-table detail-meta"><div class="spec-row"><dt>범위</dt><dd>공개 도구(DF_tools, Study_Blog) + 비공개 BoB 15기 개인·팀 과제</dd></div><div class="spec-row"><dt>기간</dt><dd>2026.03 – 2026.08</dd></div><div class="spec-row"><dt>스택</dt><dd>Python, C, PowerShell, xxd, The Sleuth Kit (fls, fsstat, jls, jcat, blkcat), xfs_db, ndisasm</dd></div></dl>
+        <div class="detail-links"><a href="https://github.com/DeceptiveRat/DF_tools" target="_blank" rel="noopener noreferrer" class="action-btn primary detail-link-btn">GitHub: DF_tools ↗</a><a href="https://github.com/DeceptiveRat/Study_Blog" target="_blank" rel="noopener noreferrer" class="action-btn primary detail-link-btn">GitHub: Study_Blog (FAT32 글 1) ↗</a></div>
+        <section class="detail-section"><h2>공개 도구 및 글</h2><ul class="detail-bullets"><li>DF_tools(mft_parser.py, 461 LOC): 1024바이트 원본 NTFS FILE 레코드를 파싱합니다. 업데이트 시퀀스 픽스업 검증, 상주·비상주 속성 순회, 데이터 런 디코딩, 설명되지 않는 바이트의 헥스 덤프를 지원하며, FAT 타임스탬프 디코더, C로 작성한 PNG CRC-32 계산기, 바이트 오프셋 탐색기도 포함합니다.</li><li>수동 FAT32 복구(Study_Blog): 4GB USB 드라이브를 dd로 이미징하고, MBR, VBR, LFN/SFN 엔트리를 xxd로 직접 파싱해 FAT 체인에 의존하지 않고 삭제된 텍스트 파일 2개와 JPEG 5개를 복구했습니다.</li></ul></section><section class="detail-section"><h2>BoB 15기 과제 (비공개)</h2><ul class="detail-bullets"><li>XFS: V1–V5 빅엔디언 슈퍼블록 파서(195 LOC)를 작성하고 8개 디스크 구조의 CRC32C 바이트 순서를 검증했습니다. 슈퍼블록 슬랙, inode 리터럴 영역 슬랙, 나노초 타임스탬프에 숨겨진 데이터를 직접 복구했고(xfs_db crc -r로 CRC 재계산), 팀 도구 XFS_Flare에서 M1 슈퍼블록 슬랙 탐지기와 탐지기 통합을 맡았습니다.</li><li>EXT4: 4–5회 재부팅 뒤 삭제된 15,768바이트 ELF를 복구했습니다. ext4 저널(jls/jcat)에서 삭제 전 inode를 찾고, 익스텐트 트리를 직접 디코딩하고, 슬랙을 잘라냈습니다. 서브초 타임스탬프가 0이 되는 조건을 10개 가설로 루프백 실험했습니다(9개 확인).</li><li>NTFS: 팀 탐지기 BOB15_ntfs-af-detector를 위해 와이핑 탐지 규칙(W-CNT-001~005), 9종 도구로 만든 Windows 와이핑 데이터셋, 검증 스크립트(약 3,200 LOC)를 작성했습니다. VM에서 Petya를 실행해 MBR·섹터·MFT를 비교하고, 16비트 부트 코드를 ndisasm으로 디스어셈블했으며, $Bitmap 기반 복구 결과를 SHA-256으로 검증했습니다.</li></ul></section>
+      </article>
+
+      <nav class="detail-pager" aria-label="이전·다음 프로젝트"><a class="pager-link" href="ad-intrusion.html">← AD 침투 실습 환경 및 다중 호스트 재구성</a><a class="pager-link" href="malware-re.html">악성코드 내부 구조 및 바이너리 분석 →</a></nav>
+
+      <footer class="site-footer">
+        <span>deceptiverat.github.io</span>
+        <span>정적 HTML/CSS · 자체 호스팅 폰트 · 추적기 없음</span>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

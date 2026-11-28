@@ -1,0 +1,803 @@
+{
+  "site": {
+    "url": "https://deceptiverat.github.io",
+    "name": { "en": "Seungsu Kim", "ko": "김승수" },
+    "handle": "deceptiverat.github.io",
+    "role": { "en": "DFIR · OS Internals · AI Agent Security", "ko": "DFIR · OS 내부 구조 · AI 에이전트 보안" },
+    "description": {
+      "en": "Seungsu Kim (DeceptiveRat) — Digital Forensics, OS Internals, Memory Forensics, Malware Analysis, and AI Agent Forensics & Security.",
+      "ko": "김승수(DeceptiveRat) — 디지털 포렌식, OS 내부 구조, 메모리 포렌식, 악성코드 분석, AI 에이전트 포렌식 및 보안."
+    },
+    "meta": [
+      { "label": { "en": "LOC", "ko": "위치" }, "value": { "en": "Seoul, KR", "ko": "서울" } },
+      { "label": { "en": "LANG", "ko": "언어" }, "value": "KR · EN · DE" }
+    ],
+    "github": "https://github.com/DeceptiveRat",
+    "linkedin": "https://www.linkedin.com/in/%EC%8A%B9%EC%88%98-%EA%B9%80-8833362b3/",
+    "email": { "user": "0101087ssk", "domain": "gmail.com" },
+    "intro": {
+      "en": "I'm a digital forensics engineer in the BoB 15th Digital Forensics track and a researcher at the HSPACE Digital Forensics Lab. I verify artifacts from the byte level up, across NTFS, EXT4, XFS and Windows memory, and build my own tools when existing ones fall short.",
+      "ko": "BoB 15기 디지털 포렌식 트랙 교육생이자 HSPACE 디지털 포렌식 랩 연구원으로 활동하는 디지털 포렌식 엔지니어입니다. NTFS, EXT4, XFS, Windows 메모리 전반에서 아티팩트를 바이트 단위부터 검증하며, 기존 도구로 부족할 때는 직접 도구를 만듭니다."
+    }
+  },
+
+  "filters": [
+    { "key": "forensics", "label": { "en": "forensics", "ko": "포렌식" } },
+    { "key": "ai-agents", "label": { "en": "ai-agents", "ko": "AI 에이전트" } },
+    { "key": "malware", "label": { "en": "malware/re", "ko": "악성코드/RE" } },
+    { "key": "systems", "label": { "en": "systems", "ko": "시스템" } }
+  ],
+
+  "profile": [
+    {
+      "label": { "en": "Focus", "ko": "분야" },
+      "text": {
+        "en": "File System & Memory Forensics, Incident Reconstruction, Malware Analysis, AI Agent Forensics & Security",
+        "ko": "파일 시스템·메모리 포렌식, 침해사고 재구성, 악성코드 분석, AI 에이전트 포렌식 및 보안"
+      }
+    },
+    {
+      "label": { "en": "Artifacts", "ko": "아티팩트" },
+      "chips": ["$MFT", "$UsnJrnl", "$LogFile", "EXT4", "XFS", "FAT32", "EVTX", "Prefetch", "Amcache", "Shimcache", "BAM", "SRUM", "Registry", "SQLite/Protobuf"]
+    },
+    {
+      "label": { "en": "Code", "ko": "코드" },
+      "chips": ["C", "Python", "PowerShell", "Bash", "x86/x64 ASM", "Neo4j/Cypher", "Docker"]
+    },
+    {
+      "label": { "en": "Testing", "ko": "테스트" },
+      "chips": ["pytest", "Hypothesis"],
+      "text": { "en": "mutation testing, cross-artifact verification", "ko": "뮤테이션 테스트, 아티팩트 간 교차 검증" }
+    },
+    {
+      "label": { "en": "Languages", "ko": "언어" },
+      "text": {
+        "en": "Korean (Native) · English (Fluent) · German (Conversational)",
+        "ko": "한국어(모국어) · 영어(유창) · 독일어(일상 회화)"
+      }
+    }
+  ],
+
+  "projects": [
+    {
+      "id": "aisi",
+      "categories": ["forensics", "ai-agents", "systems"],
+      "status": "private",
+      "domain": { "en": "AI FORENSICS", "ko": "AI 포렌식" },
+      "detailDomain": { "en": "AI FORENSICS / BOB 15TH", "ko": "AI 포렌식 / BoB 15기" },
+      "title": { "en": "AISI — AI Coding Agent Forensics", "ko": "AISI — AI 코딩 에이전트 포렌식" },
+      "summary": {
+        "en": "AISI (AI Scene Investigation): tamper-detecting parsers, Neo4j provenance graphs, Windows OS artifact correlation, and LLM data masking across four coding agents.",
+        "ko": "AISI(AI Scene Investigation): 4종 코딩 에이전트를 대상으로 한 변조 탐지 파서, Neo4j 프로비넌스 그래프, Windows OS 아티팩트 연계, LLM 데이터 마스킹."
+      },
+      "subtitle": {
+        "en": "AISI (AI Scene Investigation): forensic reconstruction, provenance graph modeling, and privacy-preserving LLM analysis for AI coding agents.",
+        "ko": "AISI(AI Scene Investigation): AI 코딩 에이전트의 행위를 포렌식으로 재구성하고, 프로비넌스 그래프로 모델링하며, 개인정보를 보호하면서 LLM으로 분석합니다."
+      },
+      "tags": ["Python", "Neo4j / MCP", "Windows DFIR", "DLP"],
+      "cardNote": { "en": "BoB 15th PM", "ko": "BoB 15기 PM" },
+      "meta": [
+        { "label": { "en": "Role", "ko": "역할" }, "value": { "en": "Project Manager & Lead Engineer (4-person BoB 15th team)", "ko": "PM 겸 리드 엔지니어 (BoB 15기 4인 팀)" } },
+        { "label": { "en": "Period", "ko": "기간" }, "value": { "en": "2026.09 – Present", "ko": "2026.09 – 현재" } },
+        {
+          "label": { "en": "Contribution", "ko": "기여" },
+          "value": {
+            "en": "Largest contributor; built the Antigravity parser, the shared provenance graph core, Windows OS correlation, and the LLM masking layer",
+            "ko": "최대 기여자. Antigravity 파서, 공용 프로비넌스 그래프 코어, Windows OS 연계, LLM 마스킹 계층 구현"
+          }
+        },
+        { "label": { "en": "Stack", "ko": "스택" }, "value": "Python 3.11–3.13, Neo4j, Cypher, MCP, pytsk3, dissect, Docker, PyInstaller, pytest, Hypothesis" },
+        {
+          "label": { "en": "Visibility", "ko": "공개 여부" },
+          "value": {
+            "en": "Private org repository (patent disclosure & paper in progress; high-level outcomes only)",
+            "ko": "비공개 조직 저장소 (특허 출원 및 논문 진행 중으로 개략적인 결과만 공개)"
+          }
+        }
+      ],
+      "sections": [
+        {
+          "heading": { "en": "Problem", "ko": "문제" },
+          "bullets": [
+            {
+              "en": "AI coding agents execute shell commands, edit files, invoke MCP tools, and spawn subagents directly on a host.",
+              "ko": "AI 코딩 에이전트는 호스트에서 직접 셸 명령을 실행하고, 파일을 수정하고, MCP 도구를 호출하고, 서브에이전트를 생성합니다."
+            },
+            {
+              "en": "Each product leaves undocumented local state (JSONL transcripts, SQLite databases with compressed Protobuf blobs, CLI logs, caches, lock files) with no standard forensic tooling to verify what occurred or whether records were altered.",
+              "ko": "제품마다 문서화되지 않은 로컬 상태(JSONL 트랜스크립트, 압축된 Protobuf 블롭이 담긴 SQLite DB, CLI 로그, 캐시, 락 파일)를 남기지만, 실제로 무슨 일이 있었는지 또는 기록이 변조되었는지를 검증할 표준 포렌식 도구가 없습니다."
+            }
+          ]
+        },
+        {
+          "heading": { "en": "Owned Architecture & Components", "ko": "담당 아키텍처 및 구성 요소" },
+          "bullets": [
+            {
+              "en": "Google Antigravity parser (~6,000 LOC): reverse-engineered 26 artifact categories and built session discovery, deleted/rewound session recovery, and multi-record tamper detection.",
+              "ko": "Google Antigravity 파서(약 6,000 LOC): 26개 아티팩트 범주를 리버스 엔지니어링하고, 세션 탐색, 삭제·되감기된 세션 복구, 다중 기록 기반 변조 탐지를 구현했습니다."
+            },
+            {
+              "en": "Shared Neo4j provenance core (~4,800 LOC, 96% owned): the W3C-PROV-style graph schema and builder that all four agent pipelines (Antigravity, Claude Code, Codex, Cursor) extend.",
+              "ko": "공용 Neo4j 프로비넌스 코어(약 4,800 LOC, 96% 직접 작성): 4개 에이전트 파이프라인(Antigravity, Claude Code, Codex, Cursor)이 모두 확장하는 W3C-PROV 방식의 그래프 스키마와 빌더입니다."
+            },
+            {
+              "en": "Windows OS correlation framework & disk extraction: base enricher class, eight Windows parsers ($MFT, $UsnJrnl, EVTX, Security, Prefetch, Amcache, BAM, SRUM), and Sleuth Kit (pytsk3) raw disk-image extraction.",
+              "ko": "Windows OS 연계 프레임워크 및 디스크 추출: 기본 enricher 클래스, Windows 파서 8종($MFT, $UsnJrnl, EVTX, Security, Prefetch, Amcache, BAM, SRUM), Sleuth Kit(pytsk3) 기반 원본 디스크 이미지 추출."
+            },
+            {
+              "en": "DLP masking layer (~7,000 LOC, 100% owned): pseudonymizes sensitive case data before external LLM queries, with 364 tests including planted-marker leak checks; batched writes reduced case prep on a 49,902-node / 296,522-edge graph from 717 s to 63 s.",
+              "ko": "DLP 마스킹 계층(약 7,000 LOC, 100% 직접 작성): 외부 LLM에 질의하기 전에 민감한 사건 데이터를 가명 처리하며, 심어 둔 마커로 유출 여부를 확인하는 테스트를 포함해 364개 테스트를 갖췄습니다. 일괄 쓰기로 49,902개 노드·296,522개 엣지 그래프의 사건 준비 시간을 717초에서 63초로 줄였습니다."
+            },
+            {
+              "en": "Release & QA: loopback-only Docker Neo4j provisioning, one-command MCP setup, single-file PyInstaller Windows build, and graph-verifier scorecards.",
+              "ko": "배포 및 QA: 루프백 전용 Docker Neo4j 자동 구성, 명령 한 줄 MCP 설정, PyInstaller 단일 파일 Windows 빌드, 그래프 검증 스코어카드."
+            }
+          ]
+        },
+        {
+          "heading": { "en": "Verification & Preliminary Benchmark", "ko": "검증 및 예비 벤치마크" },
+          "bullets": [
+            {
+              "en": "Built a containerized A/B benchmark comparing a graph-backed LLM analyst (Neo4j over MCP) against an LLM reading raw artifacts, with isolated containers and strict run-validity checks.",
+              "ko": "그래프 기반 LLM 분석가(MCP를 통한 Neo4j)와 원본 아티팩트를 읽는 LLM을 비교하는 컨테이너 기반 A/B 벤치마크를 구축했으며, 컨테이너 격리와 엄격한 실행 유효성 검사를 적용했습니다."
+            },
+            {
+              "en": "Preliminary interim-deck results: 100% vs. 94.7% and 93.2% vs. 53.2% accuracy; over 100 repeated queries, the graph-backed analyst produced 1 consistent answer vs. 19 different answers from raw logs.",
+              "ko": "중간 발표 기준 예비 결과: 정확도 100% 대 94.7%, 93.2% 대 53.2%. 동일 질의를 100회 반복했을 때 그래프 기반 분석가는 일관된 답 1개를, 원본 로그 기반은 서로 다른 답 19개를 냈습니다."
+            },
+            {
+              "en": "Designed, specified, reviewed, and verified with AI-assisted coding under test-first and property-testing discipline.",
+              "ko": "테스트 우선·속성 기반 테스트 원칙 아래 AI 보조 코딩으로 설계·명세·리뷰·검증했습니다."
+            }
+          ]
+        }
+      ],
+      "links": []
+    },
+
+    {
+      "id": "antigravity-rewinder",
+      "categories": ["forensics", "ai-agents", "systems"],
+      "status": "public",
+      "domain": { "en": "AI FORENSICS", "ko": "AI 포렌식" },
+      "detailDomain": { "en": "AI FORENSICS / COUNTERFACTUALS", "ko": "AI 포렌식 / 반사실 분석" },
+      "title": "Antigravity-Rewinder",
+      "summary": {
+        "en": "Rewind and counterfactual intervention tool for local Google Antigravity sessions across SQLite Protobuf stores, transcripts, and subagents.",
+        "ko": "SQLite·Protobuf 저장소, 트랜스크립트, 서브에이전트에 걸친 로컬 Google Antigravity 세션을 되감고 반사실적으로 개입하는 도구."
+      },
+      "subtitle": {
+        "en": "Session rewind and counterfactual intervention tool for local Google Antigravity artifacts.",
+        "ko": "로컬 Google Antigravity 아티팩트를 위한 세션 되감기 및 반사실적 개입 도구."
+      },
+      "tags": ["Python", "SQLite / Protobuf", "curses TUI", { "en": "1,048 tests", "ko": "테스트 1,048개" }],
+      "cardLink": { "label": { "en": "repo", "ko": "저장소" }, "url": "https://github.com/DeceptiveRat/Antigravity-Rewinder" },
+      "meta": [
+        { "label": { "en": "Role", "ko": "역할" }, "value": { "en": "Solo Author (split out from AISI)", "ko": "단독 개발 (AISI에서 분리)" } },
+        { "label": { "en": "Period", "ko": "기간" }, "value": "2026.10 – 2026.11" },
+        { "label": { "en": "Package", "ko": "패키지" }, "value": "agy-rewind" },
+        {
+          "label": { "en": "Size", "ko": "규모" },
+          "value": {
+            "en": "~7,666 LOC Python (core, curses TUI, experiment helper) · 9,189 LOC tests (1,048 test cases)",
+            "ko": "Python 약 7,666 LOC(코어, curses TUI, 실험 보조 도구) · 테스트 9,189 LOC(테스트 케이스 1,048개)"
+          }
+        },
+        {
+          "label": { "en": "Stack", "ko": "스택" },
+          "value": {
+            "en": "Python, SQLite, schema-less Protobuf parsing/serialization, curses, mitmproxy, pytest, Hypothesis",
+            "ko": "Python, SQLite, 스키마 없는 Protobuf 파싱·직렬화, curses, mitmproxy, pytest, Hypothesis"
+          }
+        },
+        { "label": { "en": "License", "ko": "라이선스" }, "value": "MIT" }
+      ],
+      "sections": [
+        {
+          "heading": { "en": "Capabilities", "ko": "기능" },
+          "bullets": [
+            {
+              "en": "Regeneration rewind: rolls a local session back to just before any prompt, model response, or tool decision so the agent regenerates from identical state.",
+              "ko": "재생성 되감기: 로컬 세션을 임의의 프롬프트, 모델 응답, 도구 결정 직전으로 되돌려 동일한 상태에서 에이전트가 다시 생성하게 합니다."
+            },
+            {
+              "en": "Counterfactual intervention: rewrites past agent observations (file reads, command output/exit codes, web responses, user answers, subagent reports, background-task notifications) and resumes the real agent to observe behavioral divergence.",
+              "ko": "반사실적 개입: 에이전트가 과거에 관찰한 내용(파일 읽기, 명령 출력·종료 코드, 웹 응답, 사용자 답변, 서브에이전트 보고, 백그라운드 작업 알림)을 고쳐 쓴 뒤 실제 에이전트를 재개해 행동이 어떻게 달라지는지 관찰합니다."
+            },
+            {
+              "en": "Safe experimentation: isolated forks with regenerated conversation IDs and private child-subagent copies, --dry-run on all operations, and future-leak checks on background task logs.",
+              "ko": "안전한 실험: 대화 ID를 새로 발급하고 하위 서브에이전트를 별도로 복사하는 격리 포크, 모든 작업의 --dry-run, 백그라운드 작업 로그의 미래 정보 유출 검사."
+            }
+          ]
+        },
+        {
+          "heading": { "en": "Technical Implementation", "ko": "기술 구현" },
+          "bullets": [
+            {
+              "en": "Keeps ~10 linked local stores mutually consistent: per-conversation SQLite DB (binary Protobuf step payloads), global catalog DB, full/compact JSONL transcripts, 102,400-byte fixed chunk files (handling multi-byte UTF-8 splits), history, step artifacts, task logs, inter-agent messages, subagents, and lock files.",
+              "ko": "로컬 저장소 약 10개를 서로 일관되게 유지합니다: 대화별 SQLite DB(바이너리 Protobuf 스텝 페이로드), 전역 카탈로그 DB, 전체·축약 JSONL 트랜스크립트, 102,400바이트 고정 청크 파일(멀티바이트 UTF-8 분할 처리), 히스토리, 스텝 아티팩트, 작업 로그, 에이전트 간 메시지, 서브에이전트, 락 파일."
+            },
+            {
+              "en": "Schema-less Protobuf editor walks nested messages, replaces target strings, and recomputes every parent length prefix.",
+              "ko": "스키마 없는 Protobuf 편집기가 중첩 메시지를 순회하며 대상 문자열을 바꾸고, 상위 메시지의 길이 접두사를 모두 다시 계산합니다."
+            },
+            {
+              "en": "Includes a curses timeline scrubber TUI with single-key rewind, edit, and fork operations.",
+              "ko": "단일 키로 되감기·편집·포크를 수행하는 curses 타임라인 스크러버 TUI를 포함합니다."
+            }
+          ]
+        },
+        {
+          "heading": { "en": "Validation", "ko": "검증" },
+          "bullets": [
+            {
+              "en": "Validated against 8 real sessions and live agy 1.5.3; identified and fixed ~30 data-integrity bugs with measured impact (e.g., subagent message misattribution, missed background executions, shared-fork DB corruption).",
+              "ko": "실제 세션 8개와 agy 1.5.3 실환경으로 검증했으며, 영향도를 측정하며 데이터 무결성 버그 약 30건을 찾아 수정했습니다(예: 서브에이전트 메시지 오귀속, 놓친 백그라운드 실행, 포크 간 DB 공유로 인한 손상)."
+            },
+            {
+              "en": "1,048 test cases with Hypothesis property tests, tracemalloc memory ceilings, and network-blocked test execution. Implemented with AI-assisted coding under strict verification.",
+              "ko": "Hypothesis 속성 테스트, tracemalloc 메모리 상한, 네트워크 차단 실행을 갖춘 테스트 케이스 1,048개. 엄격한 검증 아래 AI 보조 코딩으로 구현했습니다."
+            }
+          ]
+        }
+      ],
+      "links": [{ "label": "GitHub: Antigravity-Rewinder", "url": "https://github.com/DeceptiveRat/Antigravity-Rewinder" }]
+    },
+
+    {
+      "id": "agent-board",
+      "categories": ["ai-agents", "systems"],
+      "status": "private",
+      "domain": { "en": "AI SECURITY", "ko": "AI 보안" },
+      "detailDomain": { "en": "AI SECURITY / SANDBOXED HARNESS", "ko": "AI 보안 / 샌드박스 하네스" },
+      "title": "agent-board",
+      "summary": {
+        "en": "Containerized multi-agent CTF framework with an evidence-gated findings board, allow-list egress proxy, and 181-bug mutation testing.",
+        "ko": "증거로 검증되는 발견 보드, 허용 목록 방식 egress 프록시, 181개 버그 뮤테이션 테스트를 갖춘 컨테이너 기반 멀티 에이전트 CTF 프레임워크."
+      },
+      "subtitle": {
+        "en": "Containerized multi-agent CTF framework with evidence-gated findings and strict egress isolation.",
+        "ko": "증거로 검증되는 발견 공유와 엄격한 외부 통신 격리를 갖춘 컨테이너 기반 멀티 에이전트 CTF 프레임워크."
+      },
+      "tags": ["Python stdlib", "Docker", { "en": "Egress Proxy", "ko": "Egress 프록시" }, { "en": "1,273 tests", "ko": "테스트 1,273개" }],
+      "cardNote": { "en": "private repo", "ko": "비공개 저장소" },
+      "meta": [
+        { "label": { "en": "Role", "ko": "역할" }, "value": { "en": "Solo Designer & Architect", "ko": "단독 설계 및 아키텍트" } },
+        { "label": { "en": "Period", "ko": "기간" }, "value": "2026.11" },
+        {
+          "label": { "en": "Size", "ko": "규모" },
+          "value": {
+            "en": "~6,950 LOC (Python stdlib, Bash, frontend, Docker) · 11,134 LOC tests (1,273 test cases)",
+            "ko": "약 6,950 LOC(Python 표준 라이브러리, Bash, 프런트엔드, Docker) · 테스트 11,134 LOC(테스트 케이스 1,273개)"
+          }
+        },
+        {
+          "label": { "en": "Stack", "ko": "스택" },
+          "value": {
+            "en": "Python stdlib (asyncio), Bash, Docker internal networks, pytest, Hypothesis, sabotage.py",
+            "ko": "Python 표준 라이브러리(asyncio), Bash, Docker 내부 네트워크, pytest, Hypothesis, sabotage.py"
+          }
+        },
+        { "label": { "en": "Visibility", "ko": "공개 여부" }, "value": { "en": "Private (pending scrub before public release)", "ko": "비공개 (공개 전 민감 정보 정리 예정)" } }
+      ],
+      "sections": [
+        {
+          "heading": { "en": "Collaboration & Evidence Protocol", "ko": "협업 및 증거 프로토콜" },
+          "bullets": [
+            {
+              "en": "Lets multiple AI coding agents (Claude Code and Google Antigravity CLI) work a single challenge without trusting each other.",
+              "ko": "여러 AI 코딩 에이전트(Claude Code, Google Antigravity CLI)가 서로를 신뢰하지 않고도 하나의 문제를 함께 풀 수 있게 합니다."
+            },
+            {
+              "en": "Append-only JSONL findings board protected by file locks, fsync, and atomic evidence staging; every claim must attach a reproducible command re-run by another agent (self-verification rejected).",
+              "ko": "파일 락, fsync, 원자적 증거 스테이징으로 보호되는 추가 전용 JSONL 발견 보드. 모든 주장에는 재현 가능한 명령이 첨부되어야 하고, 다른 에이전트가 이를 다시 실행해야 합니다(자기 검증 거부)."
+            },
+            {
+              "en": "Wrong findings are marked refuted rather than deleted, automatically flagging all direct and transitive dependents as needs-recheck.",
+              "ko": "잘못된 발견은 삭제하지 않고 반박됨으로 표시하며, 이에 직간접적으로 의존한 발견은 모두 자동으로 재확인 필요로 표시됩니다."
+            },
+            {
+              "en": "Headless runner (~1,100 LOC) handles event-driven wake-ups, stall replacement, time/dollar/token caps, and human escalation when blocked.",
+              "ko": "헤드리스 러너(약 1,100 LOC)가 이벤트 기반 깨우기, 정체된 에이전트 교체, 시간·비용·토큰 상한, 막혔을 때 사람에게 에스컬레이션을 처리합니다."
+            }
+          ]
+        },
+        {
+          "heading": { "en": "Security & Isolation Controls", "ko": "보안 및 격리 통제" },
+          "bullets": [
+            {
+              "en": "One container per agent (8 GB RAM / 4 CPU cap) with read-only challenge and rule mounts verified even under sudo.",
+              "ko": "에이전트마다 컨테이너 1개(메모리 8GB / CPU 4개 상한). 문제와 규칙은 읽기 전용으로 마운트하며, sudo로도 바꿀 수 없음을 검증했습니다."
+            },
+            {
+              "en": "Prompt-injection containment: orchestrator relays only IDs and counts between agents and rejects bidirectional/control characters.",
+              "ko": "프롬프트 인젝션 차단: 오케스트레이터는 에이전트 사이에 ID와 개수만 전달하며, 양방향·제어 문자를 거부합니다."
+            },
+            {
+              "en": "Two-layer --no-web egress control: agent web tools disabled plus a Docker internal network whose only exit is a custom stdlib asyncio allow-listing HTTPS CONNECT proxy restricted to model API hosts.",
+              "ko": "2단계 --no-web 외부 통신 통제: 에이전트의 웹 도구를 끄고, 유일한 출구가 모델 API 호스트만 허용하는 표준 라이브러리 asyncio 기반 HTTPS CONNECT 프록시인 Docker 내부 네트워크를 사용합니다."
+            },
+            {
+              "en": "Credentials kept out of images (verified by doctor.sh) and masked with same-length '*' in exported transcripts so SQLite logs remain readable; localhost-only dashboard with strict CSP and DNS-rebinding Host checks.",
+              "ko": "자격 증명은 이미지에 남기지 않고(doctor.sh로 검증), 내보낸 트랜스크립트에서는 같은 길이의 '*'로 가려 SQLite 로그를 그대로 읽을 수 있게 했습니다. 대시보드는 localhost 전용이며 엄격한 CSP와 DNS 리바인딩 방지용 Host 검사를 적용했습니다."
+            }
+          ]
+        },
+        {
+          "heading": { "en": "Verification", "ko": "검증" },
+          "bullets": [
+            {
+              "en": "1,273 test cases including Hypothesis property tests, 24 live Docker container checks, and headless-Chrome XSS verification.",
+              "ko": "Hypothesis 속성 테스트, 실제 Docker 컨테이너 검사 24개, 헤드리스 Chrome XSS 검증을 포함한 테스트 케이스 1,273개."
+            },
+            {
+              "en": "Mutation testing via tests/sabotage.py plants 181 named bugs; 179 caught and 2 documented survivors, paired with 10 per-module test-audit checklists.",
+              "ko": "tests/sabotage.py로 이름 붙인 버그 181개를 심는 뮤테이션 테스트에서 179개를 잡았고, 남은 2개는 문서화했습니다. 모듈별 테스트 감사 체크리스트 10개를 함께 둡니다."
+            },
+            {
+              "en": "Designed, specified, reviewed, and verified with AI-assisted coding under strict test-first and mutation-testing discipline.",
+              "ko": "엄격한 테스트 우선·뮤테이션 테스트 원칙 아래 AI 보조 코딩으로 설계·명세·리뷰·검증했습니다."
+            }
+          ]
+        }
+      ],
+      "links": []
+    },
+
+    {
+      "id": "volatility-memory",
+      "categories": ["forensics", "malware"],
+      "status": "public",
+      "domain": { "en": "MEMORY FORENSICS", "ko": "메모리 포렌식" },
+      "detailDomain": { "en": "MEMORY FORENSICS / VOLATILITY 3", "ko": "메모리 포렌식 / VOLATILITY 3" },
+      "title": { "en": "Volatility 3 Plugins & Heap Reverse Engineering", "ko": "Volatility 3 플러그인 및 힙 리버스 엔지니어링" },
+      "summary": {
+        "en": "Custom Volatility 3 plugins recovering unsaved Notepad text/Ctrl+Z undo history and KakaoTalk PC credentials from NT heap structures.",
+        "ko": "NT 힙 구조에서 저장되지 않은 메모장 텍스트와 Ctrl+Z 실행 취소 기록, 카카오톡 PC 자격 증명을 복구하는 자체 Volatility 3 플러그인."
+      },
+      "subtitle": {
+        "en": "Original Volatility 3 plugins and 4-part memory research series built from controlled Windows RAM dumps.",
+        "ko": "통제된 Windows 메모리 덤프로 만든 자체 Volatility 3 플러그인과 4부작 메모리 연구 시리즈."
+      },
+      "tags": ["Volatility 3", { "en": "NT Heap / VAD", "ko": "NT 힙 / VAD" }, "YARA", "Ghidra"],
+      "cardLink": { "label": { "en": "repo", "ko": "저장소" }, "url": "https://github.com/DeceptiveRat/Custom_Volatility_Utilities" },
+      "meta": [
+        { "label": { "en": "Role", "ko": "역할" }, "value": { "en": "Solo Researcher & Developer", "ko": "단독 연구 및 개발" } },
+        { "label": { "en": "Period", "ko": "기간" }, "value": "2026.04 – 2026.05" },
+        {
+          "label": { "en": "Outputs", "ko": "결과물" },
+          "value": {
+            "en": "note_extractor.py (247 LOC), kakaotalk_credentials.py (213 LOC), 4 Study_Blog write-ups",
+            "ko": "note_extractor.py(247 LOC), kakaotalk_credentials.py(213 LOC), Study_Blog 글 4편"
+          }
+        },
+        { "label": { "en": "Stack", "ko": "스택" }, "value": "Python, Volatility 3, YARA (yara-x / yara-python), Ghidra, Volshell" }
+      ],
+      "sections": [
+        {
+          "heading": { "en": "Custom Volatility 3 Plugins", "ko": "자체 Volatility 3 플러그인" },
+          "bullets": [
+            {
+              "en": "note_extractor.py: recovers unsaved Windows Notepad text and Ctrl+Z undo history by reverse-engineering Notepad VAD and heap structures. Locates target VADs via the StaticCache.dat font-cache landmark (with bruteforce fallback) and validates undo records against surrounding heap-chunk headers.",
+              "ko": "note_extractor.py: 메모장의 VAD와 힙 구조를 리버스 엔지니어링해 저장되지 않은 Windows 메모장 텍스트와 Ctrl+Z 실행 취소 기록을 복구합니다. StaticCache.dat 폰트 캐시 매핑을 기준점으로 대상 VAD를 찾고(실패 시 전수 탐색), 주변 힙 청크 헤더로 실행 취소 레코드를 검증합니다."
+            },
+            {
+              "en": "kakaotalk_credentials.py: filters VADs by NT heap segment signature, applies YARA structure signatures, follows pointers, and validates extracted KakaoTalk PC login artifacts. Controlled dumps documented credential lifetimes (email persists, password overwritten within seconds, phone clears within ~1 minute).",
+              "ko": "kakaotalk_credentials.py: NT 힙 세그먼트 시그니처로 VAD를 거르고, YARA 구조 시그니처를 적용한 뒤 포인터를 따라가 카카오톡 PC 로그인 아티팩트를 추출·검증합니다. 통제된 덤프로 자격 증명이 메모리에 남는 시간을 기록했습니다(이메일은 유지, 비밀번호는 수 초 내 덮어써짐, 전화번호는 약 1분 내 사라짐)."
+            }
+          ]
+        },
+        {
+          "heading": { "en": "End-to-End Malware Memory Triage", "ko": "악성코드 메모리 분석 전 과정" },
+          "bullets": [
+            {
+              "en": "Analyzed a custom downloader + SetWindowsHookExA(WH_KEYBOARD_LL) keylogger (from malware-dev) inside a Windows memory dump using Volatility 3 and Ghidra.",
+              "ko": "직접 만든 다운로더와 SetWindowsHookExA(WH_KEYBOARD_LL) 키로거(malware-dev)를 Windows 메모리 덤프에서 Volatility 3와 Ghidra로 분석했습니다."
+            },
+            {
+              "en": "Correlated orphaned process trees, WinINet C2 thread start addresses, IAT references, Amcache/Shimcache/UserAssist execution artifacts, and YARA scans for terminated parent remnants.",
+              "ko": "고아 프로세스 트리, WinINet C2 스레드 시작 주소, IAT 참조, Amcache·Shimcache·UserAssist 실행 흔적, 종료된 부모 프로세스 잔재에 대한 YARA 스캔을 서로 연계했습니다."
+            }
+          ]
+        }
+      ],
+      "links": [
+        { "label": "GitHub: Custom_Volatility_Utilities", "url": "https://github.com/DeceptiveRat/Custom_Volatility_Utilities" },
+        { "label": { "en": "GitHub: Study_Blog (Memory Posts 1–4)", "ko": "GitHub: Study_Blog (메모리 글 1–4)" }, "url": "https://github.com/DeceptiveRat/Study_Blog" }
+      ]
+    },
+
+    {
+      "id": "ad-intrusion",
+      "categories": ["forensics"],
+      "status": "public",
+      "domain": { "en": "INCIDENT RESPONSE", "ko": "침해사고 대응" },
+      "detailDomain": { "en": "INCIDENT RESPONSE / HSPACE DF LAB", "ko": "침해사고 대응 / HSPACE DF LAB" },
+      "title": { "en": "AD Intrusion Lab & Cross-Host Reconstruction", "ko": "AD 침투 실습 환경 및 다중 호스트 재구성" },
+      "summary": {
+        "en": "Built an Active Directory/Linux intrusion lab with simulated traffic; after a teammate ran the attack, reconstructed the 3-host chain from raw disk images and journals.",
+        "ko": "모의 트래픽이 흐르는 Active Directory/Linux 침투 실습 환경을 구축하고, 팀원이 공격을 수행한 뒤 원본 디스크 이미지와 저널로 3개 호스트에 걸친 공격 흐름을 재구성했습니다."
+      },
+      "subtitle": {
+        "en": "Built a multi-host enterprise lab with simulated background noise; a teammate ran the attack, and I reconstructed it from raw disk images.",
+        "ko": "모의 배경 트래픽이 있는 다중 호스트 기업 환경을 구축했고, 팀원이 공격을 수행한 뒤 원본 디스크 이미지로 이를 재구성했습니다."
+      },
+      "tags": ["Active Directory", { "en": "NTFS Journals", "ko": "NTFS 저널" }, "TSK", "EVTX"],
+      "cardLink": { "label": { "en": "write-up", "ko": "분석 글" }, "url": "https://github.com/DeceptiveRat/Study_Blog" },
+      "meta": [
+        {
+          "label": { "en": "Role", "ko": "역할" },
+          "value": {
+            "en": "Lab builder & investigator (attack executed by a teammate; HSPACE DF Lab)",
+            "ko": "실습 환경 구축 및 분석 (공격은 팀원이 수행, HSPACE DF Lab)"
+          }
+        },
+        { "label": { "en": "Period", "ko": "기간" }, "value": "2026.04 – 2026.05" },
+        {
+          "label": { "en": "Scope", "ko": "범위" },
+          "value": {
+            "en": "3 disk images: Ubuntu Apache/PHP (LVM/ext4), Windows MSSQL server, Windows user PC",
+            "ko": "디스크 이미지 3개: Ubuntu Apache/PHP(LVM/ext4), Windows MSSQL 서버, Windows 사용자 PC"
+          }
+        },
+        { "label": { "en": "Tools", "ko": "도구" }, "value": "The Sleuth Kit (fls, icat), EvtxECmd, MFTECmd, NTFS Log Tracker, Registry Explorer, Python" }
+      ],
+      "sections": [
+        {
+          "heading": { "en": "Environment Construction", "ko": "환경 구축" },
+          "bullets": [
+            {
+              "en": "Built the Windows user PC and Ubuntu Apache/PHP server with deliberate SQL injection and admin webshell paths.",
+              "ko": "의도적인 SQL 인젝션과 관리자 웹셸 경로를 둔 Windows 사용자 PC와 Ubuntu Apache/PHP 서버를 구축했습니다."
+            },
+            {
+              "en": "Wrote a Python IP-aliasing traffic generator (simulate.py) binding multiple source IPs with randomized user agents to produce realistic Apache access logs, then cleaned up residual journald/syslog setup traces.",
+              "ko": "IP 별칭으로 여러 출발지 IP를 바인딩하고 User-Agent를 무작위로 바꾸는 Python 트래픽 생성기(simulate.py)로 실제와 비슷한 Apache 접근 로그를 만들고, 설정 과정에서 남은 journald/syslog 흔적을 정리했습니다."
+            },
+            {
+              "en": "A teammate then executed the attack against this environment; my part was reconstructing it from the resulting disk images.",
+              "ko": "이후 팀원이 이 환경을 대상으로 공격을 수행했고, 저는 그 결과로 얻은 디스크 이미지로 공격을 재구성했습니다."
+            }
+          ]
+        },
+        {
+          "heading": { "en": "Attack Chain Reconstructed", "ko": "재구성한 공격 흐름" },
+          "bullets": [
+            {
+              "en": "Initial access & pivot: SQLi login bypass -> admin webshell -> PHP source read for DB credentials -> xp_cmdshell local admin creation (Security Event ID 4720).",
+              "ko": "초기 침투 및 피벗: SQLi 로그인 우회 → 관리자 웹셸 → PHP 소스에서 DB 자격 증명 확보 → xp_cmdshell로 로컬 관리자 계정 생성(Security 이벤트 ID 4720)."
+            },
+            {
+              "en": "Escalation & exfiltration: GodPotato (masquerading as spooler binary), failed Mimikatz attempts, comsvcs LSASS MiniDump zipped and exfiltrated over raw PowerShell TCP, followed by lateral SMB share access and cleanup.",
+              "ko": "권한 상승 및 유출: 스풀러 바이너리로 위장한 GodPotato, 실패한 Mimikatz 시도, comsvcs로 만든 LSASS MiniDump를 압축해 PowerShell 원시 TCP로 유출, 이후 SMB 공유를 통한 측면 이동과 흔적 정리."
+            },
+            {
+              "en": "Correlated URL-decoded Apache logs from LVM, Sysmon/Security EVTX, $MFT deleted entries, $UsnJrnl/$LogFile transactions, and Shimcache across host clock offsets; explicitly documented unrepairable SRUM and missing Prefetch gaps.",
+              "ko": "LVM에서 추출해 URL 디코딩한 Apache 로그, Sysmon·Security EVTX, $MFT 삭제 엔트리, $UsnJrnl·$LogFile 트랜잭션, Shimcache를 호스트 간 시간 차이를 보정해 연계했으며, 복구할 수 없었던 SRUM과 존재하지 않는 Prefetch 등 분석의 한계도 명시했습니다."
+            }
+          ]
+        }
+      ],
+      "links": [
+        { "label": { "en": "GitHub: Study_Blog (File System Post 2)", "ko": "GitHub: Study_Blog (파일 시스템 글 2)" }, "url": "https://github.com/DeceptiveRat/Study_Blog" }
+      ]
+    },
+
+    {
+      "id": "filesystems",
+      "categories": ["forensics", "systems"],
+      "status": "mixed",
+      "statusLabel": { "en": "public + BoB", "ko": "공개 + BoB" },
+      "domain": { "en": "FILE SYSTEMS", "ko": "파일 시스템" },
+      "detailDomain": { "en": "FILE SYSTEMS / PARSING & ANTI-FORENSICS", "ko": "파일 시스템 / 파싱 및 안티 포렌식" },
+      "title": { "en": "Filesystem Parsers, Carving & Anti-Forensics", "ko": "파일 시스템 파서, 카빙 및 안티 포렌식" },
+      "summary": {
+        "en": "Byte-level parsing, carving, and anti-forensic detection across NTFS, EXT4, XFS, and FAT32, plus Petya MBR/MFT recovery analysis.",
+        "ko": "NTFS, EXT4, XFS, FAT32에 걸친 바이트 단위 파싱, 카빙, 안티 포렌식 탐지와 Petya MBR/MFT 복구 분석."
+      },
+      "subtitle": {
+        "en": "Hand-parsed on-disk structures, fragmentation-aware carving, and anti-forensics detection across NTFS, EXT4, XFS, and FAT32.",
+        "ko": "NTFS, EXT4, XFS, FAT32의 디스크 구조를 직접 파싱하고, 단편화를 고려한 카빙과 안티 포렌식 탐지를 수행했습니다."
+      },
+      "tags": ["NTFS", "EXT4", "XFS", "FAT32"],
+      "cardLink": { "label": "DF_tools", "url": "https://github.com/DeceptiveRat/DF_tools" },
+      "meta": [
+        {
+          "label": { "en": "Scope", "ko": "범위" },
+          "value": {
+            "en": "Public utilities (DF_tools, Study_Blog) + private BoB 15th individual & team assignments",
+            "ko": "공개 도구(DF_tools, Study_Blog) + 비공개 BoB 15기 개인·팀 과제"
+          }
+        },
+        { "label": { "en": "Period", "ko": "기간" }, "value": "2026.03 – 2026.08" },
+        { "label": { "en": "Stack", "ko": "스택" }, "value": "Python, C, PowerShell, xxd, The Sleuth Kit (fls, fsstat, jls, jcat, blkcat), xfs_db, ndisasm" }
+      ],
+      "sections": [
+        {
+          "heading": { "en": "Public Tools & Write-ups", "ko": "공개 도구 및 글" },
+          "bullets": [
+            {
+              "en": "DF_tools (mft_parser.py, 461 LOC): parses raw 1024-byte NTFS FILE records with update-sequence fixup verification, resident/non-resident attribute walks, data-run decoding, and unexplained-byte hex dumps; includes FAT timestamp decoder, C PNG CRC-32 calculator, and byte-offset finder.",
+              "ko": "DF_tools(mft_parser.py, 461 LOC): 1024바이트 원본 NTFS FILE 레코드를 파싱합니다. 업데이트 시퀀스 픽스업 검증, 상주·비상주 속성 순회, 데이터 런 디코딩, 설명되지 않는 바이트의 헥스 덤프를 지원하며, FAT 타임스탬프 디코더, C로 작성한 PNG CRC-32 계산기, 바이트 오프셋 탐색기도 포함합니다."
+            },
+            {
+              "en": "Manual FAT32 recovery (Study_Blog): imaged a 4 GB USB drive with dd, hand-parsed MBR, VBR, and LFN/SFN entries via xxd, and recovered 2 deleted text files and 5 JPEGs without relying on the FAT chain.",
+              "ko": "수동 FAT32 복구(Study_Blog): 4GB USB 드라이브를 dd로 이미징하고, MBR, VBR, LFN/SFN 엔트리를 xxd로 직접 파싱해 FAT 체인에 의존하지 않고 삭제된 텍스트 파일 2개와 JPEG 5개를 복구했습니다."
+            }
+          ]
+        },
+        {
+          "heading": { "en": "BoB 15th Coursework (Private)", "ko": "BoB 15기 과제 (비공개)" },
+          "bullets": [
+            {
+              "en": "XFS: wrote a V1–V5 big-endian superblock parser (195 LOC) and verified CRC32C byte order across 8 on-disk structures; manually recovered data hidden in superblock slack, inode literal-area slack, and nanosecond timestamps (recomputing CRCs with xfs_db crc -r); owned the M1 superblock-slack detector and detector integration in team tool XFS_Flare.",
+              "ko": "XFS: V1–V5 빅엔디언 슈퍼블록 파서(195 LOC)를 작성하고 8개 디스크 구조의 CRC32C 바이트 순서를 검증했습니다. 슈퍼블록 슬랙, inode 리터럴 영역 슬랙, 나노초 타임스탬프에 숨겨진 데이터를 직접 복구했고(xfs_db crc -r로 CRC 재계산), 팀 도구 XFS_Flare에서 M1 슈퍼블록 슬랙 탐지기와 탐지기 통합을 맡았습니다."
+            },
+            {
+              "en": "EXT4: recovered a deleted 15,768-byte ELF after 4–5 reboots by locating pre-deletion inodes in the ext4 journal (jls/jcat), decoding extent trees by hand, and trimming slack; conducted a 10-hypothesis loopback study on sub-second timestamp zeroing (9 confirmed).",
+              "ko": "EXT4: 4–5회 재부팅 뒤 삭제된 15,768바이트 ELF를 복구했습니다. ext4 저널(jls/jcat)에서 삭제 전 inode를 찾고, 익스텐트 트리를 직접 디코딩하고, 슬랙을 잘라냈습니다. 서브초 타임스탬프가 0이 되는 조건을 10개 가설로 루프백 실험했습니다(9개 확인)."
+            },
+            {
+              "en": "NTFS: authored wiping-detection rules (W-CNT-001 to 005), a 9-tool Windows wiping dataset, and verification scripts (~3,200 LOC) for team detector BOB15_ntfs-af-detector; ran Petya in a VM, diffed MBR/sectors/MFT, disassembled 16-bit boot code with ndisasm, and verified $Bitmap recovery by SHA-256.",
+              "ko": "NTFS: 팀 탐지기 BOB15_ntfs-af-detector를 위해 와이핑 탐지 규칙(W-CNT-001~005), 9종 도구로 만든 Windows 와이핑 데이터셋, 검증 스크립트(약 3,200 LOC)를 작성했습니다. VM에서 Petya를 실행해 MBR·섹터·MFT를 비교하고, 16비트 부트 코드를 ndisasm으로 디스어셈블했으며, $Bitmap 기반 복구 결과를 SHA-256으로 검증했습니다."
+            }
+          ]
+        }
+      ],
+      "links": [
+        { "label": "GitHub: DF_tools", "url": "https://github.com/DeceptiveRat/DF_tools" },
+        { "label": { "en": "GitHub: Study_Blog (FAT32 Post 1)", "ko": "GitHub: Study_Blog (FAT32 글 1)" }, "url": "https://github.com/DeceptiveRat/Study_Blog" }
+      ]
+    },
+
+    {
+      "id": "malware-re",
+      "categories": ["malware"],
+      "status": "public",
+      "domain": { "en": "MALWARE & RE", "ko": "악성코드 및 RE" },
+      "detailDomain": { "en": "MALWARE & RE / PAY1OAD & BOB", "ko": "악성코드 및 RE / PAY1OAD & BOB" },
+      "title": { "en": "Malware Internals & Binary Triage", "ko": "악성코드 내부 구조 및 바이너리 분석" },
+      "summary": {
+        "en": "C implementations of API hooking, DLL injection, direct syscalls, and keyloggers paired with PE, APK/DEX, and .NET reverse engineering.",
+        "ko": "API 후킹, DLL 인젝션, 다이렉트 시스콜, 키로거를 C로 구현하고 PE, APK/DEX, .NET 리버스 엔지니어링과 함께 다뤘습니다."
+      },
+      "subtitle": {
+        "en": "Controlled C implementations of offensive mechanics for detection research, plus static/dynamic binary analysis.",
+        "ko": "탐지 연구를 위해 공격 기법을 통제된 환경에서 C로 구현하고, 정적·동적 바이너리 분석을 수행했습니다."
+      },
+      "tags": ["C", "x86/x64 ASM", { "en": "Direct Syscalls", "ko": "다이렉트 시스콜" }, "Ghidra / JADX"],
+      "cardLink": { "label": { "en": "repo", "ko": "저장소" }, "url": "https://github.com/DeceptiveRat/malware-dev" },
+      "meta": [
+        { "label": { "en": "Role", "ko": "역할" }, "value": { "en": "Solo Developer (malware-dev) & BoB Analyst", "ko": "단독 개발(malware-dev) 및 BoB 분석" } },
+        { "label": { "en": "Period", "ko": "기간" }, "value": "2025.03 – 2026.08" },
+        { "label": { "en": "Stack", "ko": "스택" }, "value": "C, C++, x86/x64 ASM, Win32 API, Ghidra, IDA, JADX, ILSpy, ndisasm" }
+      ],
+      "sections": [
+        {
+          "heading": { "en": "malware-dev (Public Educational Repo)", "ko": "malware-dev (공개 교육용 저장소)" },
+          "bullets": [
+            {
+              "en": "Windows modules: IAT and trampoline API hooking, 32-bit and 64-bit direct syscalls, DLL and multi-process injection, keylogger, HTTP downloader, and AES/obfuscation helpers.",
+              "ko": "Windows 모듈: IAT·트램펄린 API 후킹, 32·64비트 다이렉트 시스콜, DLL 및 다중 프로세스 인젝션, 키로거, HTTP 다운로더, AES·난독화 헬퍼."
+            },
+            {
+              "en": "Linux modules: keylogger with C2 server and data hiding.",
+              "ko": "Linux 모듈: C2 서버를 갖춘 키로거, 데이터 은닉."
+            },
+            {
+              "en": "Each module includes a dedicated markdown write-up; binaries fed directly into custom Volatility 3 memory forensics scenarios.",
+              "ko": "모듈마다 별도의 마크다운 설명을 두었고, 빌드한 바이너리는 자체 Volatility 3 메모리 포렌식 시나리오에 그대로 활용했습니다."
+            }
+          ]
+        },
+        {
+          "heading": { "en": "Reverse Engineering & Mobile Triage (Private BoB Work)", "ko": "리버스 엔지니어링 및 모바일 분석 (비공개 BoB 과제)" },
+          "bullets": [
+            {
+              "en": "Android: reverse-engineered a voice-phishing APK in JADX (17 dangerous permissions, device admin, call redirection, stage-2 APK download), built a Kotlin runtime DEX-loading PoC, and hand-derived fscrypt v2 FBE keys with OpenSSL HKDF and AES-CBC-CTS.",
+              "ko": "Android: 보이스피싱 APK를 JADX로 분석하고(위험 권한 17개, 기기 관리자, 통화 가로채기, 2단계 APK 다운로드), 런타임 DEX 로딩 PoC를 Kotlin으로 만들었으며, fscrypt v2 FBE 키를 OpenSSL HKDF와 AES-CBC-CTS로 직접 유도했습니다."
+            },
+            {
+              "en": "Windows & Linux: analyzed a .NET infostealer in ILSpy, triaged a 5 GB Windows 10 memory dump ('WmiFail': CreateRemoteThread injection + BYOVD driver design), and fixed a PKCS#12 diversifier bug in a public KakaoTalk decryption script.",
+              "ko": "Windows·Linux: .NET 인포스틸러를 ILSpy로 분석하고, 5GB Windows 10 메모리 덤프('WmiFail': CreateRemoteThread 인젝션 + BYOVD 드라이버 설계)를 분석했으며, 공개된 카카오톡 복호화 스크립트의 PKCS#12 diversifier 버그를 수정했습니다."
+            }
+          ]
+        }
+      ],
+      "links": [{ "label": "GitHub: malware-dev", "url": "https://github.com/DeceptiveRat/malware-dev" }]
+    },
+
+    {
+      "id": "net-soc",
+      "categories": ["systems", "forensics"],
+      "status": "public",
+      "domain": { "en": "NETWORK & SOC", "ko": "네트워크 및 SOC" },
+      "detailDomain": { "en": "NETWORKING & SOC / PAY1OAD", "ko": "네트워크 및 SOC / PAY1OAD" },
+      "title": { "en": "Network Tooling & SOC Lab Curriculum", "ko": "네트워크 도구 및 SOC 실습 커리큘럼" },
+      "summary": {
+        "en": "Modular C raw-socket packet sniffer, INetSim-style fake Internet simulator, and Pay1oad's ELK/Suricata/Zeek SOC curriculum.",
+        "ko": "C로 만든 모듈형 raw socket 패킷 스니퍼, INetSim 방식의 가짜 인터넷 시뮬레이터, Pay1oad의 ELK/Suricata/Zeek SOC 커리큘럼."
+      },
+      "subtitle": {
+        "en": "Low-level C packet analysis and fake-internet simulation alongside ELK/Suricata/Zeek SOC engineering.",
+        "ko": "C 기반의 저수준 패킷 분석과 가짜 인터넷 시뮬레이션, 그리고 ELK/Suricata/Zeek SOC 엔지니어링."
+      },
+      "tags": [{ "en": "C Sockets", "ko": "C 소켓" }, "ELK", "Suricata / Zeek", "MITRE ATT&CK"],
+      "cardLink": { "label": { "en": "repo", "ko": "저장소" }, "url": "https://github.com/DeceptiveRat/networking-tools" },
+      "meta": [
+        { "label": { "en": "Role", "ko": "역할" }, "value": { "en": "Solo Author (networking-tools) · Pay1oad SOC Track Lead", "ko": "단독 개발(networking-tools) · Pay1oad SOC 트랙 리드" } },
+        { "label": { "en": "Period", "ko": "기간" }, "value": "2024.12 – 2025.12" },
+        { "label": { "en": "Stack", "ko": "스택" }, "value": "C raw sockets, DNS/HTTP, ELK Stack, Filebeat, Suricata, Zeek, Wireshark, MITRE ATT&CK" }
+      ],
+      "sections": [
+        {
+          "heading": { "en": "networking-tools (Public)", "ko": "networking-tools (공개)" },
+          "bullets": [
+            {
+              "en": "Modular raw-socket packet sniffer in C parsing Ethernet, IP, TCP, UDP, DNS, and HTTP headers.",
+              "ko": "Ethernet, IP, TCP, UDP, DNS, HTTP 헤더를 파싱하는 C 기반 모듈형 raw socket 패킷 스니퍼."
+            },
+            {
+              "en": "INetSim-style 'Internet Simulator' (fake DNS and HTTP responders) built to observe malware network behavior safely in isolated labs, maintained across releases v1.1–v5.1.",
+              "ko": "격리된 실습 환경에서 악성코드의 네트워크 행위를 안전하게 관찰하기 위해 만든 INetSim 방식의 '인터넷 시뮬레이터'(가짜 DNS·HTTP 응답기). v1.1부터 v5.1까지 릴리스를 이어 왔습니다."
+            }
+          ]
+        },
+        {
+          "heading": { "en": "SOC Curriculum & Traffic Analysis", "ko": "SOC 커리큘럼 및 트래픽 분석" },
+          "bullets": [
+            {
+              "en": "Led Pay1oad's 4-month SOC project (Project MVP Award), authoring lab guides and study materials covering ELK, Filebeat, Suricata rules, Zeek, and MITRE ATT&CK (LogOn_learning_material).",
+              "ko": "Pay1oad의 4개월 SOC 프로젝트를 이끌며(프로젝트 MVP 수상), ELK, Filebeat, Suricata 규칙, Zeek, MITRE ATT&CK를 다루는 실습 가이드와 학습 자료를 작성했습니다(LogOn_learning_material)."
+            },
+            {
+              "en": "Completed five malware-traffic-analysis.net PCAP exercises (pcap-analysis-practice) and designed a 5-rule scored SIEM/SOAR detection architecture during BoB.",
+              "ko": "malware-traffic-analysis.net PCAP 실습 5개를 완료했고(pcap-analysis-practice), BoB에서 점수 기반 규칙 5개로 이루어진 SIEM/SOAR 탐지 아키텍처를 설계했습니다."
+            }
+          ]
+        }
+      ],
+      "links": [
+        { "label": "GitHub: networking-tools", "url": "https://github.com/DeceptiveRat/networking-tools" },
+        { "label": "GitHub: LogOn_learning_material", "url": "https://github.com/DeceptiveRat/LogOn_learning_material" },
+        { "label": "GitHub: pcap-analysis-practice", "url": "https://github.com/DeceptiveRat/pcap-analysis-practice" }
+      ]
+    }
+  ],
+
+  "writing": [
+    {
+      "topic": { "en": "MEMORY FORENSICS", "ko": "메모리 포렌식" },
+      "postLang": "en",
+      "title": { "en": "Recovering unsaved Notepad text from Windows memory", "ko": "Windows 메모리에서 저장되지 않은 메모장 텍스트 복구" },
+      "desc": {
+        "en": "Reverse-engineering how Notepad keeps text in the heap, and turning the finding into a Volatility 3 plugin.",
+        "ko": "메모장이 텍스트를 힙에 보관하는 방식을 리버스 엔지니어링하고, 그 결과를 Volatility 3 플러그인으로 만든 과정."
+      },
+      "url": "https://github.com/DeceptiveRat/Study_Blog/blob/main/Memory%20Forensics/Post%202%20-%20Notepad%20contents.md"
+    },
+    {
+      "topic": { "en": "MEMORY FORENSICS", "ko": "메모리 포렌식" },
+      "postLang": "en",
+      "title": { "en": "Recovering Notepad's Ctrl+Z undo history", "ko": "메모장의 Ctrl+Z 실행 취소 기록 복구" },
+      "desc": {
+        "en": "Diffing memory images across controlled edits to find the undo-buffer format and extend the plugin.",
+        "ko": "통제된 편집 단계마다 메모리 이미지를 비교해 실행 취소 버퍼 형식을 찾고 플러그인을 확장한 과정."
+      },
+      "url": "https://github.com/DeceptiveRat/Study_Blog/blob/main/Memory%20Forensics/Post%203%20-%20Notepad%20contents%202.md"
+    },
+    {
+      "topic": { "en": "MEMORY FORENSICS", "ko": "메모리 포렌식" },
+      "postLang": "en",
+      "title": { "en": "Analyzing my own downloader and keylogger in memory", "ko": "직접 만든 다운로더와 키로거를 메모리에서 분석하기" },
+      "desc": {
+        "en": "Volatility 3 and Ghidra triage of a keyboard-hook keylogger, confirmed through multiple execution artifacts.",
+        "ko": "키보드 훅 키로거를 Volatility 3와 Ghidra로 분석하고, 여러 실행 흔적으로 교차 확인한 과정."
+      },
+      "url": "https://github.com/DeceptiveRat/Study_Blog/blob/main/Memory%20Forensics/Post%201%20-%20downloader%20and%20keylogger.md"
+    },
+    {
+      "topic": { "en": "FILE SYSTEMS", "ko": "파일 시스템" },
+      "postLang": "en",
+      "title": { "en": "Recovering deleted files from FAT32 by hand", "ko": "FAT32에서 삭제된 파일을 직접 복구하기" },
+      "desc": {
+        "en": "Parsing the MBR, boot sector, and directory entries with xxd to recover deleted text files and JPEGs without recovery tools.",
+        "ko": "복구 도구 없이 xxd로 MBR, 부트 섹터, 디렉터리 엔트리를 파싱해 삭제된 텍스트 파일과 JPEG를 복구한 과정."
+      },
+      "url": "https://github.com/DeceptiveRat/Study_Blog/blob/main/File%20System%20Forensics/Post%201%20-%20recovering%20deleted%20data%20from%20FAT%20file%20system.md"
+    },
+    {
+      "topic": { "en": "DIGITAL EVIDENCE", "ko": "디지털 증거" },
+      "postLang": "ko",
+      "title": { "en": "Acquiring digital evidence (in Korean)", "ko": "디지털 증거 수집" },
+      "desc": {
+        "en": "A Korean-language explainer on volatile and non-volatile acquisition, write blockers, hashing, and memory dumps, with small labs.",
+        "ko": "휘발성·비휘발성 증거 수집, 쓰기 방지 장치, 해시, 메모리 덤프를 간단한 실습과 함께 정리한 글."
+      },
+      "url": "https://github.com/DeceptiveRat/Study_Blog/blob/main/%ED%95%9C%EA%B5%AD%EC%96%B4_%EC%9E%90%EB%A3%8C/%EC%9E%90%EB%A3%8C%202%20-%20%EB%94%94%EC%A7%80%ED%84%B8%20%EC%A6%9D%EA%B1%B0%20%EC%88%98%EC%A7%91.md"
+    }
+  ],
+
+  "capabilities": [
+    {
+      "heading": { "en": "File Systems & Disk", "ko": "파일 시스템 및 디스크" },
+      "tags": [
+        "NTFS ($MFT, Fixups, $UsnJrnl, $LogFile, $Bitmap)",
+        { "en": "EXT4 (Journal, Extent Trees)", "ko": "EXT4 (저널, 익스텐트 트리)" },
+        { "en": "XFS (V1–V5 Superblocks, Inode Slack, CRC32C)", "ko": "XFS (V1–V5 슈퍼블록, inode 슬랙, CRC32C)" },
+        "FAT32",
+        { "en": "Timestomping & Wiping Detection", "ko": "타임스톰핑 및 와이핑 탐지" },
+        "TSK / dissect"
+      ]
+    },
+    {
+      "heading": { "en": "Memory & Host Artifacts", "ko": "메모리 및 호스트 아티팩트" },
+      "tags": [
+        { "en": "Volatility 3 Plugin Dev", "ko": "Volatility 3 플러그인 개발" },
+        { "en": "VAD / NT Heap RE", "ko": "VAD / NT 힙 RE" },
+        "YARA",
+        "Linux ISF / BTF",
+        "EVTX / Sysmon",
+        "Prefetch",
+        "Amcache / Shimcache",
+        "BAM / UserAssist / SRUM",
+        { "en": "Registry / LNK", "ko": "레지스트리 / LNK" }
+      ]
+    },
+    {
+      "heading": { "en": "AI Agent Forensics & Security", "ko": "AI 에이전트 포렌식 및 보안" },
+      "tags": [
+        { "en": "Agent Artifact RE (SQLite / Protobuf / JSONL)", "ko": "에이전트 아티팩트 RE (SQLite / Protobuf / JSONL)" },
+        { "en": "Provenance Graphs (Neo4j / Cypher / MCP)", "ko": "프로비넌스 그래프 (Neo4j / Cypher / MCP)" },
+        { "en": "Container Sandboxing", "ko": "컨테이너 샌드박싱" },
+        { "en": "Egress Allow-List Proxies", "ko": "Egress 허용 목록 프록시" },
+        { "en": "Prompt-Injection Containment", "ko": "프롬프트 인젝션 차단" },
+        { "en": "LLM DLP Masking", "ko": "LLM DLP 마스킹" }
+      ]
+    },
+    {
+      "heading": { "en": "Malware, Systems & Engineering", "ko": "악성코드, 시스템 및 엔지니어링" },
+      "tags": [
+        "C / Python / Bash / PowerShell",
+        { "en": "PE Internals & x86/x64 ASM", "ko": "PE 내부 구조 및 x86/x64 ASM" },
+        { "en": "Hooking / Injection / Direct Syscalls", "ko": "후킹 / 인젝션 / 다이렉트 시스콜" },
+        "Ghidra / IDA / JADX / ILSpy",
+        "Android APK/DEX RE & FBE",
+        { "en": "pytest / Hypothesis / Mutation Testing", "ko": "pytest / Hypothesis / 뮤테이션 테스트" },
+        "Docker / ELK / Suricata / Zeek"
+      ]
+    }
+  ],
+
+  "background": [
+    {
+      "date": { "en": "2026.07 – Present", "ko": "2026.07 – 현재" },
+      "title": { "en": "Best of the Best (BoB) 15th — Digital Forensics Track", "ko": "Best of the Best(BoB) 15기 — 디지털 포렌식 트랙" },
+      "desc": {
+        "en": "PM & lead engineer for the 4-person AISI team (AI coding agent forensics). Placed 1st of 4 teams in BoB's AI-agent DFIR CTF (\"Ralphton\", 1,910 pts, 16 solves; built the agent write-up knowledge base). Track coursework across NTFS/EXT4/XFS, memory forensics, anti-forensics, Android FBE/APK RE, and cloud/Linux IR.",
+        "ko": "4인 AISI 팀(AI 코딩 에이전트 포렌식)의 PM 겸 리드 엔지니어. BoB AI 에이전트 DFIR CTF(\"Ralphton\")에서 4개 팀 중 1위(1,910점, 16문제 해결, 에이전트용 풀이 지식 베이스 구축). NTFS/EXT4/XFS, 메모리 포렌식, 안티 포렌식, Android FBE/APK RE, 클라우드·Linux 침해 대응 트랙 과정 이수."
+      }
+    },
+    {
+      "date": { "en": "2026.04 – Present", "ko": "2026.04 – 현재" },
+      "title": { "en": "HSPACE Digital Forensics Lab (HDFL) — Researcher", "ko": "HSPACE 디지털 포렌식 랩(HDFL) — 연구원" },
+      "desc": {
+        "en": "Built a realistic multi-host AD/MSSQL/Linux intrusion environment and reconstructed the attack across hosts from disk images, journals, and event logs.",
+        "ko": "실제와 유사한 다중 호스트 AD/MSSQL/Linux 침투 환경을 구축하고, 디스크 이미지·저널·이벤트 로그로 호스트 전반에 걸친 공격을 재구성했습니다."
+      }
+    },
+    {
+      "date": "2025.03 – 2025.12",
+      "title": { "en": "Pay1oad (Gachon Univ. Security Club) — Project Lead · MVP Award", "ko": "Pay1oad(가천대학교 보안 동아리) — 프로젝트 리드 · MVP 수상" },
+      "desc": {
+        "en": "Malware analysis & development track (2025.03–06) and SOC engineering track lead (2025.09–12; ELK, Suricata, Zeek, MITRE ATT&CK curriculum).",
+        "ko": "악성코드 분석·개발 트랙(2025.03–06), SOC 엔지니어링 트랙 리드(2025.09–12, ELK·Suricata·Zeek·MITRE ATT&CK 커리큘럼)."
+      }
+    },
+    {
+      "date": { "en": "2021.03 – Present", "ko": "2021.03 – 현재" },
+      "title": { "en": "Gachon University — B.S. Software Engineering", "ko": "가천대학교 — 소프트웨어학과 학사 과정" },
+      "desc": { "en": "GPA 4.25 / 4.5", "ko": "학점 4.25 / 4.5" }
+    }
+  ]
+}

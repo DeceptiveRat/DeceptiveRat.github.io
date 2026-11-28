@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>(function(){var d=document.documentElement,t=null;d.className+=' js';try{t=localStorage.getItem('deceptiverat-theme')}catch(e){}if(t!=='light'&&t!=='dark'){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark'}d.setAttribute('data-theme',t)})();</script>
+  <title>Volatility 3 플러그인 및 힙 리버스 엔지니어링 — DeceptiveRat</title>
+  <meta name="description" content="통제된 Windows 메모리 덤프로 만든 자체 Volatility 3 플러그인과 4부작 메모리 연구 시리즈." />
+  <link rel="canonical" href="https://deceptiverat.github.io/ko/projects/volatility-memory.html" />
+  <link rel="alternate" hreflang="en" href="https://deceptiverat.github.io/projects/volatility-memory.html" />
+  <link rel="alternate" hreflang="ko" href="https://deceptiverat.github.io/ko/projects/volatility-memory.html" />
+  <link rel="alternate" hreflang="x-default" href="https://deceptiverat.github.io/projects/volatility-memory.html" />
+  <meta property="og:url" content="https://deceptiverat.github.io/ko/projects/volatility-memory.html" />
+  <meta property="og:title" content="Volatility 3 플러그인 및 힙 리버스 엔지니어링 — DeceptiveRat" />
+  <meta property="og:description" content="통제된 Windows 메모리 덤프로 만든 자체 Volatility 3 플러그인과 4부작 메모리 연구 시리즈." />
+  <meta property="og:type" content="article" />
+  <meta property="og:image" content="https://deceptiverat.github.io/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:locale" content="ko_KR" />
+  <meta property="og:locale:alternate" content="en_US" />
+  <meta property="og:site_name" content="DeceptiveRat" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+  <link rel="stylesheet" href="../../style.css" />
+  <script src="../../site.js" defer></script>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar" aria-label="전체 프로젝트">
+      <div class="sidebar-top">
+        <div class="handle-row">
+          <a href="../index.html" class="handle">← deceptiverat.github.io</a>
+          <div class="handle-actions">
+            <a class="icon-btn lang-switch" data-lang-switch href="../../projects/volatility-memory.html" hreflang="en" lang="en" aria-label="이 페이지를 영어로 보기">English</a>
+            <button id="theme-toggle" class="icon-btn js-only" type="button" aria-label="색상 테마 전환"><span class="when-dark">LIGHT</span><span class="when-light">DARK</span></button>
+          </div>
+        </div>
+        <p class="side-section-label">프로젝트</p>
+        <nav class="side-nav" aria-label="전체 프로젝트">
+          <a href="aisi.html" class="nav-link"><span class="nav-idx">01</span> AISI — AI 코딩 에이전트 포렌식</a>
+          <a href="antigravity-rewinder.html" class="nav-link"><span class="nav-idx">02</span> Antigravity-Rewinder</a>
+          <a href="agent-board.html" class="nav-link"><span class="nav-idx">03</span> agent-board</a>
+          <a href="volatility-memory.html" class="nav-link active"><span class="nav-idx">04</span> Volatility 3 플러그인 및 힙 리버스 엔지니어링</a>
+          <a href="ad-intrusion.html" class="nav-link"><span class="nav-idx">05</span> AD 침투 실습 환경 및 다중 호스트 재구성</a>
+          <a href="filesystems.html" class="nav-link"><span class="nav-idx">06</span> 파일 시스템 파서, 카빙 및 안티 포렌식</a>
+          <a href="malware-re.html" class="nav-link"><span class="nav-idx">07</span> 악성코드 내부 구조 및 바이너리 분석</a>
+          <a href="net-soc.html" class="nav-link"><span class="nav-idx">08</span> 네트워크 도구 및 SOC 실습 커리큘럼</a>
+        </nav>
+      </div>
+      <div class="sidebar-bottom">
+        <div class="contact-links">
+          <a href="../index.html#projects" class="action-btn">← 전체 프로젝트</a>
+          <a href="https://github.com/DeceptiveRat" target="_blank" rel="noopener noreferrer" class="action-btn primary">github/DeceptiveRat ↗</a>
+          <a href="https://www.linkedin.com/in/%EC%8A%B9%EC%88%98-%EA%B9%80-8833362b3/" target="_blank" rel="noopener noreferrer" class="action-btn">LinkedIn ↗</a>
+          <button id="copy-email" type="button" class="action-btn js-only" data-u="0101087ssk" data-d="gmail.com" data-copied="클립보드에 복사됨">이메일 복사</button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="content">
+      <article class="detail-article">
+        <header class="detail-header">
+          <div class="detail-top-row"><span class="section-code">메모리 포렌식 / VOLATILITY 3</span><span class="status-badge public">공개</span></div>
+          <h1 class="detail-title">Volatility 3 플러그인 및 힙 리버스 엔지니어링</h1>
+          <p class="detail-subtitle">통제된 Windows 메모리 덤프로 만든 자체 Volatility 3 플러그인과 4부작 메모리 연구 시리즈.</p>
+        </header>
+        <dl class="spec-table detail-meta"><div class="spec-row"><dt>역할</dt><dd>단독 연구 및 개발</dd></div><div class="spec-row"><dt>기간</dt><dd>2026.04 – 2026.05</dd></div><div class="spec-row"><dt>결과물</dt><dd>note_extractor.py(247 LOC), kakaotalk_credentials.py(213 LOC), Study_Blog 글 4편</dd></div><div class="spec-row"><dt>스택</dt><dd>Python, Volatility 3, YARA (yara-x / yara-python), Ghidra, Volshell</dd></div></dl>
+        <div class="detail-links"><a href="https://github.com/DeceptiveRat/Custom_Volatility_Utilities" target="_blank" rel="noopener noreferrer" class="action-btn primary detail-link-btn">GitHub: Custom_Volatility_Utilities ↗</a><a href="https://github.com/DeceptiveRat/Study_Blog" target="_blank" rel="noopener noreferrer" class="action-btn primary detail-link-btn">GitHub: Study_Blog (메모리 글 1–4) ↗</a></div>
+        <section class="detail-section"><h2>자체 Volatility 3 플러그인</h2><ul class="detail-bullets"><li>note_extractor.py: 메모장의 VAD와 힙 구조를 리버스 엔지니어링해 저장되지 않은 Windows 메모장 텍스트와 Ctrl+Z 실행 취소 기록을 복구합니다. StaticCache.dat 폰트 캐시 매핑을 기준점으로 대상 VAD를 찾고(실패 시 전수 탐색), 주변 힙 청크 헤더로 실행 취소 레코드를 검증합니다.</li><li>kakaotalk_credentials.py: NT 힙 세그먼트 시그니처로 VAD를 거르고, YARA 구조 시그니처를 적용한 뒤 포인터를 따라가 카카오톡 PC 로그인 아티팩트를 추출·검증합니다. 통제된 덤프로 자격 증명이 메모리에 남는 시간을 기록했습니다(이메일은 유지, 비밀번호는 수 초 내 덮어써짐, 전화번호는 약 1분 내 사라짐).</li></ul></section><section class="detail-section"><h2>악성코드 메모리 분석 전 과정</h2><ul class="detail-bullets"><li>직접 만든 다운로더와 SetWindowsHookExA(WH_KEYBOARD_LL) 키로거(malware-dev)를 Windows 메모리 덤프에서 Volatility 3와 Ghidra로 분석했습니다.</li><li>고아 프로세스 트리, WinINet C2 스레드 시작 주소, IAT 참조, Amcache·Shimcache·UserAssist 실행 흔적, 종료된 부모 프로세스 잔재에 대한 YARA 스캔을 서로 연계했습니다.</li></ul></section>
+      </article>
+
+      <nav class="detail-pager" aria-label="이전·다음 프로젝트"><a class="pager-link" href="agent-board.html">← agent-board</a><a class="pager-link" href="ad-intrusion.html">AD 침투 실습 환경 및 다중 호스트 재구성 →</a></nav>
+
+      <footer class="site-footer">
+        <span>deceptiverat.github.io</span>
+        <span>정적 HTML/CSS · 자체 호스팅 폰트 · 추적기 없음</span>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

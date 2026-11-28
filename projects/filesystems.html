@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>(function(){var d=document.documentElement,t=null;d.className+=' js';try{t=localStorage.getItem('deceptiverat-theme')}catch(e){}if(t!=='light'&&t!=='dark'){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark'}d.setAttribute('data-theme',t)})();</script>
+  <title>Filesystem Parsers, Carving &amp; Anti-Forensics — DeceptiveRat</title>
+  <meta name="description" content="Hand-parsed on-disk structures, fragmentation-aware carving, and anti-forensics detection across NTFS, EXT4, XFS, and FAT32." />
+  <link rel="canonical" href="https://deceptiverat.github.io/projects/filesystems.html" />
+  <link rel="alternate" hreflang="en" href="https://deceptiverat.github.io/projects/filesystems.html" />
+  <link rel="alternate" hreflang="ko" href="https://deceptiverat.github.io/ko/projects/filesystems.html" />
+  <link rel="alternate" hreflang="x-default" href="https://deceptiverat.github.io/projects/filesystems.html" />
+  <meta property="og:url" content="https://deceptiverat.github.io/projects/filesystems.html" />
+  <meta property="og:title" content="Filesystem Parsers, Carving &amp; Anti-Forensics — DeceptiveRat" />
+  <meta property="og:description" content="Hand-parsed on-disk structures, fragmentation-aware carving, and anti-forensics detection across NTFS, EXT4, XFS, and FAT32." />
+  <meta property="og:type" content="article" />
+  <meta property="og:image" content="https://deceptiverat.github.io/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:locale:alternate" content="ko_KR" />
+  <meta property="og:site_name" content="DeceptiveRat" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+  <link rel="stylesheet" href="../style.css" />
+  <script src="../site.js" defer></script>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar" aria-label="All projects">
+      <div class="sidebar-top">
+        <div class="handle-row">
+          <a href="../index.html" class="handle">← deceptiverat.github.io</a>
+          <div class="handle-actions">
+            <a class="icon-btn lang-switch" data-lang-switch href="../ko/projects/filesystems.html" hreflang="ko" lang="ko" aria-label="Read this page in Korean">한국어</a>
+            <button id="theme-toggle" class="icon-btn js-only" type="button" aria-label="Toggle color theme"><span class="when-dark">LIGHT</span><span class="when-light">DARK</span></button>
+          </div>
+        </div>
+        <p class="side-section-label">PROJECTS</p>
+        <nav class="side-nav" aria-label="All projects">
+          <a href="aisi.html" class="nav-link"><span class="nav-idx">01</span> AISI — AI Coding Agent Forensics</a>
+          <a href="antigravity-rewinder.html" class="nav-link"><span class="nav-idx">02</span> Antigravity-Rewinder</a>
+          <a href="agent-board.html" class="nav-link"><span class="nav-idx">03</span> agent-board</a>
+          <a href="volatility-memory.html" class="nav-link"><span class="nav-idx">04</span> Volatility 3 Plugins &amp; Heap Reverse Engineering</a>
+          <a href="ad-intrusion.html" class="nav-link"><span class="nav-idx">05</span> AD Intrusion Lab &amp; Cross-Host Reconstruction</a>
+          <a href="filesystems.html" class="nav-link active"><span class="nav-idx">06</span> Filesystem Parsers, Carving &amp; Anti-Forensics</a>
+          <a href="malware-re.html" class="nav-link"><span class="nav-idx">07</span> Malware Internals &amp; Binary Triage</a>
+          <a href="net-soc.html" class="nav-link"><span class="nav-idx">08</span> Network Tooling &amp; SOC Lab Curriculum</a>
+        </nav>
+      </div>
+      <div class="sidebar-bottom">
+        <div class="contact-links">
+          <a href="../index.html#projects" class="action-btn">← All Projects</a>
+          <a href="https://github.com/DeceptiveRat" target="_blank" rel="noopener noreferrer" class="action-btn primary">github/DeceptiveRat ↗</a>
+          <a href="https://www.linkedin.com/in/%EC%8A%B9%EC%88%98-%EA%B9%80-8833362b3/" target="_blank" rel="noopener noreferrer" class="action-btn">LinkedIn ↗</a>
+          <button id="copy-email" type="button" class="action-btn js-only" data-u="0101087ssk" data-d="gmail.com" data-copied="copied to clipboard">Copy Email</button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="content">
+      <article class="detail-article">
+        <header class="detail-header">
+          <div class="detail-top-row"><span class="section-code">FILE SYSTEMS / PARSING &amp; ANTI-FORENSICS</span><span class="status-badge mixed">public + BoB</span></div>
+          <h1 class="detail-title">Filesystem Parsers, Carving &amp; Anti-Forensics</h1>
+          <p class="detail-subtitle">Hand-parsed on-disk structures, fragmentation-aware carving, and anti-forensics detection across NTFS, EXT4, XFS, and FAT32.</p>
+        </header>
+        <dl class="spec-table detail-meta"><div class="spec-row"><dt>Scope</dt><dd>Public utilities (DF_tools, Study_Blog) + private BoB 15th individual &amp; team assignments</dd></div><div class="spec-row"><dt>Period</dt><dd>2026.03 – 2026.08</dd></div><div class="spec-row"><dt>Stack</dt><dd>Python, C, PowerShell, xxd, The Sleuth Kit (fls, fsstat, jls, jcat, blkcat), xfs_db, ndisasm</dd></div></dl>
+        <div class="detail-links"><a href="https://github.com/DeceptiveRat/DF_tools" target="_blank" rel="noopener noreferrer" class="action-btn primary detail-link-btn">GitHub: DF_tools ↗</a><a href="https://github.com/DeceptiveRat/Study_Blog" target="_blank" rel="noopener noreferrer" class="action-btn primary detail-link-btn">GitHub: Study_Blog (FAT32 Post 1) ↗</a></div>
+        <section class="detail-section"><h2>Public Tools &amp; Write-ups</h2><ul class="detail-bullets"><li>DF_tools (mft_parser.py, 461 LOC): parses raw 1024-byte NTFS FILE records with update-sequence fixup verification, resident/non-resident attribute walks, data-run decoding, and unexplained-byte hex dumps; includes FAT timestamp decoder, C PNG CRC-32 calculator, and byte-offset finder.</li><li>Manual FAT32 recovery (Study_Blog): imaged a 4 GB USB drive with dd, hand-parsed MBR, VBR, and LFN/SFN entries via xxd, and recovered 2 deleted text files and 5 JPEGs without relying on the FAT chain.</li></ul></section><section class="detail-section"><h2>BoB 15th Coursework (Private)</h2><ul class="detail-bullets"><li>XFS: wrote a V1–V5 big-endian superblock parser (195 LOC) and verified CRC32C byte order across 8 on-disk structures; manually recovered data hidden in superblock slack, inode literal-area slack, and nanosecond timestamps (recomputing CRCs with xfs_db crc -r); owned the M1 superblock-slack detector and detector integration in team tool XFS_Flare.</li><li>EXT4: recovered a deleted 15,768-byte ELF after 4–5 reboots by locating pre-deletion inodes in the ext4 journal (jls/jcat), decoding extent trees by hand, and trimming slack; conducted a 10-hypothesis loopback study on sub-second timestamp zeroing (9 confirmed).</li><li>NTFS: authored wiping-detection rules (W-CNT-001 to 005), a 9-tool Windows wiping dataset, and verification scripts (~3,200 LOC) for team detector BOB15_ntfs-af-detector; ran Petya in a VM, diffed MBR/sectors/MFT, disassembled 16-bit boot code with ndisasm, and verified $Bitmap recovery by SHA-256.</li></ul></section>
+      </article>
+
+      <nav class="detail-pager" aria-label="Adjacent projects"><a class="pager-link" href="ad-intrusion.html">← AD Intrusion Lab &amp; Cross-Host Reconstruction</a><a class="pager-link" href="malware-re.html">Malware Internals &amp; Binary Triage →</a></nav>
+
+      <footer class="site-footer">
+        <span>deceptiverat.github.io</span>
+        <span>Static HTML/CSS · Self-hosted fonts · No trackers</span>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>(function(){var d=document.documentElement,t=null;d.className+=' js';try{t=localStorage.getItem('deceptiverat-theme')}catch(e){}if(t!=='light'&&t!=='dark'){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark'}d.setAttribute('data-theme',t)})();</script>
+  <title>AD 침투 실습 환경 및 다중 호스트 재구성 — DeceptiveRat</title>
+  <meta name="description" content="모의 배경 트래픽이 있는 다중 호스트 기업 환경을 구축했고, 팀원이 공격을 수행한 뒤 원본 디스크 이미지로 이를 재구성했습니다." />
+  <link rel="canonical" href="https://deceptiverat.github.io/ko/projects/ad-intrusion.html" />
+  <link rel="alternate" hreflang="en" href="https://deceptiverat.github.io/projects/ad-intrusion.html" />
+  <link rel="alternate" hreflang="ko" href="https://deceptiverat.github.io/ko/projects/ad-intrusion.html" />
+  <link rel="alternate" hreflang="x-default" href="https://deceptiverat.github.io/projects/ad-intrusion.html" />
+  <meta property="og:url" content="https://deceptiverat.github.io/ko/projects/ad-intrusion.html" />
+  <meta property="og:title" content="AD 침투 실습 환경 및 다중 호스트 재구성 — DeceptiveRat" />
+  <meta property="og:description" content="모의 배경 트래픽이 있는 다중 호스트 기업 환경을 구축했고, 팀원이 공격을 수행한 뒤 원본 디스크 이미지로 이를 재구성했습니다." />
+  <meta property="og:type" content="article" />
+  <meta property="og:image" content="https://deceptiverat.github.io/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:locale" content="ko_KR" />
+  <meta property="og:locale:alternate" content="en_US" />
+  <meta property="og:site_name" content="DeceptiveRat" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+  <link rel="stylesheet" href="../../style.css" />
+  <script src="../../site.js" defer></script>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar" aria-label="전체 프로젝트">
+      <div class="sidebar-top">
+        <div class="handle-row">
+          <a href="../index.html" class="handle">← deceptiverat.github.io</a>
+          <div class="handle-actions">
+            <a class="icon-btn lang-switch" data-lang-switch href="../../projects/ad-intrusion.html" hreflang="en" lang="en" aria-label="이 페이지를 영어로 보기">English</a>
+            <button id="theme-toggle" class="icon-btn js-only" type="button" aria-label="색상 테마 전환"><span class="when-dark">LIGHT</span><span class="when-light">DARK</span></button>
+          </div>
+        </div>
+        <p class="side-section-label">프로젝트</p>
+        <nav class="side-nav" aria-label="전체 프로젝트">
+          <a href="aisi.html" class="nav-link"><span class="nav-idx">01</span> AISI — AI 코딩 에이전트 포렌식</a>
+          <a href="antigravity-rewinder.html" class="nav-link"><span class="nav-idx">02</span> Antigravity-Rewinder</a>
+          <a href="agent-board.html" class="nav-link"><span class="nav-idx">03</span> agent-board</a>
+          <a href="volatility-memory.html" class="nav-link"><span class="nav-idx">04</span> Volatility 3 플러그인 및 힙 리버스 엔지니어링</a>
+          <a href="ad-intrusion.html" class="nav-link active"><span class="nav-idx">05</span> AD 침투 실습 환경 및 다중 호스트 재구성</a>
+          <a href="filesystems.html" class="nav-link"><span class="nav-idx">06</span> 파일 시스템 파서, 카빙 및 안티 포렌식</a>
+          <a href="malware-re.html" class="nav-link"><span class="nav-idx">07</span> 악성코드 내부 구조 및 바이너리 분석</a>
+          <a href="net-soc.html" class="nav-link"><span class="nav-idx">08</span> 네트워크 도구 및 SOC 실습 커리큘럼</a>
+        </nav>
+      </div>
+      <div class="sidebar-bottom">
+        <div class="contact-links">
+          <a href="../index.html#projects" class="action-btn">← 전체 프로젝트</a>
+          <a href="https://github.com/DeceptiveRat" target="_blank" rel="noopener noreferrer" class="action-btn primary">github/DeceptiveRat ↗</a>
+          <a href="https://www.linkedin.com/in/%EC%8A%B9%EC%88%98-%EA%B9%80-8833362b3/" target="_blank" rel="noopener noreferrer" class="action-btn">LinkedIn ↗</a>
+          <button id="copy-email" type="button" class="action-btn js-only" data-u="0101087ssk" data-d="gmail.com" data-copied="클립보드에 복사됨">이메일 복사</button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="content">
+      <article class="detail-article">
+        <header class="detail-header">
+          <div class="detail-top-row"><span class="section-code">침해사고 대응 / HSPACE DF LAB</span><span class="status-badge public">공개</span></div>
+          <h1 class="detail-title">AD 침투 실습 환경 및 다중 호스트 재구성</h1>
+          <p class="detail-subtitle">모의 배경 트래픽이 있는 다중 호스트 기업 환경을 구축했고, 팀원이 공격을 수행한 뒤 원본 디스크 이미지로 이를 재구성했습니다.</p>
+        </header>
+        <dl class="spec-table detail-meta"><div class="spec-row"><dt>역할</dt><dd>실습 환경 구축 및 분석 (공격은 팀원이 수행, HSPACE DF Lab)</dd></div><div class="spec-row"><dt>기간</dt><dd>2026.04 – 2026.05</dd></div><div class="spec-row"><dt>범위</dt><dd>디스크 이미지 3개: Ubuntu Apache/PHP(LVM/ext4), Windows MSSQL 서버, Windows 사용자 PC</dd></div><div class="spec-row"><dt>도구</dt><dd>The Sleuth Kit (fls, icat), EvtxECmd, MFTECmd, NTFS Log Tracker, Registry Explorer, Python</dd></div></dl>
+        <div class="detail-links"><a href="https://github.com/DeceptiveRat/Study_Blog" target="_blank" rel="noopener noreferrer" class="action-btn primary detail-link-btn">GitHub: Study_Blog (파일 시스템 글 2) ↗</a></div>
+        <section class="detail-section"><h2>환경 구축</h2><ul class="detail-bullets"><li>의도적인 SQL 인젝션과 관리자 웹셸 경로를 둔 Windows 사용자 PC와 Ubuntu Apache/PHP 서버를 구축했습니다.</li><li>IP 별칭으로 여러 출발지 IP를 바인딩하고 User-Agent를 무작위로 바꾸는 Python 트래픽 생성기(simulate.py)로 실제와 비슷한 Apache 접근 로그를 만들고, 설정 과정에서 남은 journald/syslog 흔적을 정리했습니다.</li><li>이후 팀원이 이 환경을 대상으로 공격을 수행했고, 저는 그 결과로 얻은 디스크 이미지로 공격을 재구성했습니다.</li></ul></section><section class="detail-section"><h2>재구성한 공격 흐름</h2><ul class="detail-bullets"><li>초기 침투 및 피벗: SQLi 로그인 우회 → 관리자 웹셸 → PHP 소스에서 DB 자격 증명 확보 → xp_cmdshell로 로컬 관리자 계정 생성(Security 이벤트 ID 4720).</li><li>권한 상승 및 유출: 스풀러 바이너리로 위장한 GodPotato, 실패한 Mimikatz 시도, comsvcs로 만든 LSASS MiniDump를 압축해 PowerShell 원시 TCP로 유출, 이후 SMB 공유를 통한 측면 이동과 흔적 정리.</li><li>LVM에서 추출해 URL 디코딩한 Apache 로그, Sysmon·Security EVTX, $MFT 삭제 엔트리, $UsnJrnl·$LogFile 트랜잭션, Shimcache를 호스트 간 시간 차이를 보정해 연계했으며, 복구할 수 없었던 SRUM과 존재하지 않는 Prefetch 등 분석의 한계도 명시했습니다.</li></ul></section>
+      </article>
+
+      <nav class="detail-pager" aria-label="이전·다음 프로젝트"><a class="pager-link" href="volatility-memory.html">← Volatility 3 플러그인 및 힙 리버스 엔지니어링</a><a class="pager-link" href="filesystems.html">파일 시스템 파서, 카빙 및 안티 포렌식 →</a></nav>
+
+      <footer class="site-footer">
+        <span>deceptiverat.github.io</span>
+        <span>정적 HTML/CSS · 자체 호스팅 폰트 · 추적기 없음</span>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

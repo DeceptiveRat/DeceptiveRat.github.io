@@ -1,0 +1,80 @@
+// Shared behaviour for every page. The theme itself is applied by a small
+// inline script in <head> (see build.py) so the page never flashes the wrong
+// colours; this file only wires up the controls.
+(function () {
+  "use strict";
+
+  var root = document.documentElement;
+  var THEME_KEY = "deceptiverat-theme";
+
+  var themeBtn = document.getElementById("theme-toggle");
+  if (themeBtn) {
+    themeBtn.addEventListener("click", function () {
+      var next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
+      root.setAttribute("data-theme", next);
+      try {
+        localStorage.setItem(THEME_KEY, next);
+      } catch (_) {}
+    });
+  }
+
+  var filterButtons = document.querySelectorAll(".filter-btn");
+  var projectCards = document.querySelectorAll(".project-card");
+  filterButtons.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var filter = btn.dataset.filter;
+      filterButtons.forEach(function (b) {
+        var active = b === btn;
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-pressed", String(active));
+      });
+      projectCards.forEach(function (card) {
+        var cats = (card.dataset.categories || "").split(" ");
+        card.hidden = !(filter === "all" || cats.indexOf(filter) !== -1);
+      });
+    });
+  });
+
+  var copyBtn = document.getElementById("copy-email");
+  if (copyBtn) {
+    var addr = copyBtn.dataset.u + "@" + copyBtn.dataset.d;
+    var idleText = addr + " [copy]";
+    copyBtn.textContent = idleText;
+    copyBtn.addEventListener("click", function () {
+      var done = function () {
+        copyBtn.textContent = copyBtn.dataset.copied || "copied";
+        setTimeout(function () {
+          copyBtn.textContent = idleText;
+        }, 1600);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(addr).then(done, function () {
+          window.location.href = "mailto:" + addr;
+        });
+      } else {
+        window.location.href = "mailto:" + addr;
+      }
+    });
+  }
+
+  var navLinks = document.querySelectorAll(".nav-link[data-section]");
+  var sections = document.querySelectorAll("main .section");
+  if (navLinks.length && sections.length && "IntersectionObserver" in window) {
+    var observer = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            var id = entry.target.getAttribute("id");
+            navLinks.forEach(function (link) {
+              link.classList.toggle("active", link.dataset.section === id);
+            });
+          }
+        });
+      },
+      { rootMargin: "-20% 0px -65% 0px", threshold: 0 }
+    );
+    sections.forEach(function (sec) {
+      observer.observe(sec);
+    });
+  }
+})();

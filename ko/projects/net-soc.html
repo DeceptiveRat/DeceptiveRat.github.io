@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>(function(){var d=document.documentElement,t=null;d.className+=' js';try{t=localStorage.getItem('deceptiverat-theme')}catch(e){}if(t!=='light'&&t!=='dark'){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark'}d.setAttribute('data-theme',t)})();</script>
+  <title>네트워크 도구 및 SOC 실습 커리큘럼 — DeceptiveRat</title>
+  <meta name="description" content="C 기반의 저수준 패킷 분석과 가짜 인터넷 시뮬레이션, 그리고 ELK/Suricata/Zeek SOC 엔지니어링." />
+  <link rel="canonical" href="https://deceptiverat.github.io/ko/projects/net-soc.html" />
+  <link rel="alternate" hreflang="en" href="https://deceptiverat.github.io/projects/net-soc.html" />
+  <link rel="alternate" hreflang="ko" href="https://deceptiverat.github.io/ko/projects/net-soc.html" />
+  <link rel="alternate" hreflang="x-default" href="https://deceptiverat.github.io/projects/net-soc.html" />
+  <meta property="og:url" content="https://deceptiverat.github.io/ko/projects/net-soc.html" />
+  <meta property="og:title" content="네트워크 도구 및 SOC 실습 커리큘럼 — DeceptiveRat" />
+  <meta property="og:description" content="C 기반의 저수준 패킷 분석과 가짜 인터넷 시뮬레이션, 그리고 ELK/Suricata/Zeek SOC 엔지니어링." />
+  <meta property="og:type" content="article" />
+  <meta property="og:image" content="https://deceptiverat.github.io/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:locale" content="ko_KR" />
+  <meta property="og:locale:alternate" content="en_US" />
+  <meta property="og:site_name" content="DeceptiveRat" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+  <link rel="stylesheet" href="../../style.css" />
+  <script src="../../site.js" defer></script>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar" aria-label="전체 프로젝트">
+      <div class="sidebar-top">
+        <div class="handle-row">
+          <a href="../index.html" class="handle">← deceptiverat.github.io</a>
+          <div class="handle-actions">
+            <a class="icon-btn lang-switch" data-lang-switch href="../../projects/net-soc.html" hreflang="en" lang="en" aria-label="이 페이지를 영어로 보기">English</a>
+            <button id="theme-toggle" class="icon-btn js-only" type="button" aria-label="색상 테마 전환"><span class="when-dark">LIGHT</span><span class="when-light">DARK</span></button>
+          </div>
+        </div>
+        <p class="side-section-label">프로젝트</p>
+        <nav class="side-nav" aria-label="전체 프로젝트">
+          <a href="aisi.html" class="nav-link"><span class="nav-idx">01</span> AISI — AI 코딩 에이전트 포렌식</a>
+          <a href="antigravity-rewinder.html" class="nav-link"><span class="nav-idx">02</span> Antigravity-Rewinder</a>
+          <a href="agent-board.html" class="nav-link"><span class="nav-idx">03</span> agent-board</a>
+          <a href="volatility-memory.html" class="nav-link"><span class="nav-idx">04</span> Volatility 3 플러그인 및 힙 리버스 엔지니어링</a>
+          <a href="ad-intrusion.html" class="nav-link"><span class="nav-idx">05</span> AD 침투 실습 환경 및 다중 호스트 재구성</a>
+          <a href="filesystems.html" class="nav-link"><span class="nav-idx">06</span> 파일 시스템 파서, 카빙 및 안티 포렌식</a>
+          <a href="malware-re.html" class="nav-link"><span class="nav-idx">07</span> 악성코드 내부 구조 및 바이너리 분석</a>
+          <a href="net-soc.html" class="nav-link active"><span class="nav-idx">08</span> 네트워크 도구 및 SOC 실습 커리큘럼</a>
+        </nav>
+      </div>
+      <div class="sidebar-bottom">
+        <div class="contact-links">
+          <a href="../index.html#projects" class="action-btn">← 전체 프로젝트</a>
+          <a href="https://github.com/DeceptiveRat" target="_blank" rel="noopener noreferrer" class="action-btn primary">github/DeceptiveRat ↗</a>
+          <a href="https://www.linkedin.com/in/%EC%8A%B9%EC%88%98-%EA%B9%80-8833362b3/" target="_blank" rel="noopener noreferrer" class="action-btn">LinkedIn ↗</a>
+          <button id="copy-email" type="button" class="action-btn js-only" data-u="0101087ssk" data-d="gmail.com" data-copied="클립보드에 복사됨">이메일 복사</button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="content">
+      <article class="detail-article">
+        <header class="detail-header">
+          <div class="detail-top-row"><span class="section-code">네트워크 및 SOC / PAY1OAD</span><span class="status-badge public">공개</span></div>
+          <h1 class="detail-title">네트워크 도구 및 SOC 실습 커리큘럼</h1>
+          <p class="detail-subtitle">C 기반의 저수준 패킷 분석과 가짜 인터넷 시뮬레이션, 그리고 ELK/Suricata/Zeek SOC 엔지니어링.</p>
+        </header>
+        <dl class="spec-table detail-meta"><div class="spec-row"><dt>역할</dt><dd>단독 개발(networking-tools) · Pay1oad SOC 트랙 리드</dd></div><div class="spec-row"><dt>기간</dt><dd>2024.12 – 2025.12</dd></div><div class="spec-row"><dt>스택</dt><dd>C raw sockets, DNS/HTTP, ELK Stack, Filebeat, Suricata, Zeek, Wireshark, MITRE ATT&amp;CK</dd></div></dl>
+        <div class="detail-links"><a href="https://github.com/DeceptiveRat/networking-tools" target="_blank" rel="noopener noreferrer" class="action-btn primary detail-link-btn">GitHub: networking-tools ↗</a><a href="https://github.com/DeceptiveRat/LogOn_learning_material" target="_blank" rel="noopener noreferrer" class="action-btn primary detail-link-btn">GitHub: LogOn_learning_material ↗</a><a href="https://github.com/DeceptiveRat/pcap-analysis-practice" target="_blank" rel="noopener noreferrer" class="action-btn primary detail-link-btn">GitHub: pcap-analysis-practice ↗</a></div>
+        <section class="detail-section"><h2>networking-tools (공개)</h2><ul class="detail-bullets"><li>Ethernet, IP, TCP, UDP, DNS, HTTP 헤더를 파싱하는 C 기반 모듈형 raw socket 패킷 스니퍼.</li><li>격리된 실습 환경에서 악성코드의 네트워크 행위를 안전하게 관찰하기 위해 만든 INetSim 방식의 &#x27;인터넷 시뮬레이터&#x27;(가짜 DNS·HTTP 응답기). v1.1부터 v5.1까지 릴리스를 이어 왔습니다.</li></ul></section><section class="detail-section"><h2>SOC 커리큘럼 및 트래픽 분석</h2><ul class="detail-bullets"><li>Pay1oad의 4개월 SOC 프로젝트를 이끌며(프로젝트 MVP 수상), ELK, Filebeat, Suricata 규칙, Zeek, MITRE ATT&amp;CK를 다루는 실습 가이드와 학습 자료를 작성했습니다(LogOn_learning_material).</li><li>malware-traffic-analysis.net PCAP 실습 5개를 완료했고(pcap-analysis-practice), BoB에서 점수 기반 규칙 5개로 이루어진 SIEM/SOAR 탐지 아키텍처를 설계했습니다.</li></ul></section>
+      </article>
+
+      <nav class="detail-pager" aria-label="이전·다음 프로젝트"><a class="pager-link" href="malware-re.html">← 악성코드 내부 구조 및 바이너리 분석</a></nav>
+
+      <footer class="site-footer">
+        <span>deceptiverat.github.io</span>
+        <span>정적 HTML/CSS · 자체 호스팅 폰트 · 추적기 없음</span>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>
