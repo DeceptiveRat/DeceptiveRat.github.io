@@ -14,9 +14,14 @@ All page text, in English and Korean, lives in one file: `content/site.json`. Th
 2. Run `python3 build.py`. It validates the content first, and on an error it names the failing field (for example `projects[2].subtitle.ko`) and writes nothing.
 3. Run the tests: `python3 -m pytest` (needs `pytest` and `hypothesis`).
 
-Generated (do not edit): `index.html`, `404.html`, `project.html`, `projects/`, `ko/`. The build deletes and rebuilds `projects/` and `ko/` every time.
+Generated (do not edit): `index.html`, `404.html`, `project.html`, `projects/`, `ko/`, `writing/`, `images/`. The build deletes and rebuilds those four folders every time.
 
 Hand-edited: `style.css`, `site.js`, `favicon.svg`, `og.png`, `fonts/`, `content/`, `build.py`, `tests/`.
+
+Posts and images:
+
+- **Posts:** a Writing entry with a `slug` is published as a page from `content/posts/<slug>/index.md`, with its embedded images in the same folder. The posts are copies of Study_Blog write-ups; `content/posts/SOURCES.md` records where each came from and what was changed.
+- **Project images:** add `"image": {"src": "<file>.png", "alt": ..., "caption": ...}` to a project and put the file in `content/images/`. Diagrams are drawn as SVG in `content/diagrams/` and rendered with `inkscape content/diagrams/<name>.svg --export-type=png --export-width=1600 --export-filename=content/images/<name>.png`.
 
 Optional extras:
 

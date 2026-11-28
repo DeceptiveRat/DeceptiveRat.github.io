@@ -774,3 +774,98 @@ def test_real_content_produces_both_pages_for_every_published_post(real_site):
     slugs = [w["slug"] for w in content["writing"] if "slug" in w]
     actual = {p for p in file_set(real_site) if p.endswith(".html") and p.startswith(("writing/", "ko/writing/"))}
     assert (len(slugs) >= 1, actual) == (True, {f"writing/{s}.html" for s in slugs} | {f"ko/writing/{s}.html" for s in slugs})
+
+
+# ---------------------------------------------------------------------------
+# Project images
+#
+# Specification:
+# - A project may have "image": {"src": "<file>.png|.svg", "alt": text, "caption": text?}.
+#   The file lives in content/images/ (a bare file name, no folders) and is copied
+#   to images/ in the output; the generator owns images/.
+# - The project page shows it in a <figure> with the alt text and caption in the
+#   page language, and width/height attributes equal to the image's real size.
+# - Missing files, other formats, and folder paths fail at projects[i].image.src.
+# ---------------------------------------------------------------------------
+
+import struct
+
+
+def png_bytes(width, height):
+    """Smallest byte string that is a structurally valid PNG header (independent oracle)."""
+    ihdr = struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0)
+    return b"\x89PNG\r\n\x1a\n" + struct.pack(">I", 13) + b"IHDR" + ihdr + b"\x00\x00\x00\x00"
+
+
+def build_with_image(tmp_path, image, files=None, out_name="out"):
+    images = tmp_path / "images"
+    images.mkdir(exist_ok=True)
+    for name, data in (files or {}).items():
+        (images / name).write_bytes(data)
+    projects = [make_project("alpha", image=image), make_project("beta")] if image is not None else None
+    out = tmp_path / out_name
+    out.mkdir(exist_ok=True)
+    build_site(write_content(tmp_path, make_content(projects=projects)), out)
+    return out
+
+
+def figures(out, rel):
+    page = read_page(out / rel)
+    result = []
+    for fig in page.find("figure", class_="project-figure"):
+        imgs = [el for el in page.elements[fig.order + 1:] if el.tag == "img"][:1]
+        caps = [el.text for el in page.find("figcaption") if el.order > fig.order][:1]
+        img = imgs[0]
+        target = ((out / rel).parent / unquote(img.attrs["src"])).resolve()
+        result.append((img.attrs["alt"], img.attrs["width"], img.attrs["height"], caps, target.read_bytes()))
+    return result
+
+
+def test_project_image_renders_with_real_size_and_localized_text(tmp_path):
+    data = png_bytes(1600, 900)
+    image = {"src": "diagram.png", "alt": {"en": "Pipeline", "ko": "파이프라인"}, "caption": {"en": "How it fits", "ko": "구성"}}
+    out = build_with_image(tmp_path, image, {"diagram.png": data, "unused.png": png_bytes(1, 1)})
+    observed = (
+        figures(out, "projects/alpha.html"),
+        figures(out, "ko/projects/alpha.html"),
+        figures(out, "projects/beta.html"),
+        sorted(p for p in file_set(out) if p.startswith("images/")),
+    )
+    assert observed == (
+        [("Pipeline", "1600", "900", ["How it fits"], data)],
+        [("파이프라인", "1600", "900", ["구성"], data)],
+        [],
+        ["images/diagram.png"],
+    )
+
+
+def test_svg_project_image_uses_its_declared_size(tmp_path):
+    svg = b'<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360"></svg>'
+    out = build_with_image(tmp_path, {"src": "d.svg", "alt": "Diagram"}, {"d.svg": svg})
+    assert figures(out, "projects/alpha.html") == [("Diagram", "640", "360", [], svg)]
+
+
+def test_removing_an_image_removes_its_copy(tmp_path):
+    out = build_with_image(tmp_path, {"src": "d.png", "alt": "A"}, {"d.png": png_bytes(2, 2)})
+    build_site(write_content(tmp_path, make_content()), out)
+    assert sorted(p for p in file_set(out) if p.startswith("images/")) == []
+
+
+@pytest.mark.parametrize(
+    "image, files, expected_path",
+    [
+        ({"src": "missing.png", "alt": "A"}, {}, "projects[0].image.src"),
+        ({"src": "anim.gif", "alt": "A"}, {"anim.gif": b"GIF89a"}, "projects[0].image.src"),
+        ({"src": "../secret.png", "alt": "A"}, {}, "projects[0].image.src"),
+        ({"src": "sub/x.png", "alt": "A"}, {}, "projects[0].image.src"),
+        ({"src": "fake.png", "alt": "A"}, {"fake.png": b"not a png at all"}, "projects[0].image.src"),
+        ({"src": "d.png", "alt": {"en": "only english"}}, {"d.png": png_bytes(2, 2)}, "projects[0].image.alt.ko"),
+        ({"src": "d.png"}, {"d.png": png_bytes(2, 2)}, "projects[0].image.alt"),
+        ("d.png", {"d.png": png_bytes(2, 2)}, "projects[0].image"),
+    ],
+)
+def test_bad_project_images_are_rejected(tmp_path, image, files, expected_path):
+    (tmp_path / "secret.png").write_bytes(png_bytes(3, 3))
+    with pytest.raises(ContentError) as info:
+        build_with_image(tmp_path, image, files)
+    assert (info.value.path, file_set(tmp_path / "out")) == (expected_path, set())

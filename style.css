@@ -705,6 +705,25 @@ html:not([data-theme="light"]) .when-light {
   margin-bottom: 20px;
 }
 
+.project-figure {
+  margin: 0 0 20px;
+}
+
+.project-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: var(--surface);
+}
+
+.project-figure figcaption {
+  margin-top: 6px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
 .detail-links {
   display: flex;
   flex-wrap: wrap;

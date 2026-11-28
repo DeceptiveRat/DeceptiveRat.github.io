@@ -1,6 +1,6 @@
 # Test audit: tests/test_build.py
 
-Target: `build.py` (`build_site`, `ContentError`). 62 test cases from 22 test functions, all passing.
+Target: `build.py` (`build_site`, `ContentError`). 100 test cases from 37 test functions, all passing.
 
 ## Self-Audit Checklist
 
@@ -12,11 +12,11 @@ Target: `build.py` (`build_site`, `ContentError`). 62 test cases from 22 test fu
 Not applied, and why:
 
 - **`tracemalloc` ceiling:** not used. `build_site` reads one small JSON file and processes no streams or large collections.
-- **Brute-force oracle:** used where an algorithm exists. The link checker, the third-party-host scan and the counterpart mapping are re-derived independently in the test file instead of trusting the generator.
+- **Brute-force oracle:** used where an algorithm exists. The link checker, the third-party-host scan, the counterpart mapping, the output-trimming rule (`expected_block`) and the PNG header (`png_bytes`) are re-derived independently in the test file instead of trusting the generator.
 
 ## Sabotage Map
 
-Six of these were confirmed by planting the bug in a scratch copy and watching the suite fail; they are marked [verified].
+Thirteen of these were confirmed by planting the bug in a scratch copy and watching the suite fail; they are marked [verified].
 
 | Test | Shortcut or bug it catches |
 |---|---|
@@ -42,3 +42,18 @@ Six of these were confirmed by planting the bug in a scratch copy and watching t
 | `test_theme_is_set_in_head_before_the_stylesheet_on_every_page` | A hard-coded `data-theme`, or the theme script moved after the stylesheet (the flash bug). [verified] |
 | `test_404_page_uses_root_relative_paths_and_links_both_homes` | Relative asset paths on the 404 page, which break when GitHub serves it at a nested URL. |
 | `test_real_content_produces_both_pages_for_every_project` | A project in `content/site.json` missing its English or Korean page. |
+| `test_published_post_gets_both_pages_and_only_its_embedded_images` | Forgetting the Korean post page, or copying every file in the post folder instead of only embedded images. |
+| `test_writing_list_links_published_posts_locally_and_others_to_github` | Linking published posts to GitHub, or unpublished ones to a page that does not exist. |
+| `test_post_page_header_original_link_language_and_switch` | Missing original-source link, wrong page or body language, or a language switch that misses its counterpart. |
+| `test_post_body_renders_headings_paragraphs_and_code` | Markdown structure lost or reordered in conversion. |
+| `test_image_embed_points_at_a_copy_of_the_original_bytes` | Embeds with folders, sizes or spaces in names resolving to a wrong or missing file, on either language page. |
+| `test_wikilinks_become_plain_text` | `[[links]]` left raw, or turned into links to pages that do not exist. |
+| `test_raw_html_is_escaped_but_sup_footnotes_render` | Raw HTML passed through, or the `<sup>` exception applied inside code blocks. [verified] |
+| `test_long_output_blocks_are_trimmed_and_code_is_not` | Off-by-one at the 40-line limit, or trimming code blocks. [verified for the limit] |
+| `test_trimming_keeps_ends_and_never_exceeds_36_lines` (Hypothesis) | Trimming that drops the first or last line, or produces more than 36 lines. |
+| `test_bad_posts_are_rejected_at_the_slug` | Accepting missing posts, missing or escaping images, external images, or unsafe slugs, or writing output before failing. [verified for missing and external images] |
+| `test_real_content_produces_both_pages_for_every_published_post` | A published post in the real content missing a page. |
+| `test_project_image_renders_with_real_size_and_localized_text` | Wrong width/height, English alt text on Korean pages, or images copied that no project uses. [verified for size and alt language] |
+| `test_svg_project_image_uses_its_declared_size` | SVG size read from the wrong attribute or not at all. |
+| `test_removing_an_image_removes_its_copy` | Old images left in `images/` after a project drops its image. [verified] |
+| `test_bad_project_images_are_rejected` | Missing files, other formats, folder paths, fake PNGs, or missing alt text accepted. |

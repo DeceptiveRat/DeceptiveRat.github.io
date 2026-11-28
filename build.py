@@ -36,7 +36,9 @@ from markdown_it import MarkdownIt
 LANGS = ("en", "ko")
 STATUSES = ("public", "private", "mixed")
 ID_RE = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*\Z")
-OWNED_DIRS = ("projects", "ko", "writing")
+OWNED_DIRS = ("projects", "ko", "writing", "images")
+IMAGE_NAME_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*\.(png|svg)\Z")
+PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 
 # Published posts: fenced blocks of command output longer than TRIM_LIMIT lines
 # keep their first TRIM_HEAD and last TRIM_TAIL lines. Code is never trimmed.
@@ -265,7 +267,48 @@ def _validate_profile(raw):
     return rows
 
 
-def _validate_project(proj, i, filter_keys, seen_ids):
+def _image_size(path, error_path):
+    """Pixel size of a PNG (from its IHDR chunk) or an SVG (width/height or viewBox)."""
+    data = path.read_bytes()
+    if path.suffix == ".png":
+        if len(data) >= 24 and data[:8] == PNG_SIGNATURE and data[12:16] == b"IHDR":
+            width, height = int.from_bytes(data[16:20], "big"), int.from_bytes(data[20:24], "big")
+            if width and height:
+                return width, height
+        raise ContentError(error_path, "not a readable PNG file")
+    root = re.search(rb"<svg\b[^>]*>", data)
+    if root:
+        tag = root.group(0)
+        w = re.search(rb'\bwidth="(\d+(?:\.\d+)?)(?:px)?"', tag)
+        h = re.search(rb'\bheight="(\d+(?:\.\d+)?)(?:px)?"', tag)
+        if w and h:
+            return round(float(w.group(1))), round(float(h.group(1)))
+        box = re.search(rb'\bviewBox="[\d.\s-]*?(\d+(?:\.\d+)?)[\s,]+(\d+(?:\.\d+)?)"', tag)
+        if box:
+            return round(float(box.group(1))), round(float(box.group(2)))
+    raise ContentError(error_path, "SVG needs width/height or a viewBox")
+
+
+def _validate_image(proj, p, images_root):
+    if proj.get("image") is None:
+        return None
+    ip = f"{p}.image"
+    img = _obj(proj["image"], ip)
+    src = _req(img, "src", ip)
+    if not isinstance(src, str) or not IMAGE_NAME_RE.match(src) or not (images_root / src).is_file():
+        raise ContentError(f"{ip}.src", "must be a .png or .svg file name in content/images/")
+    width, height = _image_size(images_root / src, f"{ip}.src")
+    return {
+        "src": src,
+        "path": images_root / src,
+        "alt": _text(_req(img, "alt", ip), f"{ip}.alt"),
+        "caption": _optional_text(img, "caption", ip),
+        "width": width,
+        "height": height,
+    }
+
+
+def _validate_project(proj, i, filter_keys, seen_ids, images_root):
     p = f"projects[{i}]"
     _obj(proj, p)
     pid = _req(proj, "id", p)
@@ -308,6 +351,7 @@ def _validate_project(proj, i, filter_keys, seen_ids):
         "links": [_link(l, f"{p}.links[{j}]") for j, l in enumerate(_list(_req(proj, "links", p), f"{p}.links", True))],
         "card_link": None if card_link is None else _link(card_link, f"{p}.cardLink"),
         "card_note": _optional_text(proj, "cardNote", p),
+        "image": _validate_image(proj, p, images_root),
     }
 
 
@@ -460,7 +504,7 @@ def load_content(content_file: Path) -> dict:
     filter_keys = {key for key, _ in filters}
     seen_ids: set[str] = set()
     projects = [
-        _validate_project(proj, i, filter_keys, seen_ids)
+        _validate_project(proj, i, filter_keys, seen_ids, Path(content_file).parent / "images")
         for i, proj in enumerate(_list(_req(raw, "projects", "content"), "projects"))
     ]
     return {
@@ -780,6 +824,15 @@ def render_project(content, lang, index, cv_exists):
         for i, p in enumerate(projects)
     )
     meta = "".join(f'<div class="spec-row"><dt>{ctx.t(k)}</dt><dd>{ctx.t(v)}</dd></div>' for k, v in proj["meta"])
+    figure = ""
+    if proj["image"]:
+        img = proj["image"]
+        caption = f"<figcaption>{ctx.t(img['caption'])}</figcaption>" if img["caption"] else ""
+        src = esc(ctx.href("images/" + img["src"]))
+        figure = (
+            f'<figure class="project-figure"><a href="{src}" target="_blank" rel="noopener"><img src="{src}" alt="{ctx.t(img["alt"])}" '
+            f'width="{img["width"]}" height="{img["height"]}" loading="lazy" decoding="async" /></a>{caption}</figure>'
+        )
     links = ""
     if proj["links"]:
         links = (
@@ -837,6 +890,7 @@ def render_project(content, lang, index, cv_exists):
           <h1 class="detail-title">{esc(title)}</h1>
           <p class="detail-subtitle">{ctx.t(proj['subtitle'])}</p>
         </header>
+        {figure}
         <dl class="spec-table detail-meta">{meta}</dl>
         {links}
         {sections}
@@ -1012,6 +1066,11 @@ def build_site(content_file, out_dir) -> list[str]:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8")
         written.append(rel)
+    for proj in content["projects"]:
+        if proj["image"]:
+            (out_dir / "images").mkdir(parents=True, exist_ok=True)
+            shutil.copy2(proj["image"]["path"], out_dir / "images" / proj["image"]["src"])
+            written.append(f"images/{proj['image']['src']}")
     for post in content["writing"]:
         if not post["slug"]:
             continue
