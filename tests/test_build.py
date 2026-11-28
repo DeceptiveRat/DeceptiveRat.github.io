@@ -1,0 +1,570 @@
+"""Tests for build.py, the static generator for DeceptiveRat.github.io.
+
+Specification under test (build_site(content_file, out_dir)):
+- Reads one JSON content file and writes static HTML into out_dir:
+  index.html, ko/index.html, projects/<id>.html, ko/projects/<id>.html,
+  404.html and project.html (a redirect shim for old ?id= links).
+- Every text value is either a plain string (same in both languages) or
+  {"en": str, "ko": str}. Blank, NUL/control-character, or wrongly shaped
+  values raise ContentError whose .path names the failing field.
+- All content is validated before anything is written; a failing build
+  leaves out_dir untouched. The generator owns projects/ and ko/, so pages
+  for removed projects disappear on the next build.
+- Each page links to its counterpart in the other language, loads no
+  third-party resources, sets the theme from <head> before the stylesheet,
+  and renders a CV link only when out_dir/cv.pdf exists.
+"""
+
+import json
+import re
+import shutil
+import socket
+import tempfile
+from html.parser import HTMLParser
+from pathlib import Path
+from urllib.parse import unquote, urlsplit
+
+import pytest
+from hypothesis import HealthCheck, given, settings
+from hypothesis import strategies as st
+
+from build import ContentError, build_site
+
+REPO = Path(__file__).resolve().parent.parent
+REAL_CONTENT = REPO / "content" / "site.json"
+STATIC_ASSETS = ["style.css", "site.js", "favicon.svg", "og.png", "fonts"]
+GENERATED_PAGES = {
+    "index.html",
+    "404.html",
+    "project.html",
+    "projects/alpha.html",
+    "projects/beta.html",
+    "ko/index.html",
+    "ko/projects/alpha.html",
+    "ko/projects/beta.html",
+}
+
+
+@pytest.fixture(autouse=True)
+def no_network(monkeypatch):
+    def refuse(*args, **kwargs):
+        raise OSError("network access is blocked in tests")
+
+    monkeypatch.setattr(socket.socket, "connect", refuse)
+
+
+# ---------------------------------------------------------------------------
+# Independent HTML reader used as the oracle. It knows nothing about build.py.
+# ---------------------------------------------------------------------------
+
+VOID_TAGS = {"meta", "link", "img", "br", "hr", "input", "source", "area", "base", "col", "wbr"}
+
+
+class Element:
+    def __init__(self, tag, attrs, order, in_head):
+        self.tag = tag
+        self.attrs = dict(attrs)
+        self.order = order
+        self.in_head = in_head
+        self.parts = []
+
+    @property
+    def text(self):
+        return "".join(self.parts)
+
+
+class Page(HTMLParser):
+    def __init__(self, source):
+        super().__init__(convert_charrefs=True)
+        self.elements = []
+        self._stack = []
+        self._in_head = False
+        self.feed(source)
+        self.close()
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "head":
+            self._in_head = True
+        el = Element(tag, attrs, len(self.elements), self._in_head)
+        self.elements.append(el)
+        if tag not in VOID_TAGS:
+            self._stack.append(el)
+
+    def handle_startendtag(self, tag, attrs):
+        self.elements.append(Element(tag, attrs, len(self.elements), self._in_head))
+
+    def handle_endtag(self, tag):
+        if tag == "head":
+            self._in_head = False
+        if any(el.tag == tag for el in self._stack):
+            while self._stack:
+                if self._stack.pop().tag == tag:
+                    break
+
+    def handle_data(self, data):
+        for el in self._stack:
+            el.parts.append(data)
+
+    def find(self, tag=None, **attrs):
+        out = []
+        for el in self.elements:
+            if tag is not None and el.tag != tag:
+                continue
+            if all(
+                (value is True and key in el.attrs)
+                or (key == "class_" and value in el.attrs.get("class", "").split())
+                or (key != "class_" and el.attrs.get(key) == value)
+                for key, value in attrs.items()
+            ):
+                out.append(el)
+        return out
+
+
+def read_page(path):
+    return Page(path.read_text(encoding="utf-8"))
+
+
+# ---------------------------------------------------------------------------
+# Content factory: the smallest content file the specification accepts.
+# ---------------------------------------------------------------------------
+
+
+def make_project(pid, title="Title", **overrides):
+    project = {
+        "id": pid,
+        "categories": ["forensics"],
+        "status": "public",
+        "domain": "DOMAIN",
+        "title": title,
+        "summary": "Summary",
+        "subtitle": "Subtitle",
+        "tags": ["Python"],
+        "meta": [{"label": "Role", "value": "Author"}],
+        "sections": [{"heading": "Heading", "bullets": ["Bullet"]}],
+        "links": [{"label": "repo", "url": "https://github.com/x/y"}],
+    }
+    project.update(overrides)
+    return project
+
+
+def make_content(projects=None, **overrides):
+    content = {
+        "site": {
+            "url": "https://example.github.io",
+            "name": {"en": "Name", "ko": "이름"},
+            "handle": "example.github.io",
+            "role": "Role",
+            "description": "Description",
+            "meta": [{"label": "LOC", "value": "Seoul"}],
+            "github": "https://github.com/x",
+            "linkedin": "https://www.linkedin.com/in/x/",
+            "email": {"user": "a", "domain": "b.com"},
+            "intro": None,
+        },
+        "filters": [{"key": "forensics", "label": {"en": "forensics", "ko": "포렌식"}}],
+        "profile": [{"label": "Focus", "text": "DFIR"}],
+        "projects": projects if projects is not None else [make_project("alpha"), make_project("beta", title="Beta")],
+        "writing": [
+            {"title": "Post", "desc": "D", "topic": "MEM", "postLang": "en", "url": "https://github.com/x/p.md"}
+        ],
+        "capabilities": [{"heading": "FS", "tags": ["NTFS"]}],
+        "background": [{"date": "2026", "title": "BoB", "desc": "Track"}],
+    }
+    content.update(overrides)
+    return content
+
+
+def write_content(directory, content):
+    path = Path(directory) / "site.json"
+    path.write_text(json.dumps(content, ensure_ascii=False), encoding="utf-8")
+    return path
+
+
+def build_minimal(tmp_path, content=None, out_name="out"):
+    out = tmp_path / out_name
+    out.mkdir(exist_ok=True)
+    build_site(write_content(tmp_path, content or make_content()), out)
+    return out
+
+
+def file_set(root):
+    return {p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file()}
+
+
+def snapshot(root):
+    return {p.relative_to(root).as_posix(): p.read_bytes() for p in root.rglob("*") if p.is_file()}
+
+
+def card_links(page):
+    return [(a.attrs["href"], a.text) for a in page.find("a", class_="title-link")]
+
+
+@pytest.fixture
+def real_site(tmp_path):
+    out = tmp_path / "site"
+    out.mkdir()
+    for name in STATIC_ASSETS:
+        src = REPO / name
+        if src.is_dir():
+            shutil.copytree(src, out / name)
+        else:
+            shutil.copy2(src, out / name)
+    build_site(REAL_CONTENT, out)
+    return out
+
+
+# ---------------------------------------------------------------------------
+# Output structure
+# ---------------------------------------------------------------------------
+
+
+def test_generates_exactly_the_expected_pages(tmp_path):
+    out = build_minimal(tmp_path)
+    assert file_set(out) == GENERATED_PAGES
+
+
+def test_pages_have_correct_language_and_link_to_their_counterpart(tmp_path):
+    out = build_minimal(tmp_path)
+    langs = {}
+    switches = {}
+    for rel in sorted(GENERATED_PAGES - {"404.html", "project.html"}):
+        page = read_page(out / rel)
+        langs[rel] = page.find("html")[0].attrs.get("lang")
+        (switch,) = page.find("a", **{"data-lang-switch": True})
+        target = (out / rel).parent / switch.attrs["href"]
+        switches[rel] = target.resolve().relative_to(out.resolve()).as_posix()
+    assert langs == {
+        "index.html": "en",
+        "projects/alpha.html": "en",
+        "projects/beta.html": "en",
+        "ko/index.html": "ko",
+        "ko/projects/alpha.html": "ko",
+        "ko/projects/beta.html": "ko",
+    }
+    assert switches == {
+        "index.html": "ko/index.html",
+        "projects/alpha.html": "ko/projects/alpha.html",
+        "projects/beta.html": "ko/projects/beta.html",
+        "ko/index.html": "index.html",
+        "ko/projects/alpha.html": "projects/alpha.html",
+        "ko/projects/beta.html": "projects/beta.html",
+    }
+
+
+def test_cards_and_detail_pages_share_one_title_source(tmp_path):
+    content = make_content(
+        projects=[
+            make_project("alpha", title={"en": "Alpha EN", "ko": "알파"}),
+            make_project("beta", title="Beta"),
+        ]
+    )
+    out = build_minimal(tmp_path, content)
+    assert card_links(read_page(out / "index.html")) == [
+        ("projects/alpha.html", "Alpha EN"),
+        ("projects/beta.html", "Beta"),
+    ]
+    assert card_links(read_page(out / "ko/index.html")) == [
+        ("projects/alpha.html", "알파"),
+        ("projects/beta.html", "Beta"),
+    ]
+    assert read_page(out / "projects/alpha.html").find("h1")[0].text == "Alpha EN"
+    assert read_page(out / "ko/projects/alpha.html").find("h1")[0].text == "알파"
+
+
+def test_project_page_metadata_points_to_its_own_url(tmp_path):
+    out = build_minimal(tmp_path)
+    page = read_page(out / "projects/alpha.html")
+    alternates = {el.attrs["hreflang"]: el.attrs["href"] for el in page.find("link", rel="alternate")}
+    assert alternates == {
+        "en": "https://example.github.io/projects/alpha.html",
+        "ko": "https://example.github.io/ko/projects/alpha.html",
+        "x-default": "https://example.github.io/projects/alpha.html",
+    }
+    assert [el.attrs["href"] for el in page.find("link", rel="canonical")] == [
+        "https://example.github.io/projects/alpha.html"
+    ]
+    assert [el.attrs["content"] for el in page.find("meta", property="og:url")] == [
+        "https://example.github.io/projects/alpha.html"
+    ]
+    assert page.find("title")[0].text == "Title — DeceptiveRat"
+
+
+def test_writing_section_lists_every_post_in_order(tmp_path):
+    writing = [
+        {"title": "One", "desc": "d1", "topic": "T", "postLang": "en", "url": "https://github.com/x/1.md"},
+        {"title": "Two", "desc": "d2", "topic": "T", "postLang": "ko", "url": "https://github.com/x/2.md"},
+    ]
+    out = build_minimal(tmp_path, make_content(writing=writing))
+    hrefs = [a.attrs["href"] for a in read_page(out / "index.html").find("a", class_="writing-link")]
+    assert hrefs == ["https://github.com/x/1.md", "https://github.com/x/2.md"]
+
+
+@pytest.mark.parametrize(
+    "intro, expected",
+    [
+        (None, {"index.html": [], "ko/index.html": []}),
+        ({"en": "Hello.", "ko": "안녕하세요."}, {"index.html": ["Hello."], "ko/index.html": ["안녕하세요."]}),
+    ],
+)
+def test_intro_renders_only_when_present(tmp_path, intro, expected):
+    content = make_content()
+    content["site"]["intro"] = intro
+    out = build_minimal(tmp_path, content)
+    found = {rel: [p.text for p in read_page(out / rel).find("p", class_="intro")] for rel in expected}
+    assert found == expected
+
+
+@pytest.mark.parametrize("cv_present, expected", [(False, (0, 0)), (True, (1, 1))])
+def test_cv_link_appears_only_when_cv_pdf_exists(tmp_path, cv_present, expected):
+    out = tmp_path / "out"
+    out.mkdir()
+    if cv_present:
+        (out / "cv.pdf").write_bytes(b"%PDF-1.4\n")
+    build_site(write_content(tmp_path, make_content()), out)
+    counts = (
+        len(read_page(out / "index.html").find("a", href="cv.pdf")),
+        len(read_page(out / "ko/index.html").find("a", href="../cv.pdf")),
+    )
+    assert counts == expected
+
+
+def test_removed_projects_lose_their_pages(tmp_path):
+    out = build_minimal(tmp_path)
+    build_minimal(tmp_path, make_content(projects=[make_project("alpha")]))
+    assert file_set(out) == GENERATED_PAGES - {"projects/beta.html", "ko/projects/beta.html"}
+
+
+def test_old_query_links_have_a_shim_with_a_plain_fallback_link(tmp_path):
+    out = build_minimal(tmp_path)
+    page = read_page(out / "project.html")
+    assert [a.attrs["href"] for a in page.find("a")] == ["index.html#projects"]
+    assert [s.attrs.get("src") for s in page.find("script")] == [None]
+
+
+# ---------------------------------------------------------------------------
+# Escaping, ordering, and properties
+# ---------------------------------------------------------------------------
+
+HOSTILE_BUT_VALID = ["<script>alert(1)</script>", '"quoted" & \'single\'', "a < b > c", "&amp; literal", "한국어 제목 — ok"]
+
+
+@pytest.mark.parametrize("title", HOSTILE_BUT_VALID)
+def test_titles_are_escaped_not_interpreted(tmp_path, title):
+    out = build_minimal(tmp_path, make_content(projects=[make_project("alpha", title=title)]))
+    page = read_page(out / "projects/alpha.html")
+    assert [el.text for el in page.find("h1")] == [title]
+    assert [el for el in page.elements if el.tag == "script" and "alert(1)" in el.text] == []
+
+
+TEXT = st.text(alphabet=st.characters(blacklist_categories=("Cc", "Cs")), min_size=1, max_size=40).filter(
+    lambda s: s.strip()
+)
+
+
+@settings(max_examples=40, deadline=None, suppress_health_check=[HealthCheck.too_slow])
+@given(title=TEXT)
+def test_title_round_trips_through_rendered_html(title):
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        out = tmp / "out"
+        out.mkdir()
+        build_site(write_content(tmp, make_content(projects=[make_project("alpha", title=title)])), out)
+        page = read_page(out / "projects/alpha.html")
+        observed = (
+            [el.text for el in page.find("h1")],
+            page.find("title")[0].text,
+            card_links(read_page(out / "index.html")),
+        )
+        assert observed == ([title], f"{title} — DeceptiveRat", [("projects/alpha.html", title)])
+
+
+@settings(max_examples=25, deadline=None, suppress_health_check=[HealthCheck.too_slow])
+@given(order=st.permutations(["alpha", "beta", "gamma", "delta"]))
+def test_card_order_follows_content_order_and_page_set_is_invariant(order):
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        out = tmp / "out"
+        out.mkdir()
+        projects = [make_project(pid, title=pid.upper()) for pid in order]
+        build_site(write_content(tmp, make_content(projects=projects)), out)
+        hrefs = [href for href, _ in card_links(read_page(out / "index.html"))]
+        pages = {p for p in file_set(out) if "/" in p}
+        assert (hrefs, pages) == (
+            [f"projects/{pid}.html" for pid in order],
+            {f"projects/{pid}.html" for pid in order} | {f"ko/projects/{pid}.html" for pid in order} | {"ko/index.html"},
+        )
+
+
+# ---------------------------------------------------------------------------
+# Validation: adversarial corpus and anti-swallowing
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "value, expected_path",
+    [
+        ("", "projects[1].title"),
+        ("   ", "projects[1].title"),
+        ("\t\n", "projects[1].title"),
+        ("\x00", "projects[1].title"),
+        ("a\x00b", "projects[1].title"),
+        ("bell\x07", "projects[1].title"),
+        (5, "projects[1].title"),
+        (None, "projects[1].title"),
+        ([], "projects[1].title"),
+        ({}, "projects[1].title.en"),
+        ({"en": "x"}, "projects[1].title.ko"),
+        ({"ko": "x"}, "projects[1].title.en"),
+        ({"en": "x", "ko": ""}, "projects[1].title.ko"),
+        ({"en": "x", "ko": "  "}, "projects[1].title.ko"),
+        ({"en": "x", "ko": "\x00"}, "projects[1].title.ko"),
+        ({"en": "x", "ko": "y", "de": "z"}, "projects[1].title.de"),
+        ({"en": 1, "ko": "y"}, "projects[1].title.en"),
+    ],
+)
+def test_bad_text_values_are_rejected_with_their_path(tmp_path, value, expected_path):
+    content = make_content(projects=[make_project("alpha"), make_project("beta", title=value)])
+    with pytest.raises(ContentError) as info:
+        build_site(write_content(tmp_path, content), tmp_path)
+    assert info.value.path == expected_path
+
+
+@pytest.mark.parametrize("bad_id", ["", " ", "Alpha", "../evil", "a b", "a/b", "-a", "a-", "a--b", "a\x00", "é", 7, None])
+def test_bad_project_ids_are_rejected(tmp_path, bad_id):
+    content = make_content(projects=[make_project(bad_id)])
+    with pytest.raises(ContentError) as info:
+        build_site(write_content(tmp_path, content), tmp_path)
+    assert info.value.path == "projects[0].id"
+
+
+@pytest.mark.parametrize(
+    "project, expected_path",
+    [
+        (make_project("beta", categories=["nonexistent"]), "projects[1].categories[0]"),
+        (make_project("beta", status="secret"), "projects[1].status"),
+        (make_project("beta", links=[{"label": "x", "url": "http://insecure.example"}]), "projects[1].links[0].url"),
+        (make_project("beta", links=[{"label": "x", "url": "javascript:alert(1)"}]), "projects[1].links[0].url"),
+        (make_project("beta", links=[{"label": "x", "url": ""}]), "projects[1].links[0].url"),
+        (make_project("alpha"), "projects[1].id"),
+        ({k: v for k, v in make_project("beta").items() if k != "subtitle"}, "projects[1].subtitle"),
+    ],
+)
+def test_bad_project_fields_are_rejected_with_their_path(tmp_path, project, expected_path):
+    content = make_content(projects=[make_project("alpha"), project])
+    with pytest.raises(ContentError) as info:
+        build_site(write_content(tmp_path, content), tmp_path)
+    assert info.value.path == expected_path
+
+
+def test_one_malformed_project_fails_the_whole_build_and_writes_nothing(tmp_path):
+    out = build_minimal(tmp_path)
+    before = snapshot(out)
+    content = make_content(
+        projects=[make_project("alpha"), make_project("beta"), make_project("gamma", subtitle={"en": "only english"})]
+    )
+    with pytest.raises(ContentError) as info:
+        build_site(write_content(tmp_path, content), out)
+    assert (info.value.path, snapshot(out)) == ("projects[2].subtitle.ko", before)
+
+
+# ---------------------------------------------------------------------------
+# The real site: links, third-party resources, theme, 404
+# ---------------------------------------------------------------------------
+
+EXTERNAL = re.compile(r"^[a-z][a-z0-9+.-]*:", re.IGNORECASE)
+
+
+def internal_refs(page):
+    refs = []
+    for el in page.elements:
+        for attr in ("href", "src"):
+            value = el.attrs.get(attr)
+            if value and not EXTERNAL.match(value) and not value.startswith("//"):
+                refs.append(value)
+    return refs
+
+
+def html_pages(root):
+    return sorted(p for p in root.rglob("*.html"))
+
+
+def test_real_site_has_no_broken_internal_links(real_site):
+    broken = []
+    for page_path in html_pages(real_site):
+        if page_path.name == "404.html":
+            continue
+        page = read_page(page_path)
+        ids = {el.attrs["id"] for el in page.elements if "id" in el.attrs}
+        for ref in internal_refs(page):
+            parts = urlsplit(ref)
+            if not parts.path:
+                if parts.fragment and parts.fragment not in ids:
+                    broken.append((page_path.relative_to(real_site).as_posix(), ref))
+                continue
+            target = (page_path.parent / unquote(parts.path)).resolve()
+            if not target.is_file():
+                broken.append((page_path.relative_to(real_site).as_posix(), ref))
+            elif parts.fragment:
+                target_ids = {el.attrs["id"] for el in read_page(target).elements if "id" in el.attrs}
+                if parts.fragment not in target_ids:
+                    broken.append((page_path.relative_to(real_site).as_posix(), ref))
+    assert broken == []
+
+
+def test_real_site_loads_no_third_party_resources(real_site):
+    hosts = set()
+    for page_path in html_pages(real_site):
+        page = read_page(page_path)
+        for el in page.elements:
+            if el.tag == "link" or (el.tag in ("script", "img", "iframe", "source") and "src" in el.attrs):
+                if el.tag == "link" and el.attrs.get("rel") in ("canonical", "alternate"):
+                    continue
+                url = el.attrs.get("href") or el.attrs.get("src") or ""
+                if url.startswith("//") or EXTERNAL.match(url):
+                    hosts.add(urlsplit(url if not url.startswith("//") else "https:" + url).hostname)
+    css_urls = re.findall(r"url\(\s*['\"]?([^'\")]+)", (real_site / "style.css").read_text(encoding="utf-8"))
+    css_hosts = {urlsplit(u).hostname for u in css_urls if EXTERNAL.match(u) or u.startswith("//")}
+    css_imports = re.findall(r"@import", (real_site / "style.css").read_text(encoding="utf-8"))
+    assert (hosts, css_hosts, css_imports) == (set(), set(), [])
+
+
+def test_real_site_css_fonts_exist(real_site):
+    css = (real_site / "style.css").read_text(encoding="utf-8")
+    font_urls = re.findall(r"url\(\s*['\"]?([^'\")]+\.woff2)", css)
+    missing = [u for u in font_urls if not (real_site / u).is_file()]
+    assert (len(font_urls) >= 2, missing) == (True, [])
+
+
+def test_theme_is_set_in_head_before_the_stylesheet_on_every_page(real_site):
+    failures = []
+    for page_path in html_pages(real_site):
+        page = read_page(page_path)
+        html_el = page.find("html")[0]
+        inline_head_scripts = [el for el in page.find("script") if el.in_head and "src" not in el.attrs]
+        stylesheets = [el for el in page.find("link", rel="stylesheet") if el.in_head]
+        ok = (
+            "data-theme" not in html_el.attrs
+            and bool(inline_head_scripts)
+            and bool(stylesheets)
+            and inline_head_scripts[0].order < stylesheets[0].order
+        )
+        if not ok:
+            failures.append(page_path.relative_to(real_site).as_posix())
+    assert failures == []
+
+
+def test_404_page_uses_root_relative_paths_and_links_both_homes(real_site):
+    page = read_page(real_site / "404.html")
+    refs = internal_refs(page)
+    not_rooted = [r for r in refs if not r.startswith("/")]
+    unresolved = [r for r in refs if r.startswith("/") and not (real_site / unquote(urlsplit(r).path.lstrip("/") or "index.html")).exists()]
+    homes = sorted(a.attrs["href"] for a in page.find("a") if a.attrs.get("href") in ("/", "/ko/"))
+    assert (not_rooted, unresolved, homes) == ([], [], ["/", "/ko/"])
+
+
+def test_real_content_produces_both_pages_for_every_project(real_site):
+    content = json.loads(REAL_CONTENT.read_text(encoding="utf-8"))
+    ids = [p["id"] for p in content["projects"]]
+    expected = {f"projects/{i}.html" for i in ids} | {f"ko/projects/{i}.html" for i in ids}
+    actual = {p for p in file_set(real_site) if p.startswith(("projects/", "ko/projects/"))}
+    assert actual == expected
