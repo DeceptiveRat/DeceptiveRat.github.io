@@ -48,10 +48,6 @@
         <dl class="side-meta">
           <dt>LOC</dt>
           <dd>Seoul, KR</dd>
-          <dt>TRACK</dt>
-          <dd>BoB 15th (DF)</dd>
-          <dt>LAB</dt>
-          <dd>HSPACE DF Lab</dd>
           <dt>LANG</dt>
           <dd>KR · EN · DE</dd>
         </dl>
@@ -127,20 +123,16 @@
           </div>
           <div class="spec-row">
             <dt>Testing</dt>
-            <dd><code>pytest</code> <code>Hypothesis</code> mutation testing (sabotage harnesses), cross-artifact verification</dd>
-          </div>
-          <div class="spec-row">
-            <dt>Current</dt>
-            <dd>BoB 15th DF Track (Team PM) · HSPACE DF Lab · Gachon Univ. Software Engineering</dd>
+            <dd><code>pytest</code> <code>Hypothesis</code> mutation testing, cross-artifact verification</dd>
           </div>
           <div class="spec-row">
             <dt>Languages</dt>
-            <dd>Korean (Native) · English (Fluent) · German (Conversational) · EN/KR technical write-ups</dd>
+            <dd>Korean (Native) · English (Fluent) · German (Conversational)</dd>
           </div>
         </dl>
       </section>
 
-      <!-- 02. Projects -->
+      <!-- 02. Projects (Compact Cards -> project.html) -->
       <section id="projects" class="section">
         <div class="section-header section-header-row">
           <div>
@@ -158,260 +150,171 @@
         </div>
 
         <div class="projects-grid">
-          <!-- Card 1: AISI -->
           <article class="project-card" data-categories="forensics ai-agents systems">
             <div class="card-top">
-              <span class="card-domain">AI FORENSICS / BOB 15TH PM</span>
+              <span class="card-domain">AI FORENSICS</span>
               <span class="status-badge private">private</span>
             </div>
-            <h3>AISI — AI Coding Agent Forensics</h3>
-            <ul class="card-bullets">
-              <li>PM and lead engineer (4-person team; 72% of non-merge commits, ~130/172 merged PRs) building forensic pipelines for Antigravity, Claude Code, Codex, and Cursor.</li>
-              <li>Reverse-engineered 26 Antigravity local artifact categories and designed the shared Neo4j provenance graph core correlated with Windows OS artifacts (<code>$MFT</code>, <code>$UsnJrnl</code>, EVTX, Prefetch, Amcache, BAM, SRUM).</li>
-              <li>Built a DLP masking layer for external LLM queries (case prep reduced from 717 s to 63 s on a 50k-node graph) and a containerized A/B benchmark (preliminary: 100% vs. 94.7% and 93.2% vs. 53.2% accuracy; 1 vs. 19 answers over 100 runs).</li>
-            </ul>
+            <h3><a href="project.html?id=aisi" class="title-link">AISI — AI Coding Agent Forensics</a></h3>
+            <p class="card-summary">
+              Tamper-detecting parsers, Neo4j provenance graphs, Windows OS artifact correlation, and LLM DLP masking across four coding agents.
+            </p>
             <div class="tag-list">
               <span>Python</span>
               <span>Neo4j / MCP</span>
-              <span>pytsk3</span>
+              <span>Windows DFIR</span>
               <span>DLP</span>
-              <span>~1,500 tests</span>
             </div>
-            <div class="card-footer">
-              <span class="footer-note">BoB 15th team project (private org)</span>
+            <div class="card-footer split-footer">
+              <a href="project.html?id=aisi" class="card-link">Details →</a>
+              <span class="footer-note">BoB 15th PM</span>
             </div>
           </article>
 
-          <!-- Card 2: Antigravity-Rewinder -->
           <article class="project-card" data-categories="forensics ai-agents systems">
             <div class="card-top">
-              <span class="card-domain">AI FORENSICS / COUNTERFACTUALS</span>
+              <span class="card-domain">AI FORENSICS</span>
               <span class="status-badge public">public</span>
             </div>
-            <h3>Antigravity-Rewinder (<code>agy-rewind</code>)</h3>
-            <ul class="card-bullets">
-              <li>Forensic rewind and counterfactual intervention tool for local Google Antigravity sessions, keeping ~10 linked stores consistent (SQLite Protobuf blobs, JSONL transcripts, 100 KB chunks, task logs, subagents).</li>
-              <li>Rewrites past agent observations (file reads, command output, web responses, user answers) and resumes the agent from safe forks to test behavioral changes.</li>
-              <li>Validated against 8 real sessions (~30 data-integrity bugs fixed); ~7,660 LOC Python with curses TUI and 1,048 tests (Hypothesis + <code>tracemalloc</code> ceilings).</li>
-            </ul>
+            <h3><a href="project.html?id=antigravity-rewinder" class="title-link">Antigravity-Rewinder</a></h3>
+            <p class="card-summary">
+              Rewind and counterfactual intervention tool for local Google Antigravity sessions across SQLite Protobuf stores, transcripts, and subagents.
+            </p>
             <div class="tag-list">
               <span>Python</span>
-              <span>SQLite</span>
-              <span>Protobuf RE</span>
+              <span>SQLite / Protobuf</span>
               <span>curses TUI</span>
               <span>1,048 tests</span>
             </div>
-            <div class="card-footer">
-              <a
-                href="https://github.com/DeceptiveRat/Antigravity-Rewinder"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="card-link"
-              >
-                Antigravity-Rewinder →
-              </a>
+            <div class="card-footer split-footer">
+              <a href="project.html?id=antigravity-rewinder" class="card-link">Details →</a>
+              <a href="https://github.com/DeceptiveRat/Antigravity-Rewinder" target="_blank" rel="noopener noreferrer" class="repo-link">repo ↗</a>
             </div>
           </article>
 
-          <!-- Card 3: agent-board -->
           <article class="project-card" data-categories="ai-agents systems">
             <div class="card-top">
-              <span class="card-domain">AI SECURITY / SANDBOXED HARNESS</span>
+              <span class="card-domain">AI SECURITY</span>
               <span class="status-badge private">private</span>
             </div>
-            <h3>agent-board — Evidence-Gated Multi-Agent Framework</h3>
-            <ul class="card-bullets">
-              <li>Containerized multi-agent CTF framework (Claude Code + Antigravity CLI) using an append-only JSONL findings board where every claim requires a reproducible command verified by another agent; refutations cascade automatically.</li>
-              <li>Isolated containers with read-only mounts, prompt-injection containment (orchestrator relays IDs/counts only), credential masking, and an internal network gated by a custom allow-listing HTTPS CONNECT proxy.</li>
-              <li>Specified, reviewed, and verified with AI-assisted development: ~7,000 LOC stdlib Python/Bash, 1,273 tests, 24 Docker checks, and a 181-bug mutation harness (<code>sabotage.py</code>).</li>
-            </ul>
+            <h3><a href="project.html?id=agent-board" class="title-link">agent-board</a></h3>
+            <p class="card-summary">
+              Containerized multi-agent CTF framework with an evidence-gated findings board, allow-list egress proxy, and 181-bug mutation testing.
+            </p>
             <div class="tag-list">
               <span>Python stdlib</span>
               <span>Docker</span>
               <span>Egress Proxy</span>
-              <span>Mutation Testing</span>
               <span>1,273 tests</span>
             </div>
-            <div class="card-footer">
-              <span class="footer-note">Private repo (pending public scrub)</span>
+            <div class="card-footer split-footer">
+              <a href="project.html?id=agent-board" class="card-link">Details →</a>
+              <span class="footer-note">private repo</span>
             </div>
           </article>
 
-          <!-- Card 4: Volatility 3 & Memory Forensics -->
           <article class="project-card" data-categories="forensics malware">
             <div class="card-top">
-              <span class="card-domain">MEMORY FORENSICS / VOLATILITY 3</span>
+              <span class="card-domain">MEMORY FORENSICS</span>
               <span class="status-badge public">public</span>
             </div>
-            <h3>Volatility 3 Plugins &amp; Heap Reverse Engineering</h3>
-            <ul class="card-bullets">
-              <li>Released <code>note_extractor.py</code>: recovers unsaved Windows Notepad text and Ctrl+Z undo history by reverse-engineering Notepad heap/VAD layouts and font-cache landmarks.</li>
-              <li>Released <code>kakaotalk_credentials.py</code>: extracts KakaoTalk PC login artifacts from NT heap segments using YARA structure signatures and pointer validation.</li>
-              <li>Published 4-part memory research series tracing a custom downloader and <code>SetWindowsHookExA</code> keylogger via Volatility 3, Ghidra, IAT refs, and YARA.</li>
-            </ul>
+            <h3><a href="project.html?id=volatility-memory" class="title-link">Volatility 3 Plugins &amp; Heap RE</a></h3>
+            <p class="card-summary">
+              Custom Volatility 3 plugins recovering unsaved Notepad text/Ctrl+Z undo history and KakaoTalk PC credentials from NT heap structures.
+            </p>
             <div class="tag-list">
               <span>Volatility 3</span>
-              <span>VAD / NT Heap</span>
+              <span>NT Heap / VAD</span>
               <span>YARA</span>
               <span>Ghidra</span>
             </div>
-            <div class="card-footer links-row">
-              <a
-                href="https://github.com/DeceptiveRat/Custom_Volatility_Utilities"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="card-link"
-              >
-                Custom_Volatility_Utilities →
-              </a>
-              <a
-                href="https://github.com/DeceptiveRat/Study_Blog"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="card-link"
-              >
-                Study_Blog (Posts 1–4) →
-              </a>
+            <div class="card-footer split-footer">
+              <a href="project.html?id=volatility-memory" class="card-link">Details →</a>
+              <a href="https://github.com/DeceptiveRat/Custom_Volatility_Utilities" target="_blank" rel="noopener noreferrer" class="repo-link">repo ↗</a>
             </div>
           </article>
 
-          <!-- Card 5: AD Intrusion Lab -->
           <article class="project-card" data-categories="forensics">
             <div class="card-top">
-              <span class="card-domain">INCIDENT RESPONSE / HSPACE DF LAB</span>
+              <span class="card-domain">INCIDENT RESPONSE</span>
               <span class="status-badge public">public</span>
             </div>
-            <h3>AD Intrusion Lab &amp; Cross-Host Reconstruction</h3>
-            <ul class="card-bullets">
-              <li>Built Ubuntu Apache/PHP and client hosts with Python IP-aliasing traffic generation (<code>simulate.py</code>) and system-log scrubbing to simulate enterprise noise.</li>
-              <li>Reconstructed a 3-host compromise chain (SQLi → webshell → <code>xp_cmdshell</code> → GodPotato → LSASS MiniDump → SMB exfil) directly from LVM/ext4 and NTFS disk images.</li>
-              <li>Correlated URL-decoded Apache logs (<code>fls</code>/<code>icat</code>), Sysmon &amp; Security EVTX, <code>$MFT</code>, <code>$UsnJrnl</code>, <code>$LogFile</code>, and Shimcache across clock offsets.</li>
-            </ul>
+            <h3><a href="project.html?id=ad-intrusion" class="title-link">AD Intrusion Lab &amp; Reconstruction</a></h3>
+            <p class="card-summary">
+              Built an Active Directory/Linux intrusion lab with simulated traffic, then reconstructed a 3-host attack chain from raw disk images and journals.
+            </p>
             <div class="tag-list">
               <span>Active Directory</span>
-              <span>TSK</span>
               <span>NTFS Journals</span>
-              <span>EvtxECmd</span>
-              <span>MFTECmd</span>
+              <span>TSK</span>
+              <span>EVTX</span>
             </div>
-            <div class="card-footer">
-              <a
-                href="https://github.com/DeceptiveRat/Study_Blog"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="card-link"
-              >
-                Study_Blog (FS Post 2) →
-              </a>
+            <div class="card-footer split-footer">
+              <a href="project.html?id=ad-intrusion" class="card-link">Details →</a>
+              <a href="https://github.com/DeceptiveRat/Study_Blog" target="_blank" rel="noopener noreferrer" class="repo-link">write-up ↗</a>
             </div>
           </article>
 
-          <!-- Card 6: File Systems & Anti-Forensics -->
           <article class="project-card" data-categories="forensics systems">
             <div class="card-top">
-              <span class="card-domain">FILE SYSTEMS / PARSING &amp; ANTI-FORENSICS</span>
+              <span class="card-domain">FILE SYSTEMS</span>
               <span class="status-badge mixed">public + BoB</span>
             </div>
-            <h3>Filesystem Parsers, Carving &amp; Anti-Forensics</h3>
-            <ul class="card-bullets">
-              <li><strong>Public:</strong> raw 1024-byte NTFS <code>$MFT</code> parser with update-sequence fixup verification, data-run decoding, and slack hex dump (<code>DF_tools</code>); manual FAT32 LFN/SFN carving via <code>xxd</code> (<code>Study_Blog</code>).</li>
-              <li><strong>BoB coursework (private):</strong> XFS V1–V5 superblock parser, 8-structure CRC32C check, manual inode-slack recovery, and team <code>XFS_Flare</code> M1 superblock-slack detector.</li>
-              <li><strong>BoB coursework (private):</strong> deleted 15 KB ELF recovered from EXT4 journal after reboots; 10-hypothesis sub-second timestamp study; NTFS wiping rules &amp; 9-tool dataset; Petya MBR/MFT analysis.</li>
-            </ul>
+            <h3><a href="project.html?id=filesystems" class="title-link">Filesystem Parsers &amp; Anti-Forensics</a></h3>
+            <p class="card-summary">
+              Byte-level parsing, carving, and anti-forensic detection across NTFS, EXT4, XFS, and FAT32, plus Petya MBR/MFT recovery analysis.
+            </p>
             <div class="tag-list">
               <span>NTFS</span>
               <span>EXT4</span>
               <span>XFS</span>
               <span>FAT32</span>
-              <span>CRC32C</span>
             </div>
-            <div class="card-footer links-row">
-              <a
-                href="https://github.com/DeceptiveRat/DF_tools"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="card-link"
-              >
-                DF_tools →
-              </a>
-              <a
-                href="https://github.com/DeceptiveRat/Study_Blog"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="card-link"
-              >
-                Study_Blog (FAT32) →
-              </a>
+            <div class="card-footer split-footer">
+              <a href="project.html?id=filesystems" class="card-link">Details →</a>
+              <a href="https://github.com/DeceptiveRat/DF_tools" target="_blank" rel="noopener noreferrer" class="repo-link">DF_tools ↗</a>
             </div>
           </article>
 
-          <!-- Card 7: Malware Internals -->
           <article class="project-card" data-categories="malware">
             <div class="card-top">
-              <span class="card-domain">MALWARE &amp; RE / PAY1OAD</span>
+              <span class="card-domain">MALWARE &amp; RE</span>
               <span class="status-badge public">public</span>
             </div>
-            <h3>Malware Internals &amp; Binary Triage</h3>
-            <ul class="card-bullets">
-              <li>Implemented Windows/Linux techniques in C to study detection and memory artifacts: IAT/trampoline API hooking, DLL injection, 32/64-bit direct syscalls, keyloggers, and an HTTP downloader.</li>
-              <li>Documented each technique with per-module write-ups; fed directly into custom Volatility 3 memory analysis scenarios.</li>
-              <li>Additional BoB RE work (private): voice-phishing APK (JADX), .NET infostealer (ILSpy), 16-bit Petya MBR disassembly (<code>ndisasm</code>), and Android FBE key derivation.</li>
-            </ul>
+            <h3><a href="project.html?id=malware-re" class="title-link">Malware Internals &amp; Binary Triage</a></h3>
+            <p class="card-summary">
+              C implementations of API hooking, DLL injection, direct syscalls, and keyloggers paired with PE, APK/DEX, and .NET reverse engineering.
+            </p>
             <div class="tag-list">
               <span>C</span>
-              <span>PE Format</span>
               <span>x86/x64 ASM</span>
               <span>Direct Syscalls</span>
               <span>Ghidra / JADX</span>
             </div>
-            <div class="card-footer">
-              <a
-                href="https://github.com/DeceptiveRat/malware-dev"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="card-link"
-              >
-                malware-dev →
-              </a>
+            <div class="card-footer split-footer">
+              <a href="project.html?id=malware-re" class="card-link">Details →</a>
+              <a href="https://github.com/DeceptiveRat/malware-dev" target="_blank" rel="noopener noreferrer" class="repo-link">repo ↗</a>
             </div>
           </article>
 
-          <!-- Card 8: Network Tooling & SOC Lab -->
           <article class="project-card" data-categories="systems forensics">
             <div class="card-top">
-              <span class="card-domain">NETWORKING &amp; DETECTION</span>
+              <span class="card-domain">NETWORK &amp; SOC</span>
               <span class="status-badge public">public</span>
             </div>
-            <h3>Network Tooling &amp; SOC Lab Curriculum</h3>
-            <ul class="card-bullets">
-              <li><code>networking-tools</code>: modular raw-socket packet sniffer in C (Ethernet, IP, TCP, UDP, DNS, HTTP) paired with an INetSim-style Internet Simulator (fake DNS/HTTP) for dynamic malware analysis.</li>
-              <li><code>LogOn_learning_material</code>: led Pay1oad's 4-month SOC track covering ELK Stack, Filebeat, Suricata rules, Zeek, and MITRE ATT&amp;CK labs.</li>
-              <li>Supplemented with PCAP intrusion triage exercises and BoB SIEM/SOAR correlation rule design.</li>
-            </ul>
+            <h3><a href="project.html?id=net-soc" class="title-link">Network Tooling &amp; SOC Lab</a></h3>
+            <p class="card-summary">
+              Modular C raw-socket packet sniffer, INetSim-style fake Internet simulator, and Pay1oad's ELK/Suricata/Zeek SOC curriculum.
+            </p>
             <div class="tag-list">
               <span>C Sockets</span>
-              <span>DNS / HTTP</span>
               <span>ELK</span>
               <span>Suricata / Zeek</span>
               <span>MITRE ATT&amp;CK</span>
             </div>
-            <div class="card-footer links-row">
-              <a
-                href="https://github.com/DeceptiveRat/networking-tools"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="card-link"
-              >
-                networking-tools →
-              </a>
-              <a
-                href="https://github.com/DeceptiveRat/LogOn_learning_material"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="card-link"
-              >
-                LogOn_learning_material →
-              </a>
+            <div class="card-footer split-footer">
+              <a href="project.html?id=net-soc" class="card-link">Details →</a>
+              <a href="https://github.com/DeceptiveRat/networking-tools" target="_blank" rel="noopener noreferrer" class="repo-link">repo ↗</a>
             </div>
           </article>
         </div>
@@ -535,7 +438,6 @@
   </div>
 
   <script>
-    // Theme: localStorage -> prefers-color-scheme -> dark default
     const root = document.documentElement;
     const themeBtn = document.getElementById("theme-toggle");
     const themeLabel = document.getElementById("theme-label");
@@ -564,7 +466,6 @@
       applyTheme(root.getAttribute("data-theme") === "dark" ? "light" : "dark", true);
     });
 
-    // Category filter
     const filterButtons = document.querySelectorAll(".filter-btn");
     const projectCards = document.querySelectorAll(".project-card");
 
@@ -583,7 +484,6 @@
       });
     });
 
-    // Lightly obfuscated email display + one-click copy
     const copyBtn = document.getElementById("copy-email");
     const addr = `${copyBtn.dataset.u}@${copyBtn.dataset.d}`;
     copyBtn.textContent = `${addr} [copy]`;
@@ -599,7 +499,6 @@
       }
     });
 
-    // Scroll-spy
     const navLinks = document.querySelectorAll(".nav-link");
     const sections = document.querySelectorAll("main .section");
 

@@ -68,6 +68,7 @@ body {
 code,
 .handle,
 .side-meta,
+.side-section-label,
 .nav-idx,
 .section-code,
 .spec-row dt,
@@ -79,7 +80,9 @@ code,
 .filter-btn,
 .action-btn,
 .card-link,
+.repo-link,
 .footer-note,
+.pager-link,
 .site-footer {
   font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
@@ -143,6 +146,13 @@ button:focus-visible {
   color: var(--accent);
 }
 
+.side-section-label {
+  margin: 0 0 10px;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
 .icon-btn {
   background: var(--surface);
   color: var(--text-muted);
@@ -175,12 +185,12 @@ button:focus-visible {
 
 .side-meta {
   margin: 0 0 26px;
-  padding: 12px;
+  padding: 10px 12px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 3px;
   display: grid;
-  grid-template-columns: 56px 1fr;
+  grid-template-columns: 52px 1fr;
   gap: 5px 10px;
   font-size: 0.74rem;
 }
@@ -207,7 +217,7 @@ button:focus-visible {
   gap: 10px;
   padding: 7px 10px;
   border-radius: 3px;
-  font-size: 0.86rem;
+  font-size: 0.84rem;
   font-weight: 500;
   color: var(--text-muted);
   border-left: 2px solid transparent;
@@ -303,7 +313,7 @@ button:focus-visible {
   letter-spacing: -0.015em;
 }
 
-/* 01. Spec Table */
+/* Spec Table */
 .spec-table {
   margin: 0;
   background: var(--surface);
@@ -339,7 +349,7 @@ button:focus-visible {
   align-items: center;
 }
 
-/* 02. Filter Bar */
+/* Filter Bar */
 .filter-bar {
   display: flex;
   flex-wrap: wrap;
@@ -367,7 +377,7 @@ button:focus-visible {
   background: var(--accent-soft);
 }
 
-/* Project Cards */
+/* Compact Project Cards */
 .projects-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -378,7 +388,7 @@ button:focus-visible {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 3px;
-  padding: 18px;
+  padding: 16px 18px;
   display: flex;
   flex-direction: column;
 }
@@ -428,31 +438,26 @@ button:focus-visible {
 }
 
 .project-card h3 {
-  margin: 0 0 10px;
+  margin: 0 0 8px;
   font-size: 0.98rem;
   font-weight: 600;
   line-height: 1.35;
 }
 
-.card-bullets {
-  margin: 0 0 14px;
-  padding-left: 16px;
-  flex-grow: 1;
-  color: var(--text-muted);
-  font-size: 0.84rem;
-}
-
-.card-bullets li {
-  margin-bottom: 6px;
-}
-
-.card-bullets li:last-child {
-  margin-bottom: 0;
-}
-
-.card-bullets strong {
+.title-link {
   color: var(--text);
-  font-weight: 500;
+}
+
+.title-link:hover {
+  color: var(--link);
+  text-decoration: none;
+}
+
+.card-summary {
+  margin: 0 0 14px;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  flex-grow: 1;
 }
 
 /* Tags */
@@ -478,17 +483,26 @@ button:focus-visible {
   font-size: 0.74rem;
 }
 
-.card-footer.links-row {
+.split-footer {
   display: flex;
-  flex-wrap: wrap;
-  gap: 10px 16px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.repo-link {
+  color: var(--text-muted);
+}
+
+.repo-link:hover {
+  color: var(--text);
 }
 
 .footer-note {
   color: var(--text-muted);
 }
 
-/* 03. Capabilities Grid */
+/* Capabilities Grid */
 .stack-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -508,7 +522,7 @@ button:focus-visible {
   font-weight: 600;
 }
 
-/* 04. Timeline */
+/* Timeline */
 .timeline {
   border-left: 1px solid var(--border-strong);
   margin-left: 5px;
@@ -549,6 +563,90 @@ button:focus-visible {
   margin: 0;
   font-size: 0.84rem;
   color: var(--text-muted);
+}
+
+/* Project Detail Page */
+.detail-header {
+  margin-bottom: 24px;
+}
+
+.detail-top-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.detail-top-row .section-code {
+  margin-bottom: 0;
+}
+
+.detail-title {
+  margin: 0 0 8px;
+  font-size: 1.65rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.detail-subtitle {
+  margin: 0;
+  font-size: 0.94rem;
+  color: var(--text-muted);
+  max-width: 68ch;
+}
+
+.detail-meta {
+  margin-bottom: 20px;
+}
+
+.detail-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 28px;
+}
+
+.detail-link-btn {
+  width: auto;
+  display: inline-block;
+}
+
+.detail-section {
+  margin-bottom: 28px;
+}
+
+.detail-section h2 {
+  margin: 0 0 10px;
+  font-size: 1.05rem;
+  font-weight: 600;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+}
+
+.detail-bullets {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--text-muted);
+  font-size: 0.88rem;
+}
+
+.detail-bullets li {
+  margin-bottom: 8px;
+}
+
+.detail-bullets li:last-child {
+  margin-bottom: 0;
+}
+
+.detail-pager {
+  margin: 40px 0 28px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 0.78rem;
 }
 
 /* Footer */
