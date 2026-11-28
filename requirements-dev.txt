@@ -1,0 +1,6 @@
+# Needed to build the site (build.py) and run the tests. Tested on Python 3.14.
+markdown-it-py==4.3.0
+mdurl==0.1.2
+Pygments==2.21.0
+pytest==9.2.0
+hypothesis==6.170.15
