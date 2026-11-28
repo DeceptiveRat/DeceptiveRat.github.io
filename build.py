@@ -1009,7 +1009,7 @@ def render_post(content, lang, post, published, cv_exists):
         </header>
         <div class="detail-links post-links">
           <a href="{esc(post['url'])}" target="_blank" rel="noopener noreferrer" class="action-btn primary detail-link-btn original-link">{esc(ui['original'])}</a>
-          <span class="footer-note">{esc(ui['post_in'][post['post_lang']])}</span>
+          <span class="post-note">{esc(ui['post_in'][post['post_lang']])}</span>
         </div>
         <div class="prose" lang="{post['post_lang']}">
 {body}

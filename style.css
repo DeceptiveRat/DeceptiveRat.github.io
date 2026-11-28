@@ -778,6 +778,11 @@ html:not([data-theme="light"]) .when-light {
   align-items: center;
 }
 
+.post-note {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
 .prose {
   font-size: 0.95rem;
   line-height: 1.7;
