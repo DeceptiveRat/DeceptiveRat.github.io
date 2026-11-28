@@ -60,42 +60,42 @@
       <section id="profile" class="section">
         <div class="section-header"><span class="section-code">01 / 프로필</span><h2>기술 범위</h2></div>
         <p class="intro">BoB 15기 디지털 포렌식 트랙 교육생이자 HSPACE 디지털 포렌식 랩 연구원으로 활동하는 디지털 포렌식 엔지니어입니다. NTFS, EXT4, XFS, Windows 메모리 전반에서 아티팩트를 바이트 단위부터 검증하며, 기존 도구로 부족할 때는 직접 도구를 만듭니다.</p>
-        <dl class="spec-table"><div class="spec-row"><dt>분야</dt><dd>파일 시스템·메모리 포렌식, 침해사고 재구성, 악성코드 분석, AI 에이전트 포렌식 및 보안</dd></div><div class="spec-row"><dt>아티팩트</dt><dd><code>$MFT</code> <code>$UsnJrnl</code> <code>$LogFile</code> <code>EXT4</code> <code>XFS</code> <code>FAT32</code> <code>EVTX</code> <code>Prefetch</code> <code>Amcache</code> <code>Shimcache</code> <code>BAM</code> <code>SRUM</code> <code>Registry</code> <code>SQLite/Protobuf</code></dd></div><div class="spec-row"><dt>코드</dt><dd><code>C</code> <code>Python</code> <code>PowerShell</code> <code>Bash</code> <code>x86/x64 ASM</code> <code>Neo4j/Cypher</code> <code>Docker</code></dd></div><div class="spec-row"><dt>테스트</dt><dd><code>pytest</code> <code>Hypothesis</code> 뮤테이션 테스트, 아티팩트 간 교차 검증</dd></div><div class="spec-row"><dt>언어</dt><dd>한국어(모국어) · 영어(유창) · 독일어(일상 회화)</dd></div></dl>
+        <dl class="spec-table"><div class="spec-row"><dt>분야</dt><dd>파일 시스템·메모리 포렌식, 침해사고 재구성, 악성코드 분석, AI 에이전트 포렌식 및 보안</dd></div><div class="spec-row"><dt>수상</dt><dd>AI 에이전트 DFIR CTF &quot;Ralphton&quot; 1위 (BoB 15기, 2026) · Pay1oad 프로젝트 MVP (2025)</dd></div><div class="spec-row"><dt>아티팩트</dt><dd><code>$MFT</code> <code>$UsnJrnl</code> <code>$LogFile</code> <code>EXT4</code> <code>XFS</code> <code>FAT32</code> <code>EVTX</code> <code>Prefetch</code> <code>Amcache</code> <code>Shimcache</code> <code>BAM</code> <code>SRUM</code> <code>Registry</code> <code>SQLite/Protobuf</code></dd></div><div class="spec-row"><dt>코드</dt><dd><code>C</code> <code>Python</code> <code>PowerShell</code> <code>Bash</code> <code>x86/x64 ASM</code> <code>Neo4j/Cypher</code> <code>Docker</code></dd></div><div class="spec-row"><dt>테스트</dt><dd><code>pytest</code> <code>Hypothesis</code> 뮤테이션 테스트, 아티팩트 간 교차 검증</dd></div><div class="spec-row"><dt>언어</dt><dd>한국어(모국어) · 영어(유창) · 독일어(일상 회화)</dd></div></dl>
       </section>
 
       <section id="projects" class="section">
         <div class="section-header section-header-row"><div><span class="section-code">02 / 프로젝트</span><h2>연구 및 개발</h2></div><div class="filter-bar js-only" role="group" aria-label="프로젝트 필터"><button class="filter-btn active" type="button" data-filter="all" aria-pressed="true">전체</button><button class="filter-btn" type="button" data-filter="forensics" aria-pressed="false">포렌식</button><button class="filter-btn" type="button" data-filter="ai-agents" aria-pressed="false">AI 에이전트</button><button class="filter-btn" type="button" data-filter="malware" aria-pressed="false">악성코드/RE</button><button class="filter-btn" type="button" data-filter="systems" aria-pressed="false">시스템</button></div></div>
-        <div class="projects-grid">
-          <article class="project-card" data-categories="forensics ai-agents systems">
-            <div class="card-top"><span class="card-domain">AI 포렌식</span><span class="status-badge private">비공개</span></div>
+        <div class="projects-grid featured-grid"><article class="project-card featured" data-categories="forensics ai-agents systems">
+            <img class="card-thumb" src="../images/aisi-pipeline.webp" alt="" width="1600" height="747" loading="lazy" decoding="async" /><div class="card-top"><span class="card-domain">AI 포렌식</span><span class="status-badge private">비공개</span></div>
             <h3><a href="projects/aisi.html" class="title-link">AISI — AI 코딩 에이전트 포렌식</a></h3>
             <p class="card-summary">AISI(AI Scene Investigation): 4종 코딩 에이전트를 대상으로 한 변조 탐지 파서, Neo4j 프로비넌스 그래프, Windows OS 아티팩트 연계, LLM 데이터 마스킹.</p>
             <div class="tag-list"><span>Python</span><span>Neo4j / MCP</span><span>Windows DFIR</span><span>DLP</span></div>
             <div class="card-footer split-footer"><a href="projects/aisi.html" class="card-link">자세히 →</a><span class="footer-note">BoB 15기 PM</span></div>
-          </article><article class="project-card" data-categories="forensics ai-agents systems">
+          </article><article class="project-card featured" data-categories="ai-agents systems">
+            <img class="card-thumb" src="../images/agent-board-architecture.webp" alt="" width="1600" height="853" loading="lazy" decoding="async" /><div class="card-top"><span class="card-domain">AI 보안</span><span class="status-badge private">비공개</span></div>
+            <h3><a href="projects/agent-board.html" class="title-link">agent-board</a></h3>
+            <p class="card-summary">증거로 검증되는 발견 보드, 허용 목록 방식 egress 프록시, 181개 버그 뮤테이션 테스트를 갖춘 컨테이너 기반 멀티 에이전트 CTF 프레임워크.</p>
+            <div class="tag-list"><span>Python stdlib</span><span>Docker</span><span>Egress 프록시</span><span>테스트 1,273개</span></div>
+            <div class="card-footer split-footer"><a href="projects/agent-board.html" class="card-link">자세히 →</a><span class="footer-note">비공개 저장소</span></div>
+          </article><article class="project-card featured" data-categories="forensics malware">
+            <img class="card-thumb" src="../images/notepad-vad-layout.webp" alt="" width="952" height="852" loading="lazy" decoding="async" /><div class="card-top"><span class="card-domain">메모리 포렌식</span><span class="status-badge public">공개</span></div>
+            <h3><a href="projects/volatility-memory.html" class="title-link">Volatility 3 플러그인 및 힙 리버스 엔지니어링</a></h3>
+            <p class="card-summary">NT 힙 구조에서 저장되지 않은 메모장 텍스트와 Ctrl+Z 실행 취소 기록, 카카오톡 PC 자격 증명을 복구하는 자체 Volatility 3 플러그인.</p>
+            <div class="tag-list"><span>Volatility 3</span><span>NT 힙 / VAD</span><span>YARA</span><span>Ghidra</span></div>
+            <div class="card-footer split-footer"><a href="projects/volatility-memory.html" class="card-link">자세히 →</a><a href="https://github.com/DeceptiveRat/Custom_Volatility_Utilities" target="_blank" rel="noopener noreferrer" class="repo-link">저장소 ↗</a></div>
+          </article></div>
+        <div class="projects-grid"><article class="project-card" data-categories="forensics ai-agents systems">
             <div class="card-top"><span class="card-domain">AI 포렌식</span><span class="status-badge public">공개</span></div>
             <h3><a href="projects/antigravity-rewinder.html" class="title-link">Antigravity-Rewinder</a></h3>
             <p class="card-summary">SQLite·Protobuf 저장소, 트랜스크립트, 서브에이전트에 걸친 로컬 Google Antigravity 세션을 되감고 반사실적으로 개입하는 도구.</p>
             <div class="tag-list"><span>Python</span><span>SQLite / Protobuf</span><span>curses TUI</span><span>테스트 1,048개</span></div>
             <div class="card-footer split-footer"><a href="projects/antigravity-rewinder.html" class="card-link">자세히 →</a><a href="https://github.com/DeceptiveRat/Antigravity-Rewinder" target="_blank" rel="noopener noreferrer" class="repo-link">저장소 ↗</a></div>
-          </article><article class="project-card" data-categories="ai-agents systems">
-            <div class="card-top"><span class="card-domain">AI 보안</span><span class="status-badge private">비공개</span></div>
-            <h3><a href="projects/agent-board.html" class="title-link">agent-board</a></h3>
-            <p class="card-summary">증거로 검증되는 발견 보드, 허용 목록 방식 egress 프록시, 181개 버그 뮤테이션 테스트를 갖춘 컨테이너 기반 멀티 에이전트 CTF 프레임워크.</p>
-            <div class="tag-list"><span>Python stdlib</span><span>Docker</span><span>Egress 프록시</span><span>테스트 1,273개</span></div>
-            <div class="card-footer split-footer"><a href="projects/agent-board.html" class="card-link">자세히 →</a><span class="footer-note">비공개 저장소</span></div>
-          </article><article class="project-card" data-categories="forensics malware">
-            <div class="card-top"><span class="card-domain">메모리 포렌식</span><span class="status-badge public">공개</span></div>
-            <h3><a href="projects/volatility-memory.html" class="title-link">Volatility 3 플러그인 및 힙 리버스 엔지니어링</a></h3>
-            <p class="card-summary">NT 힙 구조에서 저장되지 않은 메모장 텍스트와 Ctrl+Z 실행 취소 기록, 카카오톡 PC 자격 증명을 복구하는 자체 Volatility 3 플러그인.</p>
-            <div class="tag-list"><span>Volatility 3</span><span>NT 힙 / VAD</span><span>YARA</span><span>Ghidra</span></div>
-            <div class="card-footer split-footer"><a href="projects/volatility-memory.html" class="card-link">자세히 →</a><a href="https://github.com/DeceptiveRat/Custom_Volatility_Utilities" target="_blank" rel="noopener noreferrer" class="repo-link">저장소 ↗</a></div>
           </article><article class="project-card" data-categories="forensics">
             <div class="card-top"><span class="card-domain">침해사고 대응</span><span class="status-badge public">공개</span></div>
             <h3><a href="projects/ad-intrusion.html" class="title-link">AD 침투 실습 환경 및 다중 호스트 재구성</a></h3>
             <p class="card-summary">모의 트래픽이 흐르는 Active Directory/Linux 침투 실습 환경을 구축하고, 팀원이 공격을 수행한 뒤 원본 디스크 이미지와 저널로 3개 호스트에 걸친 공격 흐름을 재구성했습니다.</p>
             <div class="tag-list"><span>Active Directory</span><span>NTFS 저널</span><span>TSK</span><span>EVTX</span></div>
-            <div class="card-footer split-footer"><a href="projects/ad-intrusion.html" class="card-link">자세히 →</a><a href="https://github.com/DeceptiveRat/Study_Blog" target="_blank" rel="noopener noreferrer" class="repo-link">분석 글 ↗</a></div>
+            <div class="card-footer split-footer"><a href="projects/ad-intrusion.html" class="card-link">자세히 →</a><a href="https://github.com/DeceptiveRat/Study_Blog/blob/main/File%20System%20Forensics/Post%202%20-%20attacking%20AD%20environment.md" target="_blank" rel="noopener noreferrer" class="repo-link">분석 글 ↗</a></div>
           </article><article class="project-card" data-categories="forensics systems">
             <div class="card-top"><span class="card-domain">파일 시스템</span><span class="status-badge mixed">공개 + BoB</span></div>
             <h3><a href="projects/filesystems.html" class="title-link">파일 시스템 파서, 카빙 및 안티 포렌식</a></h3>
@@ -114,8 +114,7 @@
             <p class="card-summary">C로 만든 모듈형 raw socket 패킷 스니퍼, INetSim 방식의 가짜 인터넷 시뮬레이터, Pay1oad의 ELK/Suricata/Zeek SOC 커리큘럼.</p>
             <div class="tag-list"><span>C 소켓</span><span>ELK</span><span>Suricata / Zeek</span><span>MITRE ATT&amp;CK</span></div>
             <div class="card-footer split-footer"><a href="projects/net-soc.html" class="card-link">자세히 →</a><a href="https://github.com/DeceptiveRat/networking-tools" target="_blank" rel="noopener noreferrer" class="repo-link">저장소 ↗</a></div>
-          </article>
-        </div>
+          </article></div>
       </section>
 
       <section id="writing" class="section">

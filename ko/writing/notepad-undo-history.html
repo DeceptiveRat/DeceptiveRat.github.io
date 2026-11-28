@@ -67,31 +67,32 @@
           <a href="https://github.com/DeceptiveRat/Study_Blog/blob/main/Memory%20Forensics/Post%203%20-%20Notepad%20contents%202.md" target="_blank" rel="noopener noreferrer" class="action-btn primary detail-link-btn original-link">GitHub 원문 ↗</a>
           <span class="post-note">영어로 작성한 글입니다</span>
         </div>
+        <nav class="toc" aria-label="목차"><p class="toc-title">목차</p><ol><li class="toc-h2"><a class="toc-link" href="#1-scenario">1. Scenario</a></li><li class="toc-h2"><a class="toc-link" href="#2-analysis">2. Analysis</a></li><li class="toc-h2"><a class="toc-link" href="#3-plugin-creation">3. plugin creation</a></li><li class="toc-h3"><a class="toc-link" href="#tested-environment">tested environment</a></li><li class="toc-h2"><a class="toc-link" href="#4-reflection">4. Reflection</a></li><li class="toc-h2"><a class="toc-link" href="#5-tools-used">5. Tools used</a></li></ol></nav>
         <div class="prose" lang="en">
 <p>In my last post, I analyzed <em>notepad.exe</em> memory on Windows 10 to create a plugin to extract notepad contents. I was initially planning to analyze deleted text that can be recovered with <code>ctrl z</code> as well, but cut it short because I didn't want the post to get too long. However, I noticed the text that was deleted (window 6, moretextmoretext...) wasn't actually deleted or moved in memory.</p>
 <p>This made me think there must be the length of the content stored somewhere in memory to prevent deleted text from being displayed as well.</p>
 <p>I will continue to analyze <em>notepad.exe</em> for deleted text in this post. The focus is on how <code>ctrl z</code> works on <em>notepad.exe</em>, to restore deleted text or delete newly added text.</p>
-<h2>1. Scenario</h2>
-<h4>Window 1 creation steps</h4>
-<p><img src="../../writing/notepad-undo-history/window1_state1.png" alt="window1_state1" /><br />
+<h2 id="1-scenario">1. Scenario</h2>
+<h4 id="window-1-creation-steps">Window 1 creation steps</h4>
+<p><img src="../../writing/notepad-undo-history/window1_state1.webp" alt="window1_state1" width="475" height="49" loading="lazy" decoding="async" /><br />
 It starts out with 2 text.</p>
-<p><img src="../../writing/notepad-undo-history/window1_state2.png" alt="window1_state2" /><br />
+<p><img src="../../writing/notepad-undo-history/window1_state2.webp" alt="window1_state2" width="274" height="45" loading="lazy" decoding="async" /><br />
 Both texts are deleted.</p>
-<p><img src="../../writing/notepad-undo-history/window1_state2_ctrlz.png" alt="window1_state2_ctrlz" /><br />
+<p><img src="../../writing/notepad-undo-history/window1_state2_ctrlz.webp" alt="window1_state2_ctrlz" width="479" height="57" loading="lazy" decoding="async" /><br />
 Using <code>ctrl z</code> we can see <code>state1</code> is restored.</p>
-<h4>Window 2 creation steps</h4>
-<p><img src="../../writing/notepad-undo-history/window2_state1.png" alt="window2_state1" /><br />
+<h4 id="window-2-creation-steps">Window 2 creation steps</h4>
+<p><img src="../../writing/notepad-undo-history/window2_state1.webp" alt="window2_state1" width="462" height="47" loading="lazy" decoding="async" /><br />
 Starts out same as the first window.</p>
-<p><img src="../../writing/notepad-undo-history/window2_state2.png" alt="window2_state2" /><br />
+<p><img src="../../writing/notepad-undo-history/window2_state2.webp" alt="window2_state2" width="356" height="45" loading="lazy" decoding="async" /><br />
 One word is deleted.</p>
-<p><img src="../../writing/notepad-undo-history/window2_state3.png" alt="window2_state3" /><br />
+<p><img src="../../writing/notepad-undo-history/window2_state3.webp" alt="window2_state3" width="445" height="45" loading="lazy" decoding="async" /><br />
 A shorter word is added.</p>
-<p><img src="../../writing/notepad-undo-history/window2_state3_ctrlz.png" alt="window2_state3_ctrlz" /><br />
+<p><img src="../../writing/notepad-undo-history/window2_state3_ctrlz.webp" alt="window2_state3_ctrlz" width="480" height="49" loading="lazy" decoding="async" /><br />
 <code>ctrl z</code> restores the deleted word, replacing the new word.</p>
-<h4>Memory capture state:</h4>
-<p><img src="../../writing/notepad-undo-history/capture_state.png" alt="capture_state" /></p>
+<h4 id="memory-capture-state">Memory capture state:</h4>
+<p><img src="../../writing/notepad-undo-history/capture_state.webp" alt="capture_state" width="1216" height="785" loading="lazy" decoding="async" /></p>
 <p>Window 3 is created in the same way as window 1, except the capture happened with the deleted text restored.</p>
-<h2>2. Analysis</h2>
+<h2 id="2-analysis">2. Analysis</h2>
 <p>First, we need the PIDs of our <em>notepad.exe</em> processes.</p>
 <pre><code class="language-sh">$ vol --save-config config.json -f notepad_deleted.raw windows.pslist | grep notepad
 4040    3532    notepad.exe     0xa0843a3e2080  3       -       1       False   2026-05-03 02:20:12.000000 UTC  N/A     Disabled
@@ -145,7 +146,7 @@ $ cat xxd_4916_0x1b6de5a0000.txt | grep -C 20 60680
 [REMOVED]
 </code></pre>
 <p>This doesn't seem to be very useful, but upon closer examination, we can kind of start to see a pattern emerge.</p>
-<p><img src="../../writing/notepad-undo-history/undo_text_surrounding_pattern.png" alt="undo_text_surrounding_pattern" /></p>
+<p><img src="../../writing/notepad-undo-history/undo_text_surrounding_pattern.webp" alt="undo_text_surrounding_pattern" width="949" height="608" loading="lazy" decoding="async" /></p>
 <p>At first, I noticed numbers being incremented. Then looking closer, we can see a few more patterns.</p>
 <p>Bytes 9~16 seem to have the following pattern:</p>
 <ul>
@@ -177,7 +178,7 @@ $ cat xxd_4916_0x1b6de5a0000.txt | grep -C 20 60680
 </code></pre>
 <p>There doesn't seem to be anything of note so far.</p>
 <p>Because it is difficult to analyze undo text using just 1 process, I created another <em>.raw</em> file. The following is a simple diagram showing how each file was created.</p>
-<p><img src="../../writing/notepad-undo-history/switch_state_images_creation.png" alt="switch_state_images_creation" /></p>
+<p><img src="../../writing/notepad-undo-history/switch_state_images_creation.webp" alt="switch_state_images_creation" width="1400" height="352" loading="lazy" decoding="async" /></p>
 <p>First, let's get the PID of the <em>notepad.exe</em> process and VAD used.</p>
 <pre><code class="language-sh">$ vol -q -f switch_state1.raw windows.pslist | grep notepad
 3908    3404    notepad.exe     0x988fab911080  6       -       1       False   2026-05-04 00:31:13.000000 UTC  N/A     Disabled
@@ -287,45 +288,45 @@ $ grep -e &quot;b.b.b.b.b.b.b.b.&quot; -C 2 xxd_3908_state2_ctrlz.txt
 </code></pre>
 <p>Fortunately, these undo text seem to follow the same pattern as &quot;text2&quot; from PID 4916. We can see byte 10 is fixed at <code>0x94</code> and byte 12 is fixed at <code>0xfd</code>, etc.</p>
 <p>Before creating the plugin, I summarized the discoveries in a simple diagram.</p>
-<p><img src="../../writing/notepad-undo-history/undo_text_layout.png" alt="undo_text_layout" /></p>
-<h2>3. plugin creation</h2>
+<p><img src="../../writing/notepad-undo-history/undo_text_layout.webp" alt="undo_text_layout" width="1400" height="814" loading="lazy" decoding="async" /></p>
+<h2 id="3-plugin-creation">3. plugin creation</h2>
 <p>Using the criteria from the previous post to find the VAD containing the content pointer, we can get the address of the VAD containing the displayed text.</p>
-<pre><code class="language-python">def get_vad_for_address(task, target_address):
-    for vad in vadinfo.VadInfo.list_vads(task):
-        start_addr = vad.get_start()
-        end_addr = vad.get_end()
+<pre><code class="language-python"><span class="tok-k">def</span><span class="tok-w"> </span><span class="tok-nf">get_vad_for_address</span><span class="tok-p">(</span><span class="tok-n">task</span><span class="tok-p">,</span> <span class="tok-n">target_address</span><span class="tok-p">):</span>
+    <span class="tok-k">for</span> <span class="tok-n">vad</span> <span class="tok-ow">in</span> <span class="tok-n">vadinfo</span><span class="tok-o">.</span><span class="tok-n">VadInfo</span><span class="tok-o">.</span><span class="tok-n">list_vads</span><span class="tok-p">(</span><span class="tok-n">task</span><span class="tok-p">):</span>
+        <span class="tok-n">start_addr</span> <span class="tok-o">=</span> <span class="tok-n">vad</span><span class="tok-o">.</span><span class="tok-n">get_start</span><span class="tok-p">()</span>
+        <span class="tok-n">end_addr</span> <span class="tok-o">=</span> <span class="tok-n">vad</span><span class="tok-o">.</span><span class="tok-n">get_end</span><span class="tok-p">()</span>
 
-        if start_addr &lt;= target_address &lt;= end_addr:
-            return start_addr, end_addr
+        <span class="tok-k">if</span> <span class="tok-n">start_addr</span> <span class="tok-o">&lt;=</span> <span class="tok-n">target_address</span> <span class="tok-o">&lt;=</span> <span class="tok-n">end_addr</span><span class="tok-p">:</span>
+            <span class="tok-k">return</span> <span class="tok-n">start_addr</span><span class="tok-p">,</span> <span class="tok-n">end_addr</span>
 
-    return None
+    <span class="tok-k">return</span> <span class="tok-kc">None</span>
 </code></pre>
 <p>Next we need to find the undo text pointer. The fixed format enables us to do this easily.</p>
-<pre><code class="language-python">    # get address of content VAD in little endian
-    raw_address_bytes = start_address.to_bytes(8, byteorder='little')
-    address_MS5bytes = raw_address_bytes[3:]
-    escaped_address_bytes = re.escape(address_MS5bytes)
+<pre><code class="language-python">    <span class="tok-c1"># get address of content VAD in little endian</span>
+    <span class="tok-n">raw_address_bytes</span> <span class="tok-o">=</span> <span class="tok-n">start_address</span><span class="tok-o">.</span><span class="tok-n">to_bytes</span><span class="tok-p">(</span><span class="tok-mi">8</span><span class="tok-p">,</span> <span class="tok-n">byteorder</span><span class="tok-o">=</span><span class="tok-s1">'little'</span><span class="tok-p">)</span>
+    <span class="tok-n">address_MS5bytes</span> <span class="tok-o">=</span> <span class="tok-n">raw_address_bytes</span><span class="tok-p">[</span><span class="tok-mi">3</span><span class="tok-p">:]</span>
+    <span class="tok-n">escaped_address_bytes</span> <span class="tok-o">=</span> <span class="tok-n">re</span><span class="tok-o">.</span><span class="tok-n">escape</span><span class="tok-p">(</span><span class="tok-n">address_MS5bytes</span><span class="tok-p">)</span>
 
-    # compile pointer pattern
-    pattern_bytes = b'\x03\x00{7}.{3}' + escaped_address_bytes
-    pattern = re.compile(pattern_bytes, re.DOTALL)
+    <span class="tok-c1"># compile pointer pattern</span>
+    <span class="tok-n">pattern_bytes</span> <span class="tok-o">=</span> <span class="tok-sa">b</span><span class="tok-s1">'</span><span class="tok-se">\x03\x00</span><span class="tok-si">{7}</span><span class="tok-s1">.</span><span class="tok-si">{3}</span><span class="tok-s1">'</span> <span class="tok-o">+</span> <span class="tok-n">escaped_address_bytes</span>
+    <span class="tok-n">pattern</span> <span class="tok-o">=</span> <span class="tok-n">re</span><span class="tok-o">.</span><span class="tok-n">compile</span><span class="tok-p">(</span><span class="tok-n">pattern_bytes</span><span class="tok-p">,</span> <span class="tok-n">re</span><span class="tok-o">.</span><span class="tok-n">DOTALL</span><span class="tok-p">)</span>
 </code></pre>
 <p>Once we find a candidate for undo text pointer, we can filter out false positives using the structure before and after the undo text.</p>
-<pre><code class="language-python">    # byte 2 should match
-    if before_text[1] != after_text[1]:
-        return False
-    # byte 4 should match
-    if before_text[3] != after_text[3]:
-        return False
-    # byte 5 should be 0
-    if before_text[4] != 0 or after_text[4] != 0:
-        return False
-    # byte 6 should be incremented
-    if before_text[5] + 1 != after_text[5]:
-        return False
-    # byte 7 should be 0
-    if before_text[6] != 0 or after_text[6] != 0:
-        return False
+<pre><code class="language-python">    <span class="tok-c1"># byte 2 should match</span>
+    <span class="tok-k">if</span> <span class="tok-n">before_text</span><span class="tok-p">[</span><span class="tok-mi">1</span><span class="tok-p">]</span> <span class="tok-o">!=</span> <span class="tok-n">after_text</span><span class="tok-p">[</span><span class="tok-mi">1</span><span class="tok-p">]:</span>
+        <span class="tok-k">return</span> <span class="tok-kc">False</span>
+    <span class="tok-c1"># byte 4 should match</span>
+    <span class="tok-k">if</span> <span class="tok-n">before_text</span><span class="tok-p">[</span><span class="tok-mi">3</span><span class="tok-p">]</span> <span class="tok-o">!=</span> <span class="tok-n">after_text</span><span class="tok-p">[</span><span class="tok-mi">3</span><span class="tok-p">]:</span>
+        <span class="tok-k">return</span> <span class="tok-kc">False</span>
+    <span class="tok-c1"># byte 5 should be 0</span>
+    <span class="tok-k">if</span> <span class="tok-n">before_text</span><span class="tok-p">[</span><span class="tok-mi">4</span><span class="tok-p">]</span> <span class="tok-o">!=</span> <span class="tok-mi">0</span> <span class="tok-ow">or</span> <span class="tok-n">after_text</span><span class="tok-p">[</span><span class="tok-mi">4</span><span class="tok-p">]</span> <span class="tok-o">!=</span> <span class="tok-mi">0</span><span class="tok-p">:</span>
+        <span class="tok-k">return</span> <span class="tok-kc">False</span>
+    <span class="tok-c1"># byte 6 should be incremented</span>
+    <span class="tok-k">if</span> <span class="tok-n">before_text</span><span class="tok-p">[</span><span class="tok-mi">5</span><span class="tok-p">]</span> <span class="tok-o">+</span> <span class="tok-mi">1</span> <span class="tok-o">!=</span> <span class="tok-n">after_text</span><span class="tok-p">[</span><span class="tok-mi">5</span><span class="tok-p">]:</span>
+        <span class="tok-k">return</span> <span class="tok-kc">False</span>
+    <span class="tok-c1"># byte 7 should be 0</span>
+    <span class="tok-k">if</span> <span class="tok-n">before_text</span><span class="tok-p">[</span><span class="tok-mi">6</span><span class="tok-p">]</span> <span class="tok-o">!=</span> <span class="tok-mi">0</span> <span class="tok-ow">or</span> <span class="tok-n">after_text</span><span class="tok-p">[</span><span class="tok-mi">6</span><span class="tok-p">]</span> <span class="tok-o">!=</span> <span class="tok-mi">0</span><span class="tok-p">:</span>
+        <span class="tok-k">return</span> <span class="tok-kc">False</span>
 </code></pre>
 <p>The plugin seems to function decently, though there are a few false positives occasionally.</p>
 <pre><code class="language-sh">$ vol -c config.json -f notepad_deleted.raw -q windows.note_extractor --pid 4916
@@ -351,7 +352,7 @@ $ vol -q -f switch_state2_ctrlz.raw windows.note_extractor --pid 3908
 0x232b071ba60   undo text       -       bbbbbbbbbbbb    62 00 62 00 62 00 62 00 62 00 62 00 62 00 62 00 62 00 62 00 62 00 62 00
 </code></pre>
 <p>Upon further testing, there has been one instance of undo text being omitted. Thus, manual verification and correlation with output from other plugins is recommended.</p>
-<h3><em>tested environment</em></h3>
+<h3 id="tested-environment"><em>tested environment</em></h3>
 <pre><code class="language-sh"># kernel version
 $ vol -c config.json -f notepad_deleted.raw windows.info
 [REMOVED]
@@ -365,10 +366,10 @@ Original File Name              : NOTEPAD.EXE
 Product Name                    : Microsoft® Windows® Operating System
 Product Version                 : 10.0.19041.1865
 </code></pre>
-<h2>4. Reflection</h2>
+<h2 id="4-reflection">4. Reflection</h2>
 <p>I need to work on making my posts more readable and easy to understand.</p>
-<h2>5. Tools used</h2>
-<p>Custom tooms I used can be found on my Github.</p>
+<h2 id="5-tools-used">5. Tools used</h2>
+<p>Custom tools I used can be found on my Github.</p>
 <ul>
 <li><em>note_extractor</em> and <em>extract_heap</em>:
 <ul>

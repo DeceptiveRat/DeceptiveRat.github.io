@@ -67,8 +67,9 @@
           <a href="https://github.com/DeceptiveRat/Study_Blog/blob/main/File%20System%20Forensics/Post%201%20-%20recovering%20deleted%20data%20from%20FAT%20file%20system.md" target="_blank" rel="noopener noreferrer" class="action-btn primary detail-link-btn original-link">Original on GitHub ↗</a>
           <span class="post-note">Written in English</span>
         </div>
+        <nav class="toc" aria-label="Contents"><p class="toc-title">Contents</p><ol><li class="toc-h2"><a class="toc-link" href="#1-scenario">1. Scenario</a></li><li class="toc-h2"><a class="toc-link" href="#2-recovery">2. Recovery</a></li><li class="toc-h3"><a class="toc-link" href="#21-creating-usb-image">2.1. creating USB image</a></li><li class="toc-h3"><a class="toc-link" href="#22-identifying-partition">2.2. identifying partition</a></li><li class="toc-h3"><a class="toc-link" href="#23-parsing-fat32-boot-sector">2.3. parsing FAT32 boot sector</a></li><li class="toc-h3"><a class="toc-link" href="#24-finding-root-directory">2.4. finding root directory</a></li><li class="toc-h3"><a class="toc-link" href="#25-recovering-deleted-files">2.5. recovering deleted files</a></li><li class="toc-h2"><a class="toc-link" href="#3-reflection">3. Reflection</a></li><li class="toc-h2"><a class="toc-link" href="#references">references</a></li></ol></nav>
         <div class="prose" lang="en">
-<h2>1. Scenario</h2>
+<h2 id="1-scenario">1. Scenario</h2>
 <p>While Alice was having lunch in the cafeteria, some of her friends deleted everything on her USB! She is very forgetful and can't do anything without her todo list. Help her recover the USB contents.</p>
 <p>According to Alice, the contents in the USB are as follows:</p>
 <ol>
@@ -76,8 +77,8 @@
 <li>a txt file with her homework written inside.</li>
 <li>a txt file with her todo list written inside.</li>
 </ol>
-<h2>2. Recovery</h2>
-<h3>2.1. creating USB image</h3>
+<h2 id="2-recovery">2. Recovery</h2>
+<h3 id="21-creating-usb-image">2.1. creating USB image</h3>
 <p>First, I will create a disk image for analysis.</p>
 <pre><code class="language-sh">$ lsblk
 [REMOVED]
@@ -90,7 +91,7 @@ $ sudo dd if=/dev/sdc of=usb.dd bs=512 status=progress
 7897088+0 records out
 4043309056 bytes (4.0 GB, 3.8 GiB) copied, 158.798 s, 25.5 MB/s
 </code></pre>
-<h3>2.2. identifying partition</h3>
+<h3 id="22-identifying-partition">2.2. identifying partition</h3>
 <p>Now that we have the image, we have to identify the partition. Let's check the first MBR entry.</p>
 <pre><code class="language-sh">$ xxd -s 446 -l 16 usb.dd
 000001be: 0021 0300 0c7a d8fa 0008 0000 0078 7800  .!...z.......xx.
@@ -100,7 +101,7 @@ $ sudo dd if=/dev/sdc of=usb.dd bs=512 status=progress
 <ul>
 <li>byte 0: not bootable</li>
 <li>bytes 1~3: starts at CHS address <code>0x000321</code></li>
-<li>byte 4: partition type <code>0x0c</code>, indiciating a FAT32 File System with LBA<sup>[1]</sup></li>
+<li>byte 4: partition type <code>0x0c</code>, indicating a FAT32 File System with LBA<sup>[1]</sup></li>
 <li>bytes 5~7: ending CHS address <code>0xfad87a</code></li>
 <li>bytes 8~11: starting LBA address <code>0x00000800</code></li>
 <li>bytes 12~15: <code>0x00787800</code> sectors long; 4042260480 bytes long</li>
@@ -125,7 +126,7 @@ Units are in 512-byte sectors
 001:  -------   0000000000   0000002047   0000002048   Unallocated
 002:  000:000   0000002048   0007897087   0007895040   Win95 FAT32 (0x0c)
 </code></pre>
-<h3>2.3. parsing FAT32 boot sector</h3>
+<h3 id="23-parsing-fat32-boot-sector">2.3. parsing FAT32 boot sector</h3>
 <p>Now we have to parse the FAT32 boot sector.</p>
 <pre><code class="language-sh">$ dd if=usb.dd skip=2048 count=1 status=none | xxd -l 2 -s 11
 0000000b: 0002                                     ..
@@ -167,11 +168,11 @@ $ dd if=usb.dd skip=2048 count=1 status=none | xxd -l 4 -s 32
 00000032: 0600                                     ..
 </code></pre>
 <p>The boot sector is backed up in sector 6.</p>
-<h3>2.4. finding root directory</h3>
+<h3 id="24-finding-root-directory">2.4. finding root directory</h3>
 <p>The root directory is in cluster 2, meaning it is at the start of the data area.</p>
 <p>To get the start of the data area, we need the size of the reserved area and FAT area. The size of the reserved area is 32 sectors as we found out earlier. The size of the FAT area can be calculated by multiplying the number of FAT structures and their size. There are 2 FATs each with 7696 sectors, which means the FAT area is 15392 sectors long. Adding this to the reserved area size, we get 15424, which is the sector offset of the data area from the beginning of the File System.</p>
 <p>It is important to note 15424 is not the sector offset from the beginning of the disk. The sector offset from the beginning of the disk can be calculated by adding the sector offset of the File System, which is 2048, giving us 17472.</p>
-<h3>2.5. recovering deleted files</h3>
+<h3 id="25-recovering-deleted-files">2.5. recovering deleted files</h3>
 <pre><code class="language-sh">$ dd if=usb.dd skip=17472 count=1 status=none | xxd
 00000000: 5553 425f 5041 5254 2020 2008 0000 e95c  USB_PART   ....\
 00000010: 895c 895c 0000 e95c 895c 0000 0000 0000  .\.\...\.\......
@@ -189,7 +190,7 @@ $ dd if=usb.dd skip=2048 count=1 status=none | xxd -l 4 -s 32
 <li>byte 13: checksum <code>0x43</code></li>
 <li>bytes 14~25: string containing characters 6~11; &quot;ork.tx&quot;</li>
 <li>bytes 26~27: reserved and empty</li>
-<li>bytes 28~31: strint containing characters 12~13; &quot;t&quot;</li>
+<li>bytes 28~31: string containing characters 12~13; &quot;t&quot;</li>
 </ul>
 <p>Because this is a LFN entry, a corresponding <em>Short File Name(SFN)</em> entry is required to get file metadata such as timestamps, file size, and content address.</p>
 <pre><code class="language-sh">$ dd if=usb.dd skip=17472 count=1 status=none | xxd -s 64 -l 32
@@ -209,7 +210,7 @@ $ dd if=usb.dd skip=2048 count=1 status=none | xxd -l 4 -s 32
 <li>bytes 20~21: high bytes of cluster address <code>0x0000</code></li>
 <li>bytes 22~23: written time <code>0x5d4c</code></li>
 <li>bytes 24~25: written date <code>0x5c89</code></li>
-<li>bytes 26~27: low bytes of cluster addresss <code>0x0006</code></li>
+<li>bytes 26~27: low bytes of cluster address <code>0x0006</code></li>
 <li>bytes 28~31: file size <code>0x00000040</code></li>
 </ul>
 <p>The date and time stamps should be converted to a more readable format.</p>
@@ -219,7 +220,7 @@ $ fat_time_converter -t 5d4c -x
 11:42:24
 </code></pre>
 <p>All time stamps can be converted to <code>2026-04-09 11:42:24.000000 UTC</code></p>
-<p>To summarize, the first file in the root directory is called &quot;homework.txt&quot;, created and acessed on <code>2026-04-09 11:42:24.000000 UTC</code>, with data at cluster <code>0x06</code>.</p>
+<p>To summarize, the first file in the root directory is called &quot;homework.txt&quot;, created and accessed on <code>2026-04-09 11:42:24.000000 UTC</code>, with data at cluster <code>0x06</code>.</p>
 <p>Using the cluster address and file size, we can get the contents of &quot;homework.txt&quot;. Root directory at cluster 2 is at sector offset 17472 so cluster 6 is at sector offset <code>17472 + 4*8 = 17504</code></p>
 <pre><code class="language-sh">$ dd if=usb.dd skip=17504 count=1 status=none | xxd -l 64
 00000000: 312e 2053 7475 6479 204f 5320 636f 6e63  1. Study OS conc
@@ -350,11 +351,11 @@ $ dd if=usb.dd skip=35968 count=7688 of=fifth_recovered_image.jpg
 $ file fifth_recovered_image.jpg 
 fifth_recovered_image.jpg: JPEG image data, JFIF standard 1.02, resolution (DPI), density 72x72, segment length 16, progressive, precision 8, 6240x4160, components 3
 </code></pre>
-<h2>3. Reflection</h2>
+<h2 id="3-reflection">3. Reflection</h2>
 <p>I was successfully able to recover all files without using automated tools. But it would have been much more difficult if the file allocations were not contiguous as it usually is in real life.</p>
-<p>Despite it being a somewhat &quot;easy&quot; challenge, I had to look up many details regarding the FAT File System and so it took longer than expected. However, I was able to review and reinforce my knowlege of the FAT FS as I intended.</p>
+<p>Despite it being a somewhat &quot;easy&quot; challenge, I had to look up many details regarding the FAT File System and so it took longer than expected. However, I was able to review and reinforce my knowledge of the FAT FS as I intended.</p>
 <p>Perhaps I will try a more difficult FAT challenge with corrupted bytes or fragmented files.</p>
-<h2>references</h2>
+<h2 id="references">references</h2>
 <p>[1] (Wikipedia) Partition type, 2026/04/09, https://en.wikipedia.org/w/index.php?title=Partition_type&amp;oldid=1328533690#List_of_partition_IDs</p>
 
         </div>

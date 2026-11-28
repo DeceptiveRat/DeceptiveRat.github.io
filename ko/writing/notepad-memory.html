@@ -67,9 +67,10 @@
           <a href="https://github.com/DeceptiveRat/Study_Blog/blob/main/Memory%20Forensics/Post%202%20-%20Notepad%20contents.md" target="_blank" rel="noopener noreferrer" class="action-btn primary detail-link-btn original-link">GitHub 원문 ↗</a>
           <span class="post-note">영어로 작성한 글입니다</span>
         </div>
+        <nav class="toc" aria-label="목차"><p class="toc-title">목차</p><ol><li class="toc-h2"><a class="toc-link" href="#1-scenario">1. Scenario</a></li><li class="toc-h2"><a class="toc-link" href="#2-analysis">2. Analysis</a></li><li class="toc-h2"><a class="toc-link" href="#3-plugin-creation">3. plugin creation</a></li><li class="toc-h2"><a class="toc-link" href="#4-reflection">4. Reflection</a></li><li class="toc-h2"><a class="toc-link" href="#5-tools-used">5. Tools used</a></li></ol></nav>
         <div class="prose" lang="en">
 <p>In this article, I will analyze <em>notepad.exe</em>'s memory with the objective of creating a plugin that can be used to reliably find the contents of the note.</p>
-<h2>1. Scenario</h2>
+<h2 id="1-scenario">1. Scenario</h2>
 <p>There are 6 <em>notepad.exe</em> windows open:</p>
 <ol>
 <li><em>test.txt</em> open, modified, and unsaved</li>
@@ -80,10 +81,10 @@
 <li>new note, text written and deleted, then undone with <code>ctrl+z</code></li>
 </ol>
 <p>Screenshot of all Windows:<br />
-<img src="../../writing/notepad-memory/All_windows_2.png" alt="All_windows_2" /></p>
+<img src="../../writing/notepad-memory/All_windows_2.webp" alt="All_windows_2" width="1141" height="1024" loading="lazy" decoding="async" /></p>
 <p>Window 6 had &quot;moretextmoretext...&quot; after &quot;ctrl+z&quot;, that was deleted all at once before the memory dump was acquired:<br />
-<img src="../../writing/notepad-memory/All_windows_1.png" alt="All_windows_1" /></p>
-<h2>2. Analysis</h2>
+<img src="../../writing/notepad-memory/All_windows_1.webp" alt="All_windows_1" width="1132" height="1027" loading="lazy" decoding="async" /></p>
+<h2 id="2-analysis">2. Analysis</h2>
 <p>First let's check the <em>pslist</em> plugin to make sure all processes were captured.</p>
 <pre><code class="language-sh">$ vol -q -f Notepad_forensics.raw windows.pslist | grep -F -e &quot;notepad.exe&quot;
 3136    4884    notepad.exe     0xa2837ed95080  2       -       1       False   2026-04-23 01:50:59.000000 UTC  N/A     Disabled
@@ -244,42 +245,42 @@ $ xxd -s 14741448 -l 144 pid.2128.dmp
 </code></pre>
 <p>The first 64 bytes of the outputs match one of the outputs for PID 6424.</p>
 <p>Let's see what the pointers after the content pointer point to.</p>
-<pre><code class="language-python">(layer_name_Process2128_1) &gt;&gt;&gt; db(0x02ab2a0c9fd0)
-0x2ab2a0c9fd0    68 03 03 00 00 00 00 00 00 00 00 00 00 00 00 00    h...............
-0x2ab2a0c9fe0    00 00 00 00 00 00 00 00 00 00 00 00 01 00 00 00    ................
-0x2ab2a0c9ff0    08 00 00 00 e9 ff ff ff 00 00 00 00 00 00 00 00    ................
-0x2ab2a0ca000    00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00    ................
-0x2ab2a0ca010    43 00 6f 00 6e 00 73 00 6f 00 6c 00 61 00 73 00    C.o.n.s.o.l.a.s.
-0x2ab2a0ca020    00 00 6e 00 73 00 6f 00 6c 00 65 00 00 00 00 00    ..n.s.o.l.e.....
-0x2ab2a0ca030    00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00    ................
-0x2ab2a0ca040    00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00    ................
-(layer_name_Process2128_1) &gt;&gt;&gt; db(0x02ab2a0afcb0)
-0x2ab2a0afcb0    64 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00    d...............
-0x2ab2a0afcc0    00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00    ................
-0x2ab2a0afcd0    00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00    ................
-0x2ab2a0afce0    00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00    ................
-0x2ab2a0afcf0    00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00    ................
-0x2ab2a0afd00    00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00    ................
-0x2ab2a0afd10    00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00    ................
-0x2ab2a0afd20    00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00    ................
-(layer_name_Process2128_1) &gt;&gt;&gt; db(0x02ab2a099ba0)
-0x2ab2a099ba0    90 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00    ................
-0x2ab2a099bb0    00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00    ................
-0x2ab2a099bc0    00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00    ................
-0x2ab2a099bd0    00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00    ................
-0x2ab2a099be0    00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00    ................
-0x2ab2a099bf0    00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00    ................
-0x2ab2a099c00    00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00    ................
-0x2ab2a099c10    00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00    ................
-(layer_name_Process2128_1) &gt;&gt;&gt; db(0x02ab2a09ffa0)
-0x2ab2a09ffa0    1c 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00    ................
-0x2ab2a09ffb0    00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00    ................
-0x2ab2a09ffc0    00 00 00 00 00 00 00 00 48 00 f3 2d ab 02 00 00    ........H..-....
-0x2ab2a09ffd0    00 00 00 00 00 00 00 00 49 6a fc 46 c2 9b 00 10    ........Ij.F....
-0x2ab2a09ffe0    00 2e 06 00 9c 1d 65 00 84 00 d3 04 03 00 52 13    ......e.......R.
-0x2ab2a09fff0    04 00 56 13 05 00 5a 13 06 00 5e 13 07 00 64 13    ..V...Z...^...d.
-0x2ab2a0a0000    08 00 64 13 09 00 68 13 0a 00 72 13 0d 00 72 13    ..d...h...r...r.
-0x2ab2a0a0010    0f 00 76 13 10 00 7c 13 11 00 7c 13 12 00 80 13    ..v...|...|.....
+<pre><code class="language-python"><span class="tok-p">(</span><span class="tok-n">layer_name_Process2128_1</span><span class="tok-p">)</span> <span class="tok-o">&gt;&gt;&gt;</span> <span class="tok-n">db</span><span class="tok-p">(</span><span class="tok-mh">0x02ab2a0c9fd0</span><span class="tok-p">)</span>
+<span class="tok-mh">0x2ab2a0c9fd0</span>    <span class="tok-mi">68</span> <span class="tok-mi">03</span> <span class="tok-mi">03</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span>    <span class="tok-n">h</span><span class="tok-o">...............</span>
+<span class="tok-mh">0x2ab2a0c9fe0</span>    <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">01</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span>    <span class="tok-o">................</span>
+<span class="tok-mh">0x2ab2a0c9ff0</span>    <span class="tok-mi">08</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-n">e9</span> <span class="tok-n">ff</span> <span class="tok-n">ff</span> <span class="tok-n">ff</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span>    <span class="tok-o">................</span>
+<span class="tok-mh">0x2ab2a0ca000</span>    <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span>    <span class="tok-o">................</span>
+<span class="tok-mh">0x2ab2a0ca010</span>    <span class="tok-mi">43</span> <span class="tok-mi">00</span> <span class="tok-mi">6</span><span class="tok-n">f</span> <span class="tok-mi">00</span> <span class="tok-mi">6</span><span class="tok-n">e</span> <span class="tok-mi">00</span> <span class="tok-mi">73</span> <span class="tok-mi">00</span> <span class="tok-mi">6</span><span class="tok-n">f</span> <span class="tok-mi">00</span> <span class="tok-mi">6</span><span class="tok-n">c</span> <span class="tok-mi">00</span> <span class="tok-mi">61</span> <span class="tok-mi">00</span> <span class="tok-mi">73</span> <span class="tok-mi">00</span>    <span class="tok-n">C</span><span class="tok-o">.</span><span class="tok-n">o</span><span class="tok-o">.</span><span class="tok-n">n</span><span class="tok-o">.</span><span class="tok-n">s</span><span class="tok-o">.</span><span class="tok-n">o</span><span class="tok-o">.</span><span class="tok-n">l</span><span class="tok-o">.</span><span class="tok-n">a</span><span class="tok-o">.</span><span class="tok-n">s</span><span class="tok-o">.</span>
+<span class="tok-mh">0x2ab2a0ca020</span>    <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">6</span><span class="tok-n">e</span> <span class="tok-mi">00</span> <span class="tok-mi">73</span> <span class="tok-mi">00</span> <span class="tok-mi">6</span><span class="tok-n">f</span> <span class="tok-mi">00</span> <span class="tok-mi">6</span><span class="tok-n">c</span> <span class="tok-mi">00</span> <span class="tok-mi">65</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span>    <span class="tok-o">..</span><span class="tok-n">n</span><span class="tok-o">.</span><span class="tok-n">s</span><span class="tok-o">.</span><span class="tok-n">o</span><span class="tok-o">.</span><span class="tok-n">l</span><span class="tok-o">.</span><span class="tok-n">e</span><span class="tok-o">.....</span>
+<span class="tok-mh">0x2ab2a0ca030</span>    <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span>    <span class="tok-o">................</span>
+<span class="tok-mh">0x2ab2a0ca040</span>    <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span>    <span class="tok-o">................</span>
+<span class="tok-p">(</span><span class="tok-n">layer_name_Process2128_1</span><span class="tok-p">)</span> <span class="tok-o">&gt;&gt;&gt;</span> <span class="tok-n">db</span><span class="tok-p">(</span><span class="tok-mh">0x02ab2a0afcb0</span><span class="tok-p">)</span>
+<span class="tok-mh">0x2ab2a0afcb0</span>    <span class="tok-mi">64</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span>    <span class="tok-n">d</span><span class="tok-o">...............</span>
+<span class="tok-mh">0x2ab2a0afcc0</span>    <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span>    <span class="tok-o">................</span>
+<span class="tok-mh">0x2ab2a0afcd0</span>    <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span>    <span class="tok-o">................</span>
+<span class="tok-mh">0x2ab2a0afce0</span>    <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span>    <span class="tok-o">................</span>
+<span class="tok-mh">0x2ab2a0afcf0</span>    <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span>    <span class="tok-o">................</span>
+<span class="tok-mh">0x2ab2a0afd00</span>    <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span>    <span class="tok-o">................</span>
+<span class="tok-mh">0x2ab2a0afd10</span>    <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span>    <span class="tok-o">................</span>
+<span class="tok-mh">0x2ab2a0afd20</span>    <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span>    <span class="tok-o">................</span>
+<span class="tok-p">(</span><span class="tok-n">layer_name_Process2128_1</span><span class="tok-p">)</span> <span class="tok-o">&gt;&gt;&gt;</span> <span class="tok-n">db</span><span class="tok-p">(</span><span class="tok-mh">0x02ab2a099ba0</span><span class="tok-p">)</span>
+<span class="tok-mh">0x2ab2a099ba0</span>    <span class="tok-mi">90</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span>    <span class="tok-o">................</span>
+<span class="tok-mh">0x2ab2a099bb0</span>    <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span>    <span class="tok-o">................</span>
+<span class="tok-mh">0x2ab2a099bc0</span>    <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span>    <span class="tok-o">................</span>
+<span class="tok-mh">0x2ab2a099bd0</span>    <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span>    <span class="tok-o">................</span>
+<span class="tok-mh">0x2ab2a099be0</span>    <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span>    <span class="tok-o">................</span>
+<span class="tok-mh">0x2ab2a099bf0</span>    <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span>    <span class="tok-o">................</span>
+<span class="tok-mh">0x2ab2a099c00</span>    <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span>    <span class="tok-o">................</span>
+<span class="tok-mh">0x2ab2a099c10</span>    <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span>    <span class="tok-o">................</span>
+<span class="tok-p">(</span><span class="tok-n">layer_name_Process2128_1</span><span class="tok-p">)</span> <span class="tok-o">&gt;&gt;&gt;</span> <span class="tok-n">db</span><span class="tok-p">(</span><span class="tok-mh">0x02ab2a09ffa0</span><span class="tok-p">)</span>
+<span class="tok-mh">0x2ab2a09ffa0</span>    <span class="tok-mi">1</span><span class="tok-n">c</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span>    <span class="tok-o">................</span>
+<span class="tok-mh">0x2ab2a09ffb0</span>    <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span>    <span class="tok-o">................</span>
+<span class="tok-mh">0x2ab2a09ffc0</span>    <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">48</span> <span class="tok-mi">00</span> <span class="tok-n">f3</span> <span class="tok-mi">2</span><span class="tok-n">d</span> <span class="tok-n">ab</span> <span class="tok-mi">02</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span>    <span class="tok-o">........</span><span class="tok-n">H</span><span class="tok-o">..-....</span>
+<span class="tok-mh">0x2ab2a09ffd0</span>    <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">00</span> <span class="tok-mi">49</span> <span class="tok-mi">6</span><span class="tok-n">a</span> <span class="tok-n">fc</span> <span class="tok-mi">46</span> <span class="tok-n">c2</span> <span class="tok-mi">9</span><span class="tok-n">b</span> <span class="tok-mi">00</span> <span class="tok-mi">10</span>    <span class="tok-o">........</span><span class="tok-n">Ij</span><span class="tok-o">.</span><span class="tok-n">F</span><span class="tok-o">....</span>
+<span class="tok-mh">0x2ab2a09ffe0</span>    <span class="tok-mi">00</span> <span class="tok-mi">2</span><span class="tok-n">e</span> <span class="tok-mi">06</span> <span class="tok-mi">00</span> <span class="tok-mi">9</span><span class="tok-n">c</span> <span class="tok-mi">1</span><span class="tok-n">d</span> <span class="tok-mi">65</span> <span class="tok-mi">00</span> <span class="tok-mi">84</span> <span class="tok-mi">00</span> <span class="tok-n">d3</span> <span class="tok-mi">04</span> <span class="tok-mi">03</span> <span class="tok-mi">00</span> <span class="tok-mi">52</span> <span class="tok-mi">13</span>    <span class="tok-o">......</span><span class="tok-n">e</span><span class="tok-o">.......</span><span class="tok-n">R</span><span class="tok-o">.</span>
+<span class="tok-mh">0x2ab2a09fff0</span>    <span class="tok-mi">04</span> <span class="tok-mi">00</span> <span class="tok-mi">56</span> <span class="tok-mi">13</span> <span class="tok-mi">05</span> <span class="tok-mi">00</span> <span class="tok-mi">5</span><span class="tok-n">a</span> <span class="tok-mi">13</span> <span class="tok-mi">06</span> <span class="tok-mi">00</span> <span class="tok-mi">5</span><span class="tok-n">e</span> <span class="tok-mi">13</span> <span class="tok-mi">07</span> <span class="tok-mi">00</span> <span class="tok-mi">64</span> <span class="tok-mi">13</span>    <span class="tok-o">..</span><span class="tok-n">V</span><span class="tok-o">...</span><span class="tok-n">Z</span><span class="tok-o">...^...</span><span class="tok-n">d</span><span class="tok-o">.</span>
+<span class="tok-mh">0x2ab2a0a0000</span>    <span class="tok-mi">08</span> <span class="tok-mi">00</span> <span class="tok-mi">64</span> <span class="tok-mi">13</span> <span class="tok-mi">09</span> <span class="tok-mi">00</span> <span class="tok-mi">68</span> <span class="tok-mi">13</span> <span class="tok-mi">0</span><span class="tok-n">a</span> <span class="tok-mi">00</span> <span class="tok-mi">72</span> <span class="tok-mi">13</span> <span class="tok-mi">0</span><span class="tok-n">d</span> <span class="tok-mi">00</span> <span class="tok-mi">72</span> <span class="tok-mi">13</span>    <span class="tok-o">..</span><span class="tok-n">d</span><span class="tok-o">...</span><span class="tok-n">h</span><span class="tok-o">...</span><span class="tok-n">r</span><span class="tok-o">...</span><span class="tok-n">r</span><span class="tok-o">.</span>
+<span class="tok-mh">0x2ab2a0a0010</span>    <span class="tok-mi">0</span><span class="tok-n">f</span> <span class="tok-mi">00</span> <span class="tok-mi">76</span> <span class="tok-mi">13</span> <span class="tok-mi">10</span> <span class="tok-mi">00</span> <span class="tok-mi">7</span><span class="tok-n">c</span> <span class="tok-mi">13</span> <span class="tok-mi">11</span> <span class="tok-mi">00</span> <span class="tok-mi">7</span><span class="tok-n">c</span> <span class="tok-mi">13</span> <span class="tok-mi">12</span> <span class="tok-mi">00</span> <span class="tok-mi">80</span> <span class="tok-mi">13</span>    <span class="tok-o">..</span><span class="tok-n">v</span><span class="tok-o">...|...|.....</span>
 </code></pre>
 <p>The first pointer after the content pointer points to a data block that contains the string &quot;Consolas&quot;. The next pointer points to a block starting with <code>0x64</code>. The next one <code>0x90</code>, and so on. These 4 pointers seem to point to blocks with certain patterns, and we can use this to our advantage so keep it in mind.</p>
 <pre><code class="language-sh"># get the sha-256 hashes of 1088 bytes before content pointer
@@ -303,15 +304,15 @@ offset: 3038152(0x2e5bc8)
 b055ff0f92010000
 </code></pre>
 <p>This means the content is at VA <code>0x01920fff55b0</code>. We can verify this using <em>volshell</em>.</p>
-<pre><code class="language-python">(layer_name_Process3136_1) &gt;&gt;&gt; db(0x01920fff55b0)
-0x1920fff55b0    4f 00 72 00 69 00 67 00 69 00 6e 00 61 00 6c 00    O.r.i.g.i.n.a.l.
-0x1920fff55c0    20 00 22 00 74 00 65 00 73 00 74 00 2e 00 74 00    ..&quot;.t.e.s.t...t.
-0x1920fff55d0    78 00 74 00 22 00 20 00 73 00 61 00 76 00 65 00    x.t.&quot;...s.a.v.e.
-0x1920fff55e0    64 00 20 00 74 00 6f 00 20 00 64 00 69 00 73 00    d...t.o...d.i.s.
-0x1920fff55f0    6b 00 21 00 0d 00 0a 00 0d 00 0a 00 6d 00 6f 00    k.!.........m.o.
-0x1920fff5600    64 00 69 00 66 00 79 00 69 00 6e 00 67 00 20 00    d.i.f.y.i.n.g...
-0x1920fff5610    74 00 65 00 73 00 74 00 2e 00 74 00 78 00 74 00    t.e.s.t...t.x.t.
-0x1920fff5620    2e 00 2e 00 2e 00 69 00 73 00 20 00 74 00 65 00    ......i.s...t.e.
+<pre><code class="language-python"><span class="tok-p">(</span><span class="tok-n">layer_name_Process3136_1</span><span class="tok-p">)</span> <span class="tok-o">&gt;&gt;&gt;</span> <span class="tok-n">db</span><span class="tok-p">(</span><span class="tok-mh">0x01920fff55b0</span><span class="tok-p">)</span>
+<span class="tok-mh">0x1920fff55b0</span>    <span class="tok-mi">4</span><span class="tok-n">f</span> <span class="tok-mi">00</span> <span class="tok-mi">72</span> <span class="tok-mi">00</span> <span class="tok-mi">69</span> <span class="tok-mi">00</span> <span class="tok-mi">67</span> <span class="tok-mi">00</span> <span class="tok-mi">69</span> <span class="tok-mi">00</span> <span class="tok-mi">6</span><span class="tok-n">e</span> <span class="tok-mi">00</span> <span class="tok-mi">61</span> <span class="tok-mi">00</span> <span class="tok-mi">6</span><span class="tok-n">c</span> <span class="tok-mi">00</span>    <span class="tok-n">O</span><span class="tok-o">.</span><span class="tok-n">r</span><span class="tok-o">.</span><span class="tok-n">i</span><span class="tok-o">.</span><span class="tok-n">g</span><span class="tok-o">.</span><span class="tok-n">i</span><span class="tok-o">.</span><span class="tok-n">n</span><span class="tok-o">.</span><span class="tok-n">a</span><span class="tok-o">.</span><span class="tok-n">l</span><span class="tok-o">.</span>
+<span class="tok-mh">0x1920fff55c0</span>    <span class="tok-mi">20</span> <span class="tok-mi">00</span> <span class="tok-mi">22</span> <span class="tok-mi">00</span> <span class="tok-mi">74</span> <span class="tok-mi">00</span> <span class="tok-mi">65</span> <span class="tok-mi">00</span> <span class="tok-mi">73</span> <span class="tok-mi">00</span> <span class="tok-mi">74</span> <span class="tok-mi">00</span> <span class="tok-mi">2</span><span class="tok-n">e</span> <span class="tok-mi">00</span> <span class="tok-mi">74</span> <span class="tok-mi">00</span>    <span class="tok-o">..</span><span class="tok-s2">".t.e.s.t...t.</span>
+<span class="tok-mh">0x1920fff55d0</span>    <span class="tok-mi">78</span> <span class="tok-mi">00</span> <span class="tok-mi">74</span> <span class="tok-mi">00</span> <span class="tok-mi">22</span> <span class="tok-mi">00</span> <span class="tok-mi">20</span> <span class="tok-mi">00</span> <span class="tok-mi">73</span> <span class="tok-mi">00</span> <span class="tok-mi">61</span> <span class="tok-mi">00</span> <span class="tok-mi">76</span> <span class="tok-mi">00</span> <span class="tok-mi">65</span> <span class="tok-mi">00</span>    <span class="tok-n">x</span><span class="tok-o">.</span><span class="tok-n">t</span><span class="tok-o">.</span><span class="tok-s2">"...s.a.v.e.</span>
+<span class="tok-mh">0x1920fff55e0</span>    <span class="tok-mi">64</span> <span class="tok-mi">00</span> <span class="tok-mi">20</span> <span class="tok-mi">00</span> <span class="tok-mi">74</span> <span class="tok-mi">00</span> <span class="tok-mi">6</span><span class="tok-n">f</span> <span class="tok-mi">00</span> <span class="tok-mi">20</span> <span class="tok-mi">00</span> <span class="tok-mi">64</span> <span class="tok-mi">00</span> <span class="tok-mi">69</span> <span class="tok-mi">00</span> <span class="tok-mi">73</span> <span class="tok-mi">00</span>    <span class="tok-n">d</span><span class="tok-o">...</span><span class="tok-n">t</span><span class="tok-o">.</span><span class="tok-n">o</span><span class="tok-o">...</span><span class="tok-n">d</span><span class="tok-o">.</span><span class="tok-n">i</span><span class="tok-o">.</span><span class="tok-n">s</span><span class="tok-o">.</span>
+<span class="tok-mh">0x1920fff55f0</span>    <span class="tok-mi">6</span><span class="tok-n">b</span> <span class="tok-mi">00</span> <span class="tok-mi">21</span> <span class="tok-mi">00</span> <span class="tok-mi">0</span><span class="tok-n">d</span> <span class="tok-mi">00</span> <span class="tok-mi">0</span><span class="tok-n">a</span> <span class="tok-mi">00</span> <span class="tok-mi">0</span><span class="tok-n">d</span> <span class="tok-mi">00</span> <span class="tok-mi">0</span><span class="tok-n">a</span> <span class="tok-mi">00</span> <span class="tok-mi">6</span><span class="tok-n">d</span> <span class="tok-mi">00</span> <span class="tok-mi">6</span><span class="tok-n">f</span> <span class="tok-mi">00</span>    <span class="tok-n">k</span><span class="tok-o">.</span><span class="tok-err">!</span><span class="tok-o">.........</span><span class="tok-n">m</span><span class="tok-o">.</span><span class="tok-n">o</span><span class="tok-o">.</span>
+<span class="tok-mh">0x1920fff5600</span>    <span class="tok-mi">64</span> <span class="tok-mi">00</span> <span class="tok-mi">69</span> <span class="tok-mi">00</span> <span class="tok-mi">66</span> <span class="tok-mi">00</span> <span class="tok-mi">79</span> <span class="tok-mi">00</span> <span class="tok-mi">69</span> <span class="tok-mi">00</span> <span class="tok-mi">6</span><span class="tok-n">e</span> <span class="tok-mi">00</span> <span class="tok-mi">67</span> <span class="tok-mi">00</span> <span class="tok-mi">20</span> <span class="tok-mi">00</span>    <span class="tok-n">d</span><span class="tok-o">.</span><span class="tok-n">i</span><span class="tok-o">.</span><span class="tok-n">f</span><span class="tok-o">.</span><span class="tok-n">y</span><span class="tok-o">.</span><span class="tok-n">i</span><span class="tok-o">.</span><span class="tok-n">n</span><span class="tok-o">.</span><span class="tok-n">g</span><span class="tok-o">...</span>
+<span class="tok-mh">0x1920fff5610</span>    <span class="tok-mi">74</span> <span class="tok-mi">00</span> <span class="tok-mi">65</span> <span class="tok-mi">00</span> <span class="tok-mi">73</span> <span class="tok-mi">00</span> <span class="tok-mi">74</span> <span class="tok-mi">00</span> <span class="tok-mi">2</span><span class="tok-n">e</span> <span class="tok-mi">00</span> <span class="tok-mi">74</span> <span class="tok-mi">00</span> <span class="tok-mi">78</span> <span class="tok-mi">00</span> <span class="tok-mi">74</span> <span class="tok-mi">00</span>    <span class="tok-n">t</span><span class="tok-o">.</span><span class="tok-n">e</span><span class="tok-o">.</span><span class="tok-n">s</span><span class="tok-o">.</span><span class="tok-n">t</span><span class="tok-o">...</span><span class="tok-n">t</span><span class="tok-o">.</span><span class="tok-n">x</span><span class="tok-o">.</span><span class="tok-n">t</span><span class="tok-o">.</span>
+<span class="tok-mh">0x1920fff5620</span>    <span class="tok-mi">2</span><span class="tok-n">e</span> <span class="tok-mi">00</span> <span class="tok-mi">2</span><span class="tok-n">e</span> <span class="tok-mi">00</span> <span class="tok-mi">2</span><span class="tok-n">e</span> <span class="tok-mi">00</span> <span class="tok-mi">69</span> <span class="tok-mi">00</span> <span class="tok-mi">73</span> <span class="tok-mi">00</span> <span class="tok-mi">20</span> <span class="tok-mi">00</span> <span class="tok-mi">74</span> <span class="tok-mi">00</span> <span class="tok-mi">65</span> <span class="tok-mi">00</span>    <span class="tok-o">......</span><span class="tok-n">i</span><span class="tok-o">.</span><span class="tok-n">s</span><span class="tok-o">...</span><span class="tok-n">t</span><span class="tok-o">.</span><span class="tok-n">e</span><span class="tok-o">.</span>
 </code></pre>
 <p>Repeating this procedure on PID 996 works, but for PID 2632, which contains the very long text, the signature is not found at all.</p>
 <p>Let's manually examine PID 2632 to see if we can locate the content.</p>
@@ -346,7 +347,7 @@ $ cat xxd_2632_other.txt | grep -C 2 400a0
 <p>First, let's verify we can use <em>vadyarascan</em> with the signature we found to extract the content pointer for short notes.</p>
 <pre><code class="language-sh">$ vol -f Notepad_forensics.raw vadyarascan --pid 7152 --yara-string &quot;{ [signature] }&quot;
 </code></pre>
-<p>This doesn't output anything, meaning there was no match anywhere. This is not that suprising if you think about it, because if the signature crosses VAD boundaries, it would fail to match.</p>
+<p>This doesn't output anything, meaning there was no match anywhere. This is not that surprising if you think about it, because if the signature crosses VAD boundaries, it would fail to match.</p>
 <p>To deal with this problem, we can find the VAD containing the content pointer, find the offset of the pointer, and use a signature of the same length so it fits inside the same VAD.</p>
 <pre><code class="language-sh"># search for VA of content
 $ vol -f Notepad_forensics.raw vadyarascan --pid 7152 --yara-string &quot;{ 90c026a02501 }&quot;
@@ -374,7 +375,7 @@ PID     Process Offset  Start VPN       End VPN Tag     Protection      CommitCh
 </code></pre>
 <p>Subtracting 1 from the starting address of our content pointer VAD, we can find the VAD directly before it. The VAD contains a file, <code>\Windows\Fonts\StaticCache.dat</code>, which should make identifying the VAD very easy.</p>
 <p>Below is a very simple diagram depicting a generic <em>Notepad.exe</em> process, summarizing what we've found out. The addresses were chosen at random and may be different for each process.</p>
-<p><img src="../../writing/notepad-memory/Memory%20Forensics%20Scenario%202%20-%20Generic%20Notepad.png" alt="Memory Forensics Scenario 2 - Generic Notepad" /></p>
+<p><img src="../../writing/notepad-memory/Memory%20Forensics%20Scenario%202%20-%20Generic%20Notepad.webp" alt="Memory Forensics Scenario 2 - Generic Notepad" width="952" height="852" loading="lazy" decoding="async" /></p>
 <p>We now have a way to find the contents of short notes, but what about long notes?</p>
 <pre><code class="language-sh">$ vol -q -f Notepad_forensics.raw vadyarascan --yara-string &quot;{ a000657ea401000003 }&quot; --pid 2632
 Volatility 3 Framework 2.27.0
@@ -398,71 +399,71 @@ PID     Process Offset  Start VPN       End VPN Tag     Protection      CommitCh
 </code></pre>
 <p>Also note the VAD attributes. &quot;VadS&quot; tag, read/write permissions, and private memory. This is the same for all <em>notepad.exe</em> processes in this memory dump.</p>
 <p>This should be enough to build our plugin for extracting the note content.</p>
-<h2>3. plugin creation</h2>
+<h2 id="3-plugin-creation">3. plugin creation</h2>
 <p>Using our knowledge of where the pointers are within the VAD and what those pointers point to, we can create a function to perform a sanity check on the VAD.</p>
-<pre><code class="language-python">def verify_address(content_pointer_VAD, layer):
-    try:
-        # offset 8 contains valid pointer
-        content_pointer_bytes = layer.read(content_pointer_VAD+8, 8, pad=True)
+<pre><code class="language-python"><span class="tok-k">def</span><span class="tok-w"> </span><span class="tok-nf">verify_address</span><span class="tok-p">(</span><span class="tok-n">content_pointer_VAD</span><span class="tok-p">,</span> <span class="tok-n">layer</span><span class="tok-p">):</span>
+    <span class="tok-k">try</span><span class="tok-p">:</span>
+        <span class="tok-c1"># offset 8 contains valid pointer</span>
+        <span class="tok-n">content_pointer_bytes</span> <span class="tok-o">=</span> <span class="tok-n">layer</span><span class="tok-o">.</span><span class="tok-n">read</span><span class="tok-p">(</span><span class="tok-n">content_pointer_VAD</span><span class="tok-o">+</span><span class="tok-mi">8</span><span class="tok-p">,</span> <span class="tok-mi">8</span><span class="tok-p">,</span> <span class="tok-n">pad</span><span class="tok-o">=</span><span class="tok-kc">True</span><span class="tok-p">)</span>
 
-        # offset 24 contains valid pointer and points to &quot;Consolas block&quot;
-        consolas_pointer_bytes = layer.read(content_pointer_VAD+24, 8, pad=True)
-        consolas_pointer = int.from_bytes(consolas_pointer_bytes, byteorder=&quot;little&quot;)
-        consolas_bytes = layer.read(consolas_pointer, 96, pad=True)
-        if consolas_bytes[64:96] != b&quot;\x43\x00\x6f\x00\x6e\x00\x73\x00\x6f\x00\x6c\x00\x61\x00\x73\x00\x00\x00\x6e\x00\x73\x00\x6f\x00\x6c\x00\x65\x00\x00\x00\x00\x00&quot;:
-            return False
+        <span class="tok-c1"># offset 24 contains valid pointer and points to "Consolas block"</span>
+        <span class="tok-n">consolas_pointer_bytes</span> <span class="tok-o">=</span> <span class="tok-n">layer</span><span class="tok-o">.</span><span class="tok-n">read</span><span class="tok-p">(</span><span class="tok-n">content_pointer_VAD</span><span class="tok-o">+</span><span class="tok-mi">24</span><span class="tok-p">,</span> <span class="tok-mi">8</span><span class="tok-p">,</span> <span class="tok-n">pad</span><span class="tok-o">=</span><span class="tok-kc">True</span><span class="tok-p">)</span>
+        <span class="tok-n">consolas_pointer</span> <span class="tok-o">=</span> <span class="tok-nb">int</span><span class="tok-o">.</span><span class="tok-n">from_bytes</span><span class="tok-p">(</span><span class="tok-n">consolas_pointer_bytes</span><span class="tok-p">,</span> <span class="tok-n">byteorder</span><span class="tok-o">=</span><span class="tok-s2">"little"</span><span class="tok-p">)</span>
+        <span class="tok-n">consolas_bytes</span> <span class="tok-o">=</span> <span class="tok-n">layer</span><span class="tok-o">.</span><span class="tok-n">read</span><span class="tok-p">(</span><span class="tok-n">consolas_pointer</span><span class="tok-p">,</span> <span class="tok-mi">96</span><span class="tok-p">,</span> <span class="tok-n">pad</span><span class="tok-o">=</span><span class="tok-kc">True</span><span class="tok-p">)</span>
+        <span class="tok-k">if</span> <span class="tok-n">consolas_bytes</span><span class="tok-p">[</span><span class="tok-mi">64</span><span class="tok-p">:</span><span class="tok-mi">96</span><span class="tok-p">]</span> <span class="tok-o">!=</span> <span class="tok-sa">b</span><span class="tok-s2">"</span><span class="tok-se">\x43\x00\x6f\x00\x6e\x00\x73\x00\x6f\x00\x6c\x00\x61\x00\x73\x00\x00\x00\x6e\x00\x73\x00\x6f\x00\x6c\x00\x65\x00\x00\x00\x00\x00</span><span class="tok-s2">"</span><span class="tok-p">:</span>
+            <span class="tok-k">return</span> <span class="tok-kc">False</span>
 
-        # offset 40 contains valid pointer and points to block starting with 0x64
-        temp_pointer_bytes = layer.read(content_pointer_VAD+40, 8, pad=True)
-        temp_pointer = int.from_bytes(temp_pointer_bytes, byteorder=&quot;little&quot;)
-        temp_byte = layer.read(temp_pointer, 1, pad=True)
-        if temp_byte != b'\x64':
-            return False
+        <span class="tok-c1"># offset 40 contains valid pointer and points to block starting with 0x64</span>
+        <span class="tok-n">temp_pointer_bytes</span> <span class="tok-o">=</span> <span class="tok-n">layer</span><span class="tok-o">.</span><span class="tok-n">read</span><span class="tok-p">(</span><span class="tok-n">content_pointer_VAD</span><span class="tok-o">+</span><span class="tok-mi">40</span><span class="tok-p">,</span> <span class="tok-mi">8</span><span class="tok-p">,</span> <span class="tok-n">pad</span><span class="tok-o">=</span><span class="tok-kc">True</span><span class="tok-p">)</span>
+        <span class="tok-n">temp_pointer</span> <span class="tok-o">=</span> <span class="tok-nb">int</span><span class="tok-o">.</span><span class="tok-n">from_bytes</span><span class="tok-p">(</span><span class="tok-n">temp_pointer_bytes</span><span class="tok-p">,</span> <span class="tok-n">byteorder</span><span class="tok-o">=</span><span class="tok-s2">"little"</span><span class="tok-p">)</span>
+        <span class="tok-n">temp_byte</span> <span class="tok-o">=</span> <span class="tok-n">layer</span><span class="tok-o">.</span><span class="tok-n">read</span><span class="tok-p">(</span><span class="tok-n">temp_pointer</span><span class="tok-p">,</span> <span class="tok-mi">1</span><span class="tok-p">,</span> <span class="tok-n">pad</span><span class="tok-o">=</span><span class="tok-kc">True</span><span class="tok-p">)</span>
+        <span class="tok-k">if</span> <span class="tok-n">temp_byte</span> <span class="tok-o">!=</span> <span class="tok-sa">b</span><span class="tok-s1">'</span><span class="tok-se">\x64</span><span class="tok-s1">'</span><span class="tok-p">:</span>
+            <span class="tok-k">return</span> <span class="tok-kc">False</span>
 
-        # offset 56 contains valid pointer and points to block starting with 0x90
-        temp_pointer_bytes = layer.read(content_pointer_VAD+56, 8, pad=True)
-        temp_pointer = int.from_bytes(temp_pointer_bytes, byteorder=&quot;little&quot;)
-        temp_byte = layer.read(temp_pointer, 1, pad=True)
-        if temp_byte != b'\x90':
-            return False
+        <span class="tok-c1"># offset 56 contains valid pointer and points to block starting with 0x90</span>
+        <span class="tok-n">temp_pointer_bytes</span> <span class="tok-o">=</span> <span class="tok-n">layer</span><span class="tok-o">.</span><span class="tok-n">read</span><span class="tok-p">(</span><span class="tok-n">content_pointer_VAD</span><span class="tok-o">+</span><span class="tok-mi">56</span><span class="tok-p">,</span> <span class="tok-mi">8</span><span class="tok-p">,</span> <span class="tok-n">pad</span><span class="tok-o">=</span><span class="tok-kc">True</span><span class="tok-p">)</span>
+        <span class="tok-n">temp_pointer</span> <span class="tok-o">=</span> <span class="tok-nb">int</span><span class="tok-o">.</span><span class="tok-n">from_bytes</span><span class="tok-p">(</span><span class="tok-n">temp_pointer_bytes</span><span class="tok-p">,</span> <span class="tok-n">byteorder</span><span class="tok-o">=</span><span class="tok-s2">"little"</span><span class="tok-p">)</span>
+        <span class="tok-n">temp_byte</span> <span class="tok-o">=</span> <span class="tok-n">layer</span><span class="tok-o">.</span><span class="tok-n">read</span><span class="tok-p">(</span><span class="tok-n">temp_pointer</span><span class="tok-p">,</span> <span class="tok-mi">1</span><span class="tok-p">,</span> <span class="tok-n">pad</span><span class="tok-o">=</span><span class="tok-kc">True</span><span class="tok-p">)</span>
+        <span class="tok-k">if</span> <span class="tok-n">temp_byte</span> <span class="tok-o">!=</span> <span class="tok-sa">b</span><span class="tok-s1">'</span><span class="tok-se">\x90</span><span class="tok-s1">'</span><span class="tok-p">:</span>
+            <span class="tok-k">return</span> <span class="tok-kc">False</span>
 
-        # offset 72 contains valid pointer and points to block starting with 0x1c
-        temp_pointer_bytes = layer.read(content_pointer_VAD+72, 8, pad=True)
-        temp_pointer = int.from_bytes(temp_pointer_bytes, byteorder=&quot;little&quot;)
-        temp_byte = layer.read(temp_pointer, 1, pad=True)
-        if temp_byte != b'\x1c':
-            return False
-    except:
-        print(f&quot;Address unavailable: {hex(content_pointer_VAD)}&quot;)
-        return False
+        <span class="tok-c1"># offset 72 contains valid pointer and points to block starting with 0x1c</span>
+        <span class="tok-n">temp_pointer_bytes</span> <span class="tok-o">=</span> <span class="tok-n">layer</span><span class="tok-o">.</span><span class="tok-n">read</span><span class="tok-p">(</span><span class="tok-n">content_pointer_VAD</span><span class="tok-o">+</span><span class="tok-mi">72</span><span class="tok-p">,</span> <span class="tok-mi">8</span><span class="tok-p">,</span> <span class="tok-n">pad</span><span class="tok-o">=</span><span class="tok-kc">True</span><span class="tok-p">)</span>
+        <span class="tok-n">temp_pointer</span> <span class="tok-o">=</span> <span class="tok-nb">int</span><span class="tok-o">.</span><span class="tok-n">from_bytes</span><span class="tok-p">(</span><span class="tok-n">temp_pointer_bytes</span><span class="tok-p">,</span> <span class="tok-n">byteorder</span><span class="tok-o">=</span><span class="tok-s2">"little"</span><span class="tok-p">)</span>
+        <span class="tok-n">temp_byte</span> <span class="tok-o">=</span> <span class="tok-n">layer</span><span class="tok-o">.</span><span class="tok-n">read</span><span class="tok-p">(</span><span class="tok-n">temp_pointer</span><span class="tok-p">,</span> <span class="tok-mi">1</span><span class="tok-p">,</span> <span class="tok-n">pad</span><span class="tok-o">=</span><span class="tok-kc">True</span><span class="tok-p">)</span>
+        <span class="tok-k">if</span> <span class="tok-n">temp_byte</span> <span class="tok-o">!=</span> <span class="tok-sa">b</span><span class="tok-s1">'</span><span class="tok-se">\x1c</span><span class="tok-s1">'</span><span class="tok-p">:</span>
+            <span class="tok-k">return</span> <span class="tok-kc">False</span>
+    <span class="tok-k">except</span><span class="tok-p">:</span>
+        <span class="tok-nb">print</span><span class="tok-p">(</span><span class="tok-sa">f</span><span class="tok-s2">"Address unavailable: </span><span class="tok-si">{</span><span class="tok-nb">hex</span><span class="tok-p">(</span><span class="tok-n">content_pointer_VAD</span><span class="tok-p">)</span><span class="tok-si">}</span><span class="tok-s2">"</span><span class="tok-p">)</span>
+        <span class="tok-k">return</span> <span class="tok-kc">False</span>
 
-    content_virtual_address = int.from_bytes(content_pointer_bytes, byteorder=&quot;little&quot;)
-    return content_virtual_address
+    <span class="tok-n">content_virtual_address</span> <span class="tok-o">=</span> <span class="tok-nb">int</span><span class="tok-o">.</span><span class="tok-n">from_bytes</span><span class="tok-p">(</span><span class="tok-n">content_pointer_bytes</span><span class="tok-p">,</span> <span class="tok-n">byteorder</span><span class="tok-o">=</span><span class="tok-s2">"little"</span><span class="tok-p">)</span>
+    <span class="tok-k">return</span> <span class="tok-n">content_virtual_address</span>
 </code></pre>
 <p>Also, we can leverage our knowledge of content pointer VAD attributes.</p>
-<pre><code class="language-python">    def find_content_pointer_vad(self, vad_node):
-        kernel = self.context.modules[self.config['kernel']]
-        protect_vals = vadinfo.VadInfo.protect_values(
-            self.context,
-            kernel.layer_name,
-            kernel.symbol_table_name
-        )
-        winnt_vals = vadinfo.winnt_protections
+<pre><code class="language-python">    <span class="tok-k">def</span><span class="tok-w"> </span><span class="tok-nf">find_content_pointer_vad</span><span class="tok-p">(</span><span class="tok-bp">self</span><span class="tok-p">,</span> <span class="tok-n">vad_node</span><span class="tok-p">):</span>
+        <span class="tok-n">kernel</span> <span class="tok-o">=</span> <span class="tok-bp">self</span><span class="tok-o">.</span><span class="tok-n">context</span><span class="tok-o">.</span><span class="tok-n">modules</span><span class="tok-p">[</span><span class="tok-bp">self</span><span class="tok-o">.</span><span class="tok-n">config</span><span class="tok-p">[</span><span class="tok-s1">'kernel'</span><span class="tok-p">]]</span>
+        <span class="tok-n">protect_vals</span> <span class="tok-o">=</span> <span class="tok-n">vadinfo</span><span class="tok-o">.</span><span class="tok-n">VadInfo</span><span class="tok-o">.</span><span class="tok-n">protect_values</span><span class="tok-p">(</span>
+            <span class="tok-bp">self</span><span class="tok-o">.</span><span class="tok-n">context</span><span class="tok-p">,</span>
+            <span class="tok-n">kernel</span><span class="tok-o">.</span><span class="tok-n">layer_name</span><span class="tok-p">,</span>
+            <span class="tok-n">kernel</span><span class="tok-o">.</span><span class="tok-n">symbol_table_name</span>
+        <span class="tok-p">)</span>
+        <span class="tok-n">winnt_vals</span> <span class="tok-o">=</span> <span class="tok-n">vadinfo</span><span class="tok-o">.</span><span class="tok-n">winnt_protections</span>
 
-        if vad_node.get_tag() != &quot;VadS&quot;:
-            #print(f&quot;{hex(vad_node.get_start())}: wrong tag!&quot;)
-            return True
+        <span class="tok-k">if</span> <span class="tok-n">vad_node</span><span class="tok-o">.</span><span class="tok-n">get_tag</span><span class="tok-p">()</span> <span class="tok-o">!=</span> <span class="tok-s2">"VadS"</span><span class="tok-p">:</span>
+            <span class="tok-c1">#print(f"{hex(vad_node.get_start())}: wrong tag!")</span>
+            <span class="tok-k">return</span> <span class="tok-kc">True</span>
 
-        if vad_node.get_protection(protect_vals, winnt_vals) != &quot;PAGE_READWRITE&quot;:
-            #print(f&quot;{hex(vad_node.get_start())}: wrong protection!&quot;)
-            return True
+        <span class="tok-k">if</span> <span class="tok-n">vad_node</span><span class="tok-o">.</span><span class="tok-n">get_protection</span><span class="tok-p">(</span><span class="tok-n">protect_vals</span><span class="tok-p">,</span> <span class="tok-n">winnt_vals</span><span class="tok-p">)</span> <span class="tok-o">!=</span> <span class="tok-s2">"PAGE_READWRITE"</span><span class="tok-p">:</span>
+            <span class="tok-c1">#print(f"{hex(vad_node.get_start())}: wrong protection!")</span>
+            <span class="tok-k">return</span> <span class="tok-kc">True</span>
 
-        if vad_node.get_private_memory() != 1:
-            #print(f&quot;{hex(vad_node.get_start())}: wrong private memory config!&quot;)
-            return True
+        <span class="tok-k">if</span> <span class="tok-n">vad_node</span><span class="tok-o">.</span><span class="tok-n">get_private_memory</span><span class="tok-p">()</span> <span class="tok-o">!=</span> <span class="tok-mi">1</span><span class="tok-p">:</span>
+            <span class="tok-c1">#print(f"{hex(vad_node.get_start())}: wrong private memory config!")</span>
+            <span class="tok-k">return</span> <span class="tok-kc">True</span>
 
-        # Keep everything else
-        return False
+        <span class="tok-c1"># Keep everything else</span>
+        <span class="tok-k">return</span> <span class="tok-kc">False</span>
 </code></pre>
 <p>The link to the complete version of the plugin can be found below.</p>
 <p>Using the plugin, we can extract the notes from all <em>notepad.exe</em> processes with just their PIDs.</p>
@@ -477,7 +478,7 @@ $ vol -f Notepad_forensics.raw windows.note_extractor --pid 996
 $ vol -f Notepad_forensics.raw windows.note_extractor --pid 2632
 0x1a47e6500a0   Window 5: Very long text being repeated over and over. Very long text being repeated over and over. Very long text being repeated over and over. Very long text being repeated over and over. Very long text being repeated over and over. Very long text being repeated over and over. Very long text being repeated over and over. Very long text being repeated over and over. [REMOVED]
 </code></pre>
-<h4><em>Note: This was performed on Windows 10 and Notepad version 10.0.19041.1865. Results may differ for other versions of Windows or Notepad.</em></h4>
+<h4 id="note-this-was-performed-on-windows-10-and-notepad-version-100190411865-results-may-differ-for-other-versions-of-windows-or-notepad"><em>Note: This was performed on Windows 10 and Notepad version 10.0.19041.1865. Results may differ for other versions of Windows or Notepad.</em></h4>
 <pre><code class="language-sh">$ vol -f Notepad_forensics.raw windows.info
 Volatility 3 Framework 2.27.0
 Progress:  100.00               PDB scanning finished
@@ -515,10 +516,10 @@ Original File Name              : NOTEPAD.EXE
 Product Name                    : Microsoft® Windows® Operating System
 Product Version                 : 10.0.19041.1865
 </code></pre>
-<h2>4. Reflection</h2>
+<h2 id="4-reflection">4. Reflection</h2>
 <p>I learned how to make <em>Volatility</em> plugins and <em>Volshell</em> scripts through this scenario. Also, analyzing process dumps in this way was very interesting and I am looking forward to doing similar activities in the future.</p>
-<h2>5. Tools used</h2>
-<p>Custom tooms I used can be found on my Github.</p>
+<h2 id="5-tools-used">5. Tools used</h2>
+<p>Custom tools I used can be found on my Github.</p>
 <ul>
 <li>
 <p><em>get_byte_offset</em>:<br />
