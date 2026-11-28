@@ -68,8 +68,8 @@ PID     PPID    ImageFileName   Offset(V)       Threads Handles SessionId       
 $ file 5740.Windows\ Defend.0x7ff7b1310000.dmp
 5740.Windows Defend.0x7ff7b1310000.dmp: PE32+ executable (console) x86-64, for MS Windows, 19 sections
 ```
-![[imported_functions_1.png]]
-![[imported_functions_2.png]]
+![[imported_functions_1.webp]]
+![[imported_functions_2.webp]]
 
 Upon dumping and the executable and viewing imported functions, several interesting functions can be seen. The executable seems to 1) create threads, 2) create hooks, and 3) connect to a remote server.
 
@@ -101,7 +101,7 @@ The HTTP request has `local_2d8` as the request header and `local_2a8` as the op
 
 Assuming this hypothesis is correct, let's view what's inside `local_2a8`.
 
-![[5740_VA_7ff7b131d040.png]]
+![[5740_VA_7ff7b131d040.webp]]
 ``` hex
 4e 4f 54 45 50 41 44 5b 31 33 5d 5b 31 36 30 5d 5b 31 36 30 5d 5b 31 36 30 5d 5b 31 36 30 5d 5b 31 36 30 5d 5b 31 36 30 5d 5b 31 36 30 5d 5b 31 36 30 5d 5b 31 36 30 5d 5b 31 36 30 5d 5b 31 36 30 5d 5b 31 36 30 5d 5b 31 36 30 5d 5b 31 36 30 5d 5b 31 36 30 5d 5b 31 36 30 5d 5b 31 36 30 5d 5b 31 36 30 5d 5b 31 36 30 5d 5b 31 36 30 5d 5b 31 36 30 5d 5b 31 36 30 5d 5b 31 36 30 5d 50 41 53 53 57 4f 52 44 5b 31 36 30 5d 5b 31 38 36 5d 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
 ```
@@ -120,7 +120,7 @@ We can assume `local_2a8` is as follows:
 
 Now that we know what data is sent to the C2 server, time to see how it is collected. The data in `local_2a8` suggests keyboard input is being captured and exfiltrated. If this is true, `SetWindowsHookExA` should create a hook for keyboard input. 
 
-![[5740_SetWindowsHookExA_references.png]]
+![[5740_SetWindowsHookExA_references.webp]]
 
 There is only 1 reference to `SetWindowsHookExA`, at `0x7ff7b131168b`. Following this address, we can see:
 
@@ -224,7 +224,7 @@ TreeDepth Offset         PID  TID  StartAddress   StartPath                     
 
 The first thread starts at `0x7ff7b1311410` which should be the address of the entry point. You can confirm this by looking at the `AddressOfEntryPoint` member of the `_IMAGE_OPTIONAL_HEADER64`
 
-![[5740_AddressOfEntryPoint.png]]
+![[5740_AddressOfEntryPoint.webp]]
 
 The second thread starts at `0x7ff7b13115a1` which is the address of the function that connects to the C2 server and sends data. 
 
@@ -308,5 +308,5 @@ The keylogger and downloader used in this scenario can be found in the reference
 [1] MicrosoftDocs/cpp-docs/docs/c-runtime-library/reference/remove-wremove.md, 2026/04/08, https://github.com/MicrosoftDocs/cpp-docs/blob/main/docs/c-runtime-library/reference/remove-wremove.md
 [2] SetWindowsHookExA function (winuser.h), 2026/04/08, https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-setwindowshookexa
 [3] HOOKPROC callback function (winuser.h), 2026/04/08, https://learn.microsoft.com/en-us/windows/win32/api/winuser/nc-winuser-hookproc
-[4] LowLevelKeyboardProc funcion, 2026/04/08, https://learn.microsoft.com/en-us/windows/win32/winmsg/lowlevelkeyboardproc
+[4] LowLevelKeyboardProc function, 2026/04/08, https://learn.microsoft.com/en-us/windows/win32/winmsg/lowlevelkeyboardproc
 [5] (DeceptiveRat, 2025/05/08) DeceptiveRat/malware-dev/windows-simple_keylogger, 2026/04/08, https://github.com/DeceptiveRat/malware-dev/tree/main/windows-simple_keylogger

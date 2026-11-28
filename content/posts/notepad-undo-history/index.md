@@ -7,31 +7,31 @@ I will continue to analyze *notepad.exe* for deleted text in this post. The focu
 ## 1. Scenario
 #### Window 1 creation steps 
 
-![[window1_state1.png]]
+![[window1_state1.webp]]
 It starts out with 2 text.
 
-![[window1_state2.png]]
+![[window1_state2.webp]]
 Both texts are deleted. 
 
-![[window1_state2_ctrlz.png]]
+![[window1_state2_ctrlz.webp]]
 Using `ctrl z` we can see `state1` is restored.
 
 #### Window 2 creation steps
 
-![[window2_state1.png]]
+![[window2_state1.webp]]
 Starts out same as the first window.
 
-![[window2_state2.png]]
+![[window2_state2.webp]]
 One word is deleted.
 
-![[window2_state3.png]]
+![[window2_state3.webp]]
 A shorter word is added.
 
-![[window2_state3_ctrlz.png]]
+![[window2_state3_ctrlz.webp]]
 `ctrl z` restores the deleted word, replacing the new word.
 
 #### Memory capture state:
-![[capture_state.png]]
+![[capture_state.webp]]
 
 Window 3 is created in the same way as window 1, except the capture happened with the deleted text restored.
 
@@ -108,7 +108,7 @@ $ cat xxd_4916_0x1b6de5a0000.txt | grep -C 20 60680
 
 This doesn't seem to be very useful, but upon closer examination, we can kind of start to see a pattern emerge. 
 
-![[undo_text_surrounding_pattern.png]]
+![[undo_text_surrounding_pattern.webp]]
 
 At first, I noticed numbers being incremented. Then looking closer, we can see a few more patterns.
 
@@ -151,7 +151,7 @@ There doesn't seem to be anything of note so far.
 
 Because it is difficult to analyze undo text using just 1 process, I created another *.raw* file. The following is a simple diagram showing how each file was created.
 
-![[switch_state_images_creation.png]]
+![[switch_state_images_creation.webp]]
 
 First, let's get the PID of the *notepad.exe* process and VAD used. 
 
@@ -302,7 +302,7 @@ Fortunately, these undo text seem to follow the same pattern as "text2" from PID
 
 Before creating the plugin, I summarized the discoveries in a simple diagram. 
 
-![[undo_text_layout.png]]
+![[undo_text_layout.webp]]
 
 ## 3. plugin creation
 Using the criteria from the previous post to find the VAD containing the content pointer, we can get the address of the VAD containing the displayed text. 
@@ -400,7 +400,7 @@ Product Version                 : 10.0.19041.1865
 I need to work on making my posts more readable and easy to understand. 
 
 ## 5. Tools used
-Custom tooms I used can be found on my Github.
+Custom tools I used can be found on my Github.
 
 - *note_extractor* and *extract_heap*:
 	- https://github.com/DeceptiveRat/Custom_Volatility_Utilities

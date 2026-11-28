@@ -1,6 +1,6 @@
 # Post sources
 
-These posts are copies of write-ups from the Study_Blog repository (https://github.com/DeceptiveRat/Study_Blog), taken at commit b7471af on 2026-11-28. Only the images each post embeds were copied.
+These posts are copies of write-ups from the Study_Blog repository (https://github.com/DeceptiveRat/Study_Blog), made with `import_posts.py` from commit b7471af on 2026-11-28. `manifest.json` in this folder is the record of what was copied and changed; this file explains it in plain words.
 
 | Folder | Source file in Study_Blog |
 |---|---|
@@ -11,13 +11,16 @@ These posts are copies of write-ups from the Study_Blog repository (https://gith
 | fat32-manual-recovery | File System Forensics/Post 1 - recovering deleted data from FAT file system.md |
 | digital-evidence-acquisition | 한국어_자료/자료 2 - 디지털 증거 수집.md |
 
-Edits made to the copies (the wording is otherwise unchanged):
+Edits applied to the copies (listed in `manifest.json` and re-applied on every import):
 
-- Removed the Google Drive download links for the raw memory dumps (notepad-memory, notepad-undo-history) and the USB disk image (fat32-manual-recovery), together with the heading or list line that introduced them.
+- Removed the Google Drive download links for the raw memory dumps (notepad-memory, notepad-undo-history) and the USB disk image (fat32-manual-recovery), with the heading or list line that introduced them.
+- Spelling only: tooms → tools, suprising → surprising, funcion → function, indiciating → indicating, addresss → address, acessed → accessed, strint → string, knowlege → knowledge, 메뉴얼 → 매뉴얼. The same typos are still in Study_Blog itself.
+- Images were stored as lossless WebP no wider than 1400px, and the image embeds were renamed to match.
 
-Changes applied automatically by build.py when the pages are generated:
+Changes applied by build.py when the pages are generated:
 
 - Obsidian image embeds and wiki links are converted to standard HTML.
 - Command-output blocks longer than 40 lines are shortened to their first 25 and last 10 lines, with a "[... N lines trimmed ...]" marker. Code blocks are never shortened.
+- Headings get link anchors, long posts get a table of contents, and code is syntax-highlighted.
 
-If a post changes in Study_Blog, copy it here again and re-apply the edits above.
+To refresh after changing a post in Study_Blog: `python3 import_posts.py ../Study_Blog`, then `python3 build.py`.

@@ -10,10 +10,10 @@ There are 6 *notepad.exe* windows open:
 6. new note, text written and deleted, then undone with `ctrl+z`
 
 Screenshot of all Windows:
-![[All_windows_2.png]]
+![[All_windows_2.webp]]
 
 Window 6 had "moretextmoretext..." after "ctrl+z", that was deleted all at once before the memory dump was acquired:
-![[All_windows_1.png]]
+![[All_windows_1.webp]]
 
 ## 2. Analysis
 First let's check the *pslist* plugin to make sure all processes were captured.
@@ -342,7 +342,7 @@ First, let's verify we can use *vadyarascan* with the signature we found to extr
 $ vol -f Notepad_forensics.raw vadyarascan --pid 7152 --yara-string "{ [signature] }"
 ```
 
-This doesn't output anything, meaning there was no match anywhere. This is not that suprising if you think about it, because if the signature crosses VAD boundaries, it would fail to match. 
+This doesn't output anything, meaning there was no match anywhere. This is not that surprising if you think about it, because if the signature crosses VAD boundaries, it would fail to match. 
 
 To deal with this problem, we can find the VAD containing the content pointer, find the offset of the pointer, and use a signature of the same length so it fits inside the same VAD.
 
@@ -382,7 +382,7 @@ Subtracting 1 from the starting address of our content pointer VAD, we can find 
 
 Below is a very simple diagram depicting a generic *Notepad.exe* process, summarizing what we've found out. The addresses were chosen at random and may be different for each process.
 
-![[Memory Forensics Scenario 2 - Generic Notepad.png]]
+![[Memory Forensics Scenario 2 - Generic Notepad.webp]]
 
 We now have a way to find the contents of short notes, but what about long notes? 
 
@@ -581,7 +581,7 @@ Product Version                 : 10.0.19041.1865
 I learned how to make *Volatility* plugins and *Volshell* scripts through this scenario. Also, analyzing process dumps in this way was very interesting and I am looking forward to doing similar activities in the future. 
 
 ## 5. Tools used
-Custom tooms I used can be found on my Github. 
+Custom tools I used can be found on my Github. 
 - *get_byte_offset*:
 https://github.com/DeceptiveRat/DF_tools
 

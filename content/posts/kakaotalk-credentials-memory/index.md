@@ -5,25 +5,25 @@ I created 5 memory dumps for this scenario.
 
 The first memory dump is named *kakaotalk_passwdlogin_keeploggedin.raw*. It was created by selecting "keep me logged in" then logging in with my email and password.
 
-![[image1_login.png]]
+![[image1_login.webp]]
 
 The following is a diagram showing how the remaining 4 memory dumps were created.
 
-![[Image Creation.png]]
+![[Image Creation.webp]]
 
 *state1.raw* was dumped before logging in. *state2.raw* was dumped right after logging in using my password. *state3.raw* and *state4.raw* were each created after opening a chatroom and sending a message, respectively.
 
 *state1.raw* capture moment:
-![[state1.png]]
+![[state1.webp]]
 
 *state2.raw* capture moment:
-![[Memory Forensics/Post 4 images/state2.png]]
+![[state2.webp]]
 
 *state3.raw* capture moment:
-![[Memory Forensics/Post 4 images/state3.png]]
+![[state3.webp]]
 
 *state4.raw* capture moment:
-![[state4.png]]
+![[state4.webp]]
 
 ## 2. Analysis
 

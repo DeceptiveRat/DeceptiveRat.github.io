@@ -36,7 +36,7 @@ The first MBR entry is not of type `0xEE` which would indicate a GPT partition.
 The first partition in the image is:
 - byte 0: not bootable
 - bytes 1~3: starts at CHS address `0x000321`
-- byte 4: partition type `0x0c`, indiciating a FAT32 File System with LBA<sup>[1]</sup>
+- byte 4: partition type `0x0c`, indicating a FAT32 File System with LBA<sup>[1]</sup>
 - bytes 5~7: ending CHS address `0xfad87a`
 - bytes 8~11: starting LBA address `0x00000800`
 - bytes 12~15: `0x00787800` sectors long; 4042260480 bytes long
@@ -166,7 +166,7 @@ The second directory entry has an attribute value of `0x0f` at byte 11. This mea
 - byte 13: checksum `0x43`
 - bytes 14~25: string containing characters 6~11; "ork.tx"
 - bytes 26~27: reserved and empty
-- bytes 28~31: strint containing characters 12~13; "t"
+- bytes 28~31: string containing characters 12~13; "t"
 
 Because this is a LFN entry, a corresponding *Short File Name(SFN)* entry is required to get file metadata such as timestamps, file size, and content address.
 
@@ -188,7 +188,7 @@ The third directory entry contains the following data:
 - bytes 20~21: high bytes of cluster address `0x0000`
 - bytes 22~23: written time `0x5d4c`
 - bytes 24~25: written date `0x5c89`
-- bytes 26~27: low bytes of cluster addresss `0x0006`
+- bytes 26~27: low bytes of cluster address `0x0006`
 - bytes 28~31: file size `0x00000040`
 
 The date and time stamps should be converted to a more readable format.
@@ -202,7 +202,7 @@ $ fat_time_converter -t 5d4c -x
 
 All time stamps can be converted to `2026-04-09 11:42:24.000000 UTC`
 
-To summarize, the first file in the root directory is called "homework.txt", created and acessed on `2026-04-09 11:42:24.000000 UTC`, with data at cluster `0x06`.
+To summarize, the first file in the root directory is called "homework.txt", created and accessed on `2026-04-09 11:42:24.000000 UTC`, with data at cluster `0x06`.
 
 Using the cluster address and file size, we can get the contents of "homework.txt". Root directory at cluster 2 is at sector offset 17472 so cluster 6 is at sector offset `17472 + 4*8 = 17504`
 
@@ -373,7 +373,7 @@ fifth_recovered_image.jpg: JPEG image data, JFIF standard 1.02, resolution (DPI)
 ## 3. Reflection
 I was successfully able to recover all files without using automated tools. But it would have been much more difficult if the file allocations were not contiguous as it usually is in real life. 
 
-Despite it being a somewhat "easy" challenge, I had to look up many details regarding the FAT File System and so it took longer than expected. However, I was able to review and reinforce my knowlege of the FAT FS as I intended. 
+Despite it being a somewhat "easy" challenge, I had to look up many details regarding the FAT File System and so it took longer than expected. However, I was able to review and reinforce my knowledge of the FAT FS as I intended. 
 
 Perhaps I will try a more difficult FAT challenge with corrupted bytes or fragmented files. 
 
