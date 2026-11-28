@@ -1,22 +1,22 @@
-# Test audit: tests/test_build.py
+# Test audit: tests/test_build.py and tests/test_import_posts.py
 
-Target: `build.py` (`build_site`, `ContentError`). 100 test cases from 37 test functions, all passing.
+Targets: `build.py` (`build_site`, `build_sitemap`, `ContentError`) and `import_posts.py` (`import_posts`, `PostImportError`, `make_webp_converter`). 138 test cases from 59 test functions, all passing.
 
 ## Self-Audit Checklist
 
-- (a) **Zero internal mocks:** yes. Every test builds real files under `tmp_path` or a `TemporaryDirectory` and reads them back with an independent `html.parser`-based reader defined in the test file. The only patch is the autouse fixture that blocks `socket.socket.connect`.
-- (b) **Zero imported implementation constants:** yes. Only `build_site` and `ContentError` are imported. The UI strings, ID regex, theme script and owned-directory list in `build.py` are not imported; tests check behaviour through attributes (`data-lang-switch`, `class="title-link"`, `rel="canonical"`) and file paths.
-- (c) **Zero bare `Exception` assertions:** yes. Every error test uses `pytest.raises(ContentError)` and asserts the exact `.path`.
+- (a) **Zero internal mocks:** yes. Every test builds real files under `tmp_path` or a `TemporaryDirectory` and reads them back with an independent `html.parser`-based reader defined in the test file. The only patch is the autouse fixture that blocks `socket.socket.connect`. The import tests pass a small real converter function (`to_webp_name`) instead of ImageMagick; one extra test runs the real ImageMagick converter and is skipped when it is not installed.
+- (b) **Zero imported implementation constants:** yes. Only the public functions and error classes listed above are imported. The UI strings, ID regex, theme script and owned-directory list in `build.py` are not imported; tests check behaviour through attributes (`data-lang-switch`, `class="title-link"`, `rel="canonical"`) and file paths.
+- (c) **Zero bare `Exception` assertions:** yes. Every error test uses `pytest.raises(ContentError)` or `pytest.raises(PostImportError)` and asserts the exact `.path` or `.slug`.
 - (d) **Exact `==` assertions on outputs:** yes, with one partial exception. `test_real_site_css_fonts_exist` asserts `len(font_urls) >= 2` inside its tuple, because the number of font faces is a styling choice. It still asserts `missing == []` exactly.
 
 Not applied, and why:
 
 - **`tracemalloc` ceiling:** not used. `build_site` reads one small JSON file and processes no streams or large collections.
-- **Brute-force oracle:** used where an algorithm exists. The link checker, the third-party-host scan, the counterpart mapping, the output-trimming rule (`expected_block`) and the PNG header (`png_bytes`) are re-derived independently in the test file instead of trusting the generator.
+- **Brute-force oracle:** used where an algorithm exists. The link checker, the third-party-host scan, the counterpart mapping, the output-trimming rule (`expected_block`), the PNG header (`png_bytes`), the three WebP header kinds (`webp_bytes`) and the edit-application rule (a plain `str.replace` loop) are re-derived independently in the test file instead of trusting the generator.
 
 ## Sabotage Map
 
-Thirteen of these were confirmed by planting the bug in a scratch copy and watching the suite fail; they are marked [verified].
+Twenty-four of these were confirmed by planting the bug in a scratch copy and watching the suite fail; they are marked [verified].
 
 | Test | Shortcut or bug it catches |
 |---|---|
@@ -57,3 +57,29 @@ Thirteen of these were confirmed by planting the bug in a scratch copy and watch
 | `test_svg_project_image_uses_its_declared_size` | SVG size read from the wrong attribute or not at all. |
 | `test_removing_an_image_removes_its_copy` | Old images left in `images/` after a project drops its image. [verified] |
 | `test_bad_project_images_are_rejected` | Missing files, other formats, folder paths, fake PNGs, or missing alt text accepted. |
+| `test_project_links_can_point_at_published_posts` | Post links rendered as external links, or pointing at the English post from Korean pages. |
+| `test_bad_post_links_are_rejected` | Links to unknown posts, or links with both or neither of url/post, accepted. [verified for unknown slugs] |
+| `test_post_images_get_their_real_size_and_lazy_loading` | Post images without width/height or lazy loading. |
+| `test_webp_project_images_report_their_size` | Wrong size for any of the three WebP container kinds. [verified for VP8L] |
+| `test_headings_get_unique_ids_and_a_table_of_contents` | Duplicate or unstable heading ids, Hangul dropped, or h4 headings in the contents. [verified for duplicates] |
+| `test_short_posts_have_no_table_of_contents` | A contents box on short posts. [verified for the threshold] |
+| `test_code_is_highlighted_but_output_is_not_and_text_is_unchanged` | Highlighting shell output, changing code text, or unescaped code. [verified for shell output] |
+| `test_featured_projects_come_first_with_thumbnails` | Featured projects out of order, or thumbnails on non-featured cards. [verified for thumbnails] |
+| `test_featured_must_be_a_boolean` | Truthy non-booleans accepted as "featured". [verified for 1] |
+| `test_sitemap_lists_every_page_with_alternates_and_robots_points_to_it` | Missing Korean or post pages, missing alternates, 404/redirect pages listed. [verified for Korean pages] |
+| `test_sitemap_is_not_written_for_invalid_content` | A sitemap written from invalid content. |
+
+## Sabotage Map: tests/test_import_posts.py
+
+| Test | Shortcut or bug it catches |
+|---|---|
+| `test_copies_text_with_edits_and_only_embedded_images` | Copying every image in the folder, treating embeds inside code as real, or skipping edits. |
+| `test_edits_apply_in_order_and_see_earlier_results` | Applying edits to the original text instead of in sequence. |
+| `test_bad_edits_fail_and_change_nothing` | Accepting a find text that matches 0 or 2 times, empty finds, or partial writes. [verified for 2 matches] |
+| `test_folder_in_embed_disambiguates_duplicate_names` | Picking the wrong file when two folders hold the same name. |
+| `test_bad_sources_and_images_are_rejected` | Ambiguous or missing images, sources outside the root, or unsafe slugs accepted. [verified for outside sources] |
+| `test_converted_images_get_their_embeds_rewritten` | Embeds left pointing at the old name, size suffix lost, or embeds in code rewritten. |
+| `test_reimport_replaces_the_slug_folder_and_leaves_others` | Stale images kept, or other folders and files touched. |
+| `test_edits_match_a_plain_replace_oracle` (Hypothesis) | Edit application differing from plain sequential replacement. |
+| `test_manifest_order_does_not_change_the_output` (Hypothesis) | Results that depend on manifest order. [verified with partial replacement] |
+| `test_real_webp_converter_shrinks_wide_images` | The ImageMagick converter not resizing, not producing WebP, or not renaming. |
