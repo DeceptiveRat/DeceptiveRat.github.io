@@ -21,6 +21,7 @@ Tests:  python3 -m pytest
 
 from __future__ import annotations
 
+import hashlib
 import html
 import json
 import posixpath
@@ -648,6 +649,11 @@ class Ctx:
         start = posixpath.dirname(self.rel) or "."
         return posixpath.relpath(target_rel, start)
 
+    def asset(self, name):
+        """Link to a static file, versioned by its content so browsers never pair new HTML with an old cached copy."""
+        version = self.c.get("asset_versions", {}).get(name)
+        return self.href(name) + (f"?v={version}" if version else "")
+
     def abs_url(self, rel):
         if rel.endswith("index.html"):
             rel = rel[: -len("index.html")]
@@ -688,8 +694,8 @@ def head(ctx, title, description, en_rel, ko_rel, og_type="website", indexable=T
   <meta property="og:site_name" content="DeceptiveRat" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" type="image/svg+xml" href="{ctx.href('favicon.svg')}" />
-  <link rel="stylesheet" href="{ctx.href('style.css')}" />
-  <script src="{ctx.href('site.js')}" defer></script>
+  <link rel="stylesheet" href="{ctx.asset('style.css')}" />
+  <script src="{ctx.asset('site.js')}" defer></script>
 </head>
 """
 
@@ -1036,6 +1042,7 @@ def render_404(content):
 
 def render_redirect(content):
     """project.html?id=<id> was the old project URL; send visitors on."""
+    ctx = Ctx(content, "en", "project.html")
     return "project.html", f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -1044,7 +1051,7 @@ def render_redirect(content):
   <script>{THEME_SCRIPT}{REDIRECT_SCRIPT}</script>
   <title>Redirecting — DeceptiveRat</title>
   <meta name="robots" content="noindex" />
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="{ctx.asset('style.css')}" />
 </head>
 <body>
   <main class="standalone">
@@ -1172,6 +1179,11 @@ def build_site(content_file, out_dir) -> list[str]:
     """
     out_dir = Path(out_dir)
     content = load_content(Path(content_file))
+    content["asset_versions"] = {
+        name: hashlib.sha256((out_dir / name).read_bytes()).hexdigest()[:10]
+        for name in ("style.css", "site.js")
+        if (out_dir / name).is_file()
+    }
     pages = render_site(content, cv_exists=(out_dir / "cv.pdf").is_file())
 
     for owned in OWNED_DIRS:

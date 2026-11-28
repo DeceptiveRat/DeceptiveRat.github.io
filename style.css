@@ -135,6 +135,12 @@ code {
   border: 1px solid var(--border);
 }
 
+/* Images never grow wider than their container, even if a rule elsewhere is missing. */
+img {
+  max-width: 100%;
+  height: auto;
+}
+
 a {
   color: var(--link);
   text-decoration: none;

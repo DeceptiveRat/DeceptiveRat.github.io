@@ -1097,3 +1097,66 @@ def test_sitemap_is_not_written_for_invalid_content(tmp_path):
     with pytest.raises(ContentError):
         build_sitemap(write_content(tmp_path, content), out)
     assert file_set(out) == set()
+
+
+# ---------------------------------------------------------------------------
+# Cache busting
+#
+# Specification: GitHub Pages lets browsers cache files for 10 minutes, so new
+# HTML could be shown with an old stylesheet. Every page links style.css and
+# site.js with "?v=" plus the first 10 hex digits of the file's SHA-256, taken
+# from the output folder. If the file is missing, the link has no version.
+# ---------------------------------------------------------------------------
+
+import hashlib
+
+
+def asset_links(out):
+    found = {}
+    for page_path in sorted(out.rglob("*.html")):
+        page = read_page(page_path)
+        rel = page_path.relative_to(out).as_posix()
+        css = [el.attrs["href"] for el in page.find("link", rel="stylesheet")]
+        js = [el.attrs["src"] for el in page.find("script") if "src" in el.attrs]
+        found[rel] = (css, js)
+    return found
+
+
+def test_asset_links_carry_a_content_version(tmp_path):
+    out = tmp_path / "out"
+    out.mkdir()
+    (out / "style.css").write_text("body { color: red; }\n", encoding="utf-8")
+    (out / "site.js").write_text("console.log(1);\n", encoding="utf-8")
+    build_site(write_content(tmp_path, make_content()), out)
+    css_v = hashlib.sha256((out / "style.css").read_bytes()).hexdigest()[:10]
+    js_v = hashlib.sha256((out / "site.js").read_bytes()).hexdigest()[:10]
+    links = asset_links(out)
+    assert {
+        "index.html": links["index.html"],
+        "ko/projects/alpha.html": links["ko/projects/alpha.html"],
+        "404.html": links["404.html"],
+        "project.html": links["project.html"],
+    } == {
+        "index.html": ([f"style.css?v={css_v}"], [f"site.js?v={js_v}"]),
+        "ko/projects/alpha.html": ([f"../../style.css?v={css_v}"], [f"../../site.js?v={js_v}"]),
+        "404.html": ([f"/style.css?v={css_v}"], [f"/site.js?v={js_v}"]),
+        "project.html": ([f"style.css?v={css_v}"], []),
+    }
+
+
+def test_changing_the_stylesheet_changes_its_version(tmp_path):
+    out = tmp_path / "out"
+    out.mkdir()
+    (out / "style.css").write_text("a {}\n", encoding="utf-8")
+    build_site(write_content(tmp_path, make_content()), out)
+    first = asset_links(out)["index.html"][0]
+    (out / "style.css").write_text("a { color: blue; }\n", encoding="utf-8")
+    build_site(write_content(tmp_path, make_content()), out)
+    second = asset_links(out)["index.html"][0]
+    expected = hashlib.sha256(b"a { color: blue; }\n").hexdigest()[:10]
+    assert (first != second, second) == (True, [f"style.css?v={expected}"])
+
+
+def test_missing_assets_are_linked_without_a_version(tmp_path):
+    out = build_minimal(tmp_path)
+    assert asset_links(out)["index.html"] == (["style.css"], ["site.js"])

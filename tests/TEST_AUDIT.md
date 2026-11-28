@@ -1,6 +1,6 @@
 # Test audit: tests/test_build.py and tests/test_import_posts.py
 
-Targets: `build.py` (`build_site`, `build_sitemap`, `ContentError`) and `import_posts.py` (`import_posts`, `PostImportError`, `make_webp_converter`). 138 test cases from 59 test functions, all passing.
+Targets: `build.py` (`build_site`, `build_sitemap`, `ContentError`) and `import_posts.py` (`import_posts`, `PostImportError`, `make_webp_converter`). 141 test cases from 62 test functions, all passing.
 
 ## Self-Audit Checklist
 
@@ -68,6 +68,9 @@ Twenty-four of these were confirmed by planting the bug in a scratch copy and wa
 | `test_featured_must_be_a_boolean` | Truthy non-booleans accepted as "featured". [verified for 1] |
 | `test_sitemap_lists_every_page_with_alternates_and_robots_points_to_it` | Missing Korean or post pages, missing alternates, 404/redirect pages listed. [verified for Korean pages] |
 | `test_sitemap_is_not_written_for_invalid_content` | A sitemap written from invalid content. |
+| `test_asset_links_carry_a_content_version` | Stylesheet or script linked without a content version, so browsers can pair new HTML with an old cached file. [verified] |
+| `test_changing_the_stylesheet_changes_its_version` | A version that does not change when the file changes (for example a fixed string or a timestamp of the build). |
+| `test_missing_assets_are_linked_without_a_version` | A broken "?v=" link when the file is absent. |
 
 ## Sabotage Map: tests/test_import_posts.py
 
