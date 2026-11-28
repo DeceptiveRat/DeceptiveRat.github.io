@@ -1,0 +1,106 @@
+{
+  "about": "Posts copied from https://github.com/DeceptiveRat/Study_Blog by import_posts.py. Each edit is re-applied on every import; each 'find' must match exactly once.",
+  "image_max_width": 1400,
+  "posts": [
+    {
+      "slug": "notepad-memory",
+      "source": "Memory Forensics/Post 2 - Notepad contents.md",
+      "edits": [
+        {
+          "why": "Remove the Google Drive download link for the raw memory dump",
+          "find": "\n\n- memory dump used:\nhttps://drive.google.com/file/d/16L363gn32zn86pe4SRvcDqrHWcB4-jje/view?usp=sharing\n",
+          "replace": "\n"
+        },
+        {
+          "why": "Spelling",
+          "find": "Custom tooms",
+          "replace": "Custom tools"
+        },
+        {
+          "why": "Spelling",
+          "find": "not that suprising",
+          "replace": "not that surprising"
+        }
+      ]
+    },
+    {
+      "slug": "notepad-undo-history",
+      "source": "Memory Forensics/Post 3 - Notepad contents 2.md",
+      "edits": [
+        {
+          "why": "Remove the Google Drive download links for the raw memory dumps",
+          "find": "\n\n- memory dumps used:\n\t- *switch_state1.raw*: https://drive.google.com/file/d/1sm1nB-_tedaczdSl7ZdbAD9GTMbIEn6o/view?usp=sharing\n\t- *switch_state2.raw*: https://drive.google.com/file/d/19zFMRalRJJ3jbAWj3v-RDNwNfo-LRRWe/view?usp=sharing\n\t- *switch_state2_ctrlz.raw*: https://drive.google.com/file/d/1DpjrOAa4fwHdt1-nQ_lB_bvOT6lYA5ga/view?usp=sharing\n\t- *notepad_deleted.raw*: https://drive.google.com/file/d/1vBSBbHFHUCCjFB5ZpBqHgT2-U9ozfk8v/view?usp=sharing\n",
+          "replace": "\n"
+        },
+        {
+          "why": "Spelling",
+          "find": "Custom tooms",
+          "replace": "Custom tools"
+        }
+      ]
+    },
+    {
+      "slug": "kakaotalk-credentials-memory",
+      "source": "Memory Forensics/Post 4 - Kakaotalk.md",
+      "edits": []
+    },
+    {
+      "slug": "keylogger-memory-triage",
+      "source": "Memory Forensics/Post 1 - downloader and keylogger.md",
+      "edits": [
+        {
+          "why": "Spelling",
+          "find": "LowLevelKeyboardProc funcion",
+          "replace": "LowLevelKeyboardProc function"
+        }
+      ]
+    },
+    {
+      "slug": "fat32-manual-recovery",
+      "source": "File System Forensics/Post 1 - recovering deleted data from FAT file system.md",
+      "edits": [
+        {
+          "why": "Remove the Google Drive download link for the USB disk image",
+          "find": "\n\n## files\nusb.dd file: https://drive.google.com/file/d/1IJmAcx7QKmwz1ZXuR731LjHWiPxK2b81/view?usp=drive_link\n",
+          "replace": "\n"
+        },
+        {
+          "why": "Spelling",
+          "find": "indiciating a FAT32",
+          "replace": "indicating a FAT32"
+        },
+        {
+          "why": "Spelling",
+          "find": "cluster addresss",
+          "replace": "cluster address"
+        },
+        {
+          "why": "Spelling",
+          "find": "created and acessed",
+          "replace": "created and accessed"
+        },
+        {
+          "why": "Spelling",
+          "find": "strint containing",
+          "replace": "string containing"
+        },
+        {
+          "why": "Spelling",
+          "find": "my knowlege of",
+          "replace": "my knowledge of"
+        }
+      ]
+    },
+    {
+      "slug": "digital-evidence-acquisition",
+      "source": "한국어_자료/자료 2 - 디지털 증거 수집.md",
+      "edits": [
+        {
+          "why": "Spelling",
+          "find": "메뉴얼",
+          "replace": "매뉴얼"
+        }
+      ]
+    }
+  ]
+}
