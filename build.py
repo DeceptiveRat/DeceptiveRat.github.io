@@ -42,7 +42,7 @@ STATUSES = ("public", "private", "mixed")
 ID_RE = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*\Z")
 OWNED_DIRS = ("projects", "ko", "writing", "images")
 # Optional pages at the top level; deleted on every build so removed content leaves nothing behind.
-OWNED_FILES = ("about.html",)
+OWNED_FILES = ("about.html", "resume.html")
 IMAGE_NAME_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*\.(png|svg|webp)\Z")
 POST_IMAGE_SUFFIXES = (".png", ".svg", ".webp")
 TOC_MIN_HEADINGS = 4
@@ -114,6 +114,10 @@ UI = {
         "post_in": {"en": "Written in English", "ko": "Written in Korean"},
         "contents": "Contents",
         "about_code": "PROFILE / ABOUT",
+        "resume": "Résumé",
+        "resume_sections": ["Summary", "Key achievements", "Experience & education", "Selected projects", "Skills", "Additional information"],
+        "print": "Print / Save as PDF",
+        "email": "Email",
     },
     "ko": {
         "lang_switch": "English",
@@ -144,6 +148,10 @@ UI = {
         "post_in": {"en": "영어로 작성한 글입니다", "ko": "한국어로 작성한 글입니다"},
         "contents": "목차",
         "about_code": "프로필 / 소개",
+        "resume": "이력서",
+        "resume_sections": ["요약", "주요 성과", "경력 및 학력", "주요 프로젝트", "기술", "기타"],
+        "print": "인쇄 / PDF로 저장",
+        "email": "이메일",
     },
 }
 SECTION_IDS = ["profile", "projects", "writing", "capabilities", "background"]
@@ -624,6 +632,19 @@ def _validate_about(raw):
     return {"title": title, "lede": lede, "sections": sections}
 
 
+def _validate_resume(raw):
+    """Optional résumé: a summary and achievement bullets; the rest comes from the site content."""
+    if raw.get("resume") is None:
+        return None
+    p = "resume"
+    resume = _obj(raw["resume"], p)
+    summary = _text(_req(resume, "summary", p), f"{p}.summary")
+    achievements = [
+        _text(a, f"{p}.achievements[{i}]") for i, a in enumerate(_list(_req(resume, "achievements", p), f"{p}.achievements"))
+    ]
+    return {"summary": summary, "achievements": achievements}
+
+
 def _validate_background(raw):
     items = []
     for i, b in enumerate(_list(_req(raw, "background", "content"), "background")):
@@ -665,6 +686,7 @@ def load_content(content_file: Path) -> dict:
         "capabilities": _validate_capabilities(raw),
         "background": _validate_background(raw),
         "about": _validate_about(raw),
+        "resume": _validate_resume(raw),
     }
 
 
@@ -792,10 +814,12 @@ def contact_links(ctx, cv_exists, extra=""):
 
 
 def page_links(ctx):
-    """(label, href) for the optional standalone pages (about), in the page language."""
+    """(label, href) for the optional standalone pages (about, résumé), in the page language."""
     links = []
     if ctx.c.get("about"):
         links.append((ctx.t(ctx.c["about"]["title"]), ctx.href(page_rel(ctx.lang, "about.html"))))
+    if ctx.c.get("resume"):
+        links.append((esc(ctx.ui["resume"]), ctx.href(page_rel(ctx.lang, "resume.html"))))
     return links
 
 
@@ -1193,6 +1217,91 @@ def render_about(content, lang, cv_exists):
     return rel, page
 
 
+def render_resume(content, lang):
+    resume = content["resume"]
+    rel = page_rel(lang, "resume.html")
+    ctx = Ctx(content, lang, rel)
+    site, ui = ctx.site, ctx.ui
+    name = site["name"][lang]
+    counterpart = page_rel("ko" if lang == "en" else "en", "resume.html")
+    home = page_rel(lang, "index.html")
+    titles = ui["resume_sections"]
+
+    github_label = urlsplit(site["github"]).netloc + urlsplit(site["github"]).path.rstrip("/")
+    contact = [ctx.t(value) for _, value in site["meta"]]
+    contact.append(f'<a href="{esc(site["github"])}">{esc(github_label)}</a>')
+    if site["linkedin"]:
+        contact.append(f'<a href="{esc(site["linkedin"])}">LinkedIn</a>')
+    contact.append(f'<a href="{esc(site["url"])}/">{esc(urlsplit(site["url"]).netloc)}</a>')
+    contact_html = "".join(f"<li>{item}</li>" for item in contact) + (
+        f'<li class="js-only"><a href="#" class="resume-email" data-email data-u="{esc(site["email_user"])}" '
+        f'data-d="{esc(site["email_domain"])}">{esc(ui["email"])}</a></li>'
+    )
+
+    def section(i, body):
+        return f'<section class="resume-section"><h2>{esc(titles[i])}</h2>{body}</section>'
+
+    achievements = "".join(f'<li class="resume-achievement">{ctx.t(a)}</li>' for a in resume["achievements"])
+    experience = "".join(
+        f'<div class="resume-entry"><div class="resume-date">{ctx.t(b["date"])}</div><div class="resume-entry-body">'
+        f'<h3 class="resume-entry-title">{ctx.t(b["title"])}</h3>'
+        + (f'<p class="resume-entry-desc">{ctx.t(b["desc"])}</p>' if b["desc"] else "")
+        + "</div></div>"
+        for b in content["background"]
+    )
+    projects = "".join(
+        f'<li class="resume-item"><a class="resume-project" href="{ctx.href(page_rel(lang, f"projects/{p["id"]}.html"))}">{ctx.t(p["title"])}</a>'
+        f'<span class="resume-item-desc">{ctx.t(p["summary"])}</span></li>'
+        for p in content["projects"]
+    )
+    skills = "".join(
+        f'<div class="resume-row"><span class="resume-skill-heading">{ctx.t(heading)}</span>'
+        f'<span class="resume-row-value">{" · ".join(ctx.t(t) for t in tags)}</span></div>'
+        for heading, tags in content["capabilities"]
+    )
+    extra = "".join(
+        f'<div class="resume-row"><span class="resume-extra-label">{ctx.t(row["label"])}</span>'
+        f'<span class="resume-row-value">{", ".join([esc(c) for c in row["chips"]] + ([ctx.t(row["text"])] if row["text"] else []))}</span></div>'
+        for row in content["profile"]
+    )
+    body = (
+        section(0, f'<p class="resume-summary">{ctx.t(resume["summary"])}</p>')
+        + section(1, f'<ul class="resume-list">{achievements}</ul>')
+        + section(2, experience)
+        + section(3, f'<ul class="resume-projects">{projects}</ul>')
+        + section(4, skills)
+        + section(5, extra)
+    )
+    page = head(
+        ctx,
+        f"{name} — {ui['resume']}",
+        resume["summary"][lang],
+        page_rel("en", "resume.html"),
+        page_rel("ko", "resume.html"),
+    )
+    page += f"""<body class="resume-page">
+  <div class="resume-bar">
+    <a href="{ctx.href(home)}" class="handle">← {esc(site['handle'])}</a>
+    <div class="resume-actions">
+      <button type="button" class="icon-btn js-only" data-print>{esc(ui['print'])}</button>
+{handle_actions(ctx, counterpart)}
+    </div>
+  </div>
+  <main class="resume">
+    <header class="resume-header">
+      <h1 class="resume-name">{esc(name)}</h1>
+      <p class="resume-role">{ctx.t(site['role'])}</p>
+      <ul class="resume-contact">{contact_html}</ul>
+    </header>
+    {body}
+{footer(ctx)}
+  </main>
+</body>
+</html>
+"""
+    return rel, page
+
+
 def render_404(content):
     ctx = Ctx(content, "en", "404.html", rooted=True)
     page = head(ctx, "Page not found — DeceptiveRat", "Page not found.", None, None, indexable=False)
@@ -1336,6 +1445,8 @@ def render_site(content, cv_exists):
             pages.append(render_post(content, lang, post, published, cv_exists))
         if content["about"]:
             pages.append(render_about(content, lang, cv_exists))
+        if content["resume"]:
+            pages.append(render_resume(content, lang))
     pages.append(render_404(content))
     pages.append(render_redirect(content))
     return pages
@@ -1412,6 +1523,8 @@ def build_sitemap(content_file, out_dir) -> list[str]:
     pairs += [f"writing/{w['slug']}.html" for w in content["writing"] if w["slug"]]
     if content["about"]:
         pairs.append("about.html")
+    if content["resume"]:
+        pairs.append("resume.html")
     entries = []
     for rel in pairs:
         en_url, ko_url = ctx.abs_url(page_rel("en", rel)), ctx.abs_url(page_rel("ko", rel))

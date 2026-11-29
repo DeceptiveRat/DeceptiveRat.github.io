@@ -75,6 +75,19 @@
     });
   }
 
+  // Résumé: the address is assembled here so it never appears whole in the HTML.
+  document.querySelectorAll("[data-email]").forEach(function (link) {
+    var address = link.dataset.u + "@" + link.dataset.d;
+    link.textContent = address;
+    link.href = "mailto:" + address;
+  });
+
+  document.querySelectorAll("[data-print]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      window.print();
+    });
+  });
+
   var navLinks = document.querySelectorAll(".nav-link[data-section]");
   var sections = document.querySelectorAll("main .section");
   if (navLinks.length && sections.length && "IntersectionObserver" in window) {

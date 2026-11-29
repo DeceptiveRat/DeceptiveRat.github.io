@@ -137,6 +137,8 @@ code,
 .highlight-value,
 .metric-value,
 .about-label,
+.resume-date,
+.resume-section h2,
 .card-domain,
 .status-badge,
 .tag-list span,
@@ -1297,6 +1299,170 @@ html:not(.js) .projects-grid > .project-card:last-child:nth-child(odd) {
 }
 
 /* ==========================================================================
+   Résumé (a printable document page)
+   ========================================================================== */
+
+.resume-bar {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 22px 32px 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.resume-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.resume {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 40px 32px 56px;
+}
+
+.resume-header {
+  padding-bottom: 22px;
+  border-bottom: 2px solid var(--accent);
+}
+
+.resume-name {
+  margin: 0;
+  font-size: 2.3rem;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+}
+
+.resume-role {
+  margin: 6px 0 14px;
+  font-size: 1.05rem;
+  color: var(--text-muted);
+}
+
+.resume-contact {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.resume-section {
+  padding: 24px 0 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.resume-section h2 {
+  margin: 0 0 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.resume-summary {
+  margin: 0 0 12px;
+  font-size: 0.98rem;
+  line-height: 1.7;
+}
+
+.resume-list {
+  margin: 0 0 12px;
+  padding-left: 20px;
+}
+
+.resume-achievement {
+  margin-bottom: 7px;
+  padding-left: 2px;
+  font-size: 0.93rem;
+  line-height: 1.6;
+}
+
+.resume-achievement::marker {
+  color: var(--accent);
+}
+
+.resume-entry,
+.resume-row {
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr);
+  gap: 18px;
+  padding: 6px 0;
+}
+
+.resume-date {
+  padding-top: 3px;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.resume-entry-title {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.resume-entry-desc {
+  margin: 3px 0 0;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+.resume-projects {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+}
+
+.resume-item {
+  padding: 5px 0;
+  font-size: 0.92rem;
+  line-height: 1.6;
+}
+
+.resume-project {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.resume-item-desc {
+  color: var(--text-muted);
+}
+
+.resume-item-desc::before {
+  content: " — ";
+}
+
+.resume-row {
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.resume-skill-heading,
+.resume-extra-label {
+  font-weight: 600;
+}
+
+.resume-row-value {
+  color: var(--text-muted);
+}
+
+.resume .site-footer {
+  margin-top: 36px;
+}
+
+/* ==========================================================================
    Published posts
    ========================================================================== */
 
@@ -1757,6 +1923,22 @@ html:not(.js) .projects-grid > .project-card:last-child:nth-child(odd) {
   .detail-pager > :nth-child(2) {
     grid-column: 1;
   }
+
+  .resume-bar,
+  .resume {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+
+  .resume-name {
+    font-size: 1.85rem;
+  }
+
+  .resume-entry,
+  .resume-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1787,7 +1969,7 @@ html:not(.js) .projects-grid > .project-card:last-child:nth-child(odd) {
     --border-strong: #9ca5b0;
     --text: #000000;
     --text-muted: #333333;
-    --accent: #6b4a00;
+    --accent: #0e5a6e;
     --accent-soft: transparent;
     --accent-line: #9ca5b0;
     --link: #000000;
@@ -1836,6 +2018,37 @@ html:not(.js) .projects-grid > .project-card:last-child:nth-child(odd) {
 
   .section h2.hero-title {
     font-size: 18pt;
+  }
+
+  /* The résumé prints as a compact A4 document. */
+  @page {
+    size: A4;
+    margin: 13mm 14mm;
+  }
+
+  html:has(body.resume-page) {
+    font-size: 12.5px;
+  }
+
+  .resume-bar,
+  .resume .site-footer {
+    display: none;
+  }
+
+  .resume {
+    max-width: none;
+    padding: 0;
+  }
+
+  .resume-section {
+    padding-top: 12px;
+  }
+
+  .resume-entry,
+  .resume-row,
+  .resume-item,
+  .resume-achievement {
+    break-inside: avoid;
   }
 
   .projects-grid,

@@ -17,7 +17,7 @@ Setup, once: `python3 -m pip install -r requirements-dev.txt` (tested on Python 
 3. Run the tests: `python3 -m pytest`.
 4. Commit the content change together with the regenerated files. The GitHub Actions check (`.github/workflows/check.yml`) fails if you forget to rebuild, or if a test fails.
 
-Generated (do not edit): `index.html`, `about.html`, `404.html`, `project.html`, `sitemap.xml`, `robots.txt`, `projects/`, `ko/`, `writing/`, `images/`. The build deletes and rebuilds those four folders and `about.html` every time.
+Generated (do not edit): `index.html`, `about.html`, `resume.html`, `404.html`, `project.html`, `sitemap.xml`, `robots.txt`, `projects/`, `ko/`, `writing/`, `images/`. The build deletes and rebuilds those four folders, `about.html` and `resume.html` every time.
 
 Hand-edited: `style.css`, `site.js`, `favicon.svg`, `og.png`, `fonts/`, `content/`, `build.py`, `import_posts.py`, `tests/`.
 
@@ -42,7 +42,8 @@ A Writing entry with a `slug` is published as a page from `content/posts/<slug>/
 
 ### Optional extras
 
-- **CV:** put a PDF at `cv.pdf` in the repository root and rebuild. A CV button appears in the sidebar only while that file exists.
+- **Résumé:** `resume` (a `summary` and a list of `achievements`) builds `resume.html` (and the Korean copy). Experience, projects, skills and the profile rows are pulled from the rest of `content/site.json`, so they stay in sync. The page has a Print / Save as PDF button that prints a compact A4 version. Remove `resume` to remove the page.
+- **CV:** put a PDF at `cv.pdf` in the repository root and rebuild. A CV button appears in the sidebar only while that file exists. Saving the résumé page as PDF is one way to make it; note that the PDF then contains your email address as plain text.
 - **About page:** `about` builds `about.html` (and the Korean copy), linked from the home sidebar and every footer. It has a `title`, an optional `lede`, and `sections`; each section has a `heading`, a `layout` (`"cards"`, the default, or `"timeline"`) and `items` with a `title`, a `text` and an optional `label` (the date column on a timeline). Remove `about` to remove the page.
 - **Headline:** `site.tagline` is the large headline at the top of the home page. Without it, the section keeps its plain title.
 - **Introduction:** `site.intro` in `content/site.json` is the paragraph under the headline.

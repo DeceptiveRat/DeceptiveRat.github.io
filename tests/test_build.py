@@ -1759,3 +1759,222 @@ def test_about_metrics_and_highlights_escape_their_text(tmp_path, text):
         [([text], [text])],
         [],
     )
+
+
+# ---------------------------------------------------------------------------
+# Résumé page
+#
+# Specification:
+# - "resume" (optional) is {"summary": text, "achievements": non-empty list of
+#   text}. It builds resume.html and ko/resume.html, a printable page with the
+#   site name as h1, then: the summary, the achievements in order, experience
+#   and education (every background entry: date and title), selected projects
+#   (every project title, linking to its page in the same language), skills
+#   (every capability heading) and additional information (every profile row
+#   label). Both home pages link to it. The email address is assembled by
+#   script from data attributes and never appears whole in the HTML.
+# - Without "resume" there is no résumé page and no link to one; removing it
+#   removes the pages. Bad résumé content fails at resume.<path>, and nothing
+#   is written. The sitemap lists both résumé pages when they exist.
+# ---------------------------------------------------------------------------
+
+RESUME = {
+    "summary": {"en": "Summary.", "ko": "요약."},
+    "achievements": [{"en": "First win.", "ko": "첫 성과."}, "Second win."],
+}
+
+
+def resume_structure(out, rel):
+    page = read_page(out / rel)
+
+    def texts(cls, tag=None):
+        return [el.text for el in page.elements if has_class(el, cls) and (tag is None or el.tag == tag)]
+
+    entries = [el for el in page.elements if has_class(el, "resume-entry")]
+    experience = []
+    for i, entry in enumerate(entries):
+        end = entries[i + 1].order if i + 1 < len(entries) else len(page.elements)
+        inner = page.elements[entry.order + 1 : end]
+        experience.append(
+            (
+                [el.text for el in inner if has_class(el, "resume-date")],
+                [el.text for el in inner if has_class(el, "resume-entry-title")],
+            )
+        )
+    projects = [(a.text, target_of(out, rel, a.attrs["href"])) for a in page.elements if a.tag == "a" and has_class(a, "resume-project")]
+    return {
+        "h1": [el.text for el in page.find("h1")],
+        "summary": texts("resume-summary"),
+        "achievements": texts("resume-achievement"),
+        "experience": experience,
+        "projects": projects,
+        "skills": texts("resume-skill-heading"),
+        "extra": texts("resume-extra-label"),
+    }
+
+
+@pytest.mark.parametrize(
+    "resume, expected",
+    [
+        (MISSING, (set(), {"index.html": [], "ko/index.html": []})),
+        (None, (set(), {"index.html": [], "ko/index.html": []})),
+        (RESUME, ({"resume.html", "ko/resume.html"}, {"index.html": ["resume.html"], "ko/index.html": ["ko/resume.html"]})),
+    ],
+)
+def test_resume_page_exists_only_with_resume_content_and_home_links_to_it(tmp_path, resume, expected):
+    content = make_content()
+    if resume is not MISSING:
+        content["resume"] = resume
+    out = build_minimal(tmp_path, content)
+    files = {p for p in file_set(out) if p.endswith("resume.html")}
+    links = {}
+    for rel in ("index.html", "ko/index.html"):
+        targets = {target_of(out, rel, a.attrs["href"]) for a in read_page(out / rel).find("a") if "href" in a.attrs}
+        links[rel] = sorted(t for t in targets if t.endswith("resume.html"))
+    assert (files, links) == expected
+
+
+def test_resume_collects_summary_achievements_and_site_content(tmp_path):
+    content = make_content(
+        projects=[make_project("alpha", title={"en": "Alpha", "ko": "알파"}), make_project("beta", title="Beta")],
+        background=[
+            {"date": "2026", "title": {"en": "BoB", "ko": "비오비"}, "desc": "Track"},
+            {"date": {"en": "2021 – Present", "ko": "2021 – 현재"}, "title": "University"},
+        ],
+        capabilities=[{"heading": {"en": "Disk", "ko": "디스크"}, "tags": ["NTFS"]}, {"heading": "Memory", "tags": ["Volatility"]}],
+        profile=[{"label": {"en": "Focus", "ko": "분야"}, "text": "DFIR"}, {"label": "Languages", "text": "KR"}],
+    )
+    content["resume"] = RESUME
+    out = build_minimal(tmp_path, content)
+    observed = {rel: resume_structure(out, rel) for rel in ("resume.html", "ko/resume.html")}
+    assert observed == {
+        "resume.html": {
+            "h1": ["Name"],
+            "summary": ["Summary."],
+            "achievements": ["First win.", "Second win."],
+            "experience": [(["2026"], ["BoB"]), (["2021 – Present"], ["University"])],
+            "projects": [("Alpha", "projects/alpha.html"), ("Beta", "projects/beta.html")],
+            "skills": ["Disk", "Memory"],
+            "extra": ["Focus", "Languages"],
+        },
+        "ko/resume.html": {
+            "h1": ["이름"],
+            "summary": ["요약."],
+            "achievements": ["첫 성과.", "Second win."],
+            "experience": [(["2026"], ["비오비"]), (["2021 – 현재"], ["University"])],
+            "projects": [("알파", "ko/projects/alpha.html"), ("Beta", "ko/projects/beta.html")],
+            "skills": ["디스크", "Memory"],
+            "extra": ["분야", "Languages"],
+        },
+    }
+
+
+def test_resume_title_language_switch_and_hidden_email(tmp_path):
+    content = make_content()
+    content["resume"] = RESUME
+    out = build_minimal(tmp_path, content)
+    observed = {}
+    for rel in ("resume.html", "ko/resume.html"):
+        source = (out / rel).read_text(encoding="utf-8")
+        page = read_page(out / rel)
+        (switch,) = page.find("a", **{"data-lang-switch": True})
+        observed[rel] = (
+            page.find("html")[0].attrs["lang"],
+            page.find("title")[0].text,
+            target_of(out, rel, switch.attrs["href"]),
+            "a@b.com" in source,
+            [(el.attrs["data-u"], el.attrs["data-d"]) for el in page.elements if "data-email" in el.attrs],
+        )
+    assert observed == {
+        "resume.html": ("en", "Name — Résumé", "ko/resume.html", False, [("a", "b.com")]),
+        "ko/resume.html": ("ko", "이름 — 이력서", "resume.html", False, [("a", "b.com")]),
+    }
+
+
+@pytest.mark.parametrize(
+    "resume, expected_path",
+    [
+        ("Résumé", "resume"),
+        ([], "resume"),
+        ({}, "resume.summary"),
+        ({"summary": " ", "achievements": ["x"]}, "resume.summary"),
+        ({"summary": {"en": "S"}, "achievements": ["x"]}, "resume.summary.ko"),
+        ({"summary": "S"}, "resume.achievements"),
+        ({"summary": "S", "achievements": []}, "resume.achievements"),
+        ({"summary": "S", "achievements": "x"}, "resume.achievements"),
+        ({"summary": "S", "achievements": [""]}, "resume.achievements[0]"),
+        ({"summary": "S", "achievements": ["ok", {"en": "x"}]}, "resume.achievements[1].ko"),
+        ({"summary": "S", "achievements": ["ok", "a\x00b"]}, "resume.achievements[1]"),
+    ],
+)
+def test_bad_resume_content_is_rejected_with_its_path(tmp_path, resume, expected_path):
+    content = make_content()
+    content["resume"] = resume
+    out = tmp_path / "out"
+    out.mkdir()
+    with pytest.raises(ContentError) as info:
+        build_site(write_content(tmp_path, content), out)
+    assert (info.value.path, file_set(out)) == (expected_path, set())
+
+
+def test_one_malformed_achievement_fails_the_build_and_leaves_the_site_untouched(tmp_path):
+    out = build_minimal(tmp_path)
+    before = snapshot(out)
+    content = make_content()
+    content["resume"] = {"summary": "S", "achievements": ["one", "two", {"en": "three"}]}
+    with pytest.raises(ContentError) as info:
+        build_site(write_content(tmp_path, content), out)
+    assert (info.value.path, snapshot(out)) == ("resume.achievements[2].ko", before)
+
+
+@settings(max_examples=30, deadline=None, suppress_health_check=[HealthCheck.too_slow])
+@given(summary=TEXT, achievement=TEXT)
+def test_resume_text_round_trips(summary, achievement):
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        out = tmp / "out"
+        out.mkdir()
+        content = make_content()
+        content["resume"] = {"summary": summary, "achievements": [achievement]}
+        build_site(write_content(tmp, content), out)
+        structure = resume_structure(out, "resume.html")
+        assert (structure["summary"], structure["achievements"]) == ([summary], [achievement])
+
+
+@pytest.mark.parametrize("text", HOSTILE_BUT_VALID)
+def test_resume_escapes_its_text(tmp_path, text):
+    content = make_content()
+    content["resume"] = {"summary": text, "achievements": [text]}
+    out = build_minimal(tmp_path, content)
+    structure = resume_structure(out, "resume.html")
+    scripts = [el for el in read_page(out / "resume.html").elements if el.tag == "script" and "alert(1)" in el.text]
+    assert (structure["summary"], structure["achievements"], scripts) == ([text], [text], [])
+
+
+def test_sitemap_lists_the_resume_when_present(tmp_path):
+    content = make_content()
+    content["resume"] = RESUME
+    out = tmp_path / "out"
+    out.mkdir()
+    build_sitemap(write_content(tmp_path, content), out)
+    root = ET.fromstring((out / "sitemap.xml").read_bytes())
+    entries = {}
+    for url in root.findall("sm:url", SITEMAP_NS):
+        loc = url.find("sm:loc", SITEMAP_NS).text
+        if "resume" in loc:
+            entries[loc] = {link.get("hreflang"): link.get("href") for link in url.findall("x:link", SITEMAP_NS)}
+    alternates = {
+        "en": "https://example.github.io/resume.html",
+        "ko": "https://example.github.io/ko/resume.html",
+        "x-default": "https://example.github.io/resume.html",
+    }
+    assert entries == {"https://example.github.io/resume.html": alternates, "https://example.github.io/ko/resume.html": alternates}
+
+
+def test_removing_resume_content_removes_its_pages(tmp_path):
+    content = make_content()
+    content["resume"] = RESUME
+    out = build_minimal(tmp_path, content)
+    built = {p for p in file_set(out) if p.endswith("resume.html")}
+    build_minimal(tmp_path, make_content())
+    assert (built, {p for p in file_set(out) if p.endswith("resume.html")}) == ({"resume.html", "ko/resume.html"}, set())

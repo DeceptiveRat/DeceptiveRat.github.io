@@ -1,6 +1,6 @@
 # Test audit: tests/test_build.py and tests/test_import_posts.py
 
-Targets: `build.py` (`build_site`, `build_sitemap`, `ContentError`) and `import_posts.py` (`import_posts`, `PostImportError`, `make_webp_converter`). 223 test cases from 82 test functions, all passing.
+Targets: `build.py` (`build_site`, `build_sitemap`, `ContentError`) and `import_posts.py` (`import_posts`, `PostImportError`, `make_webp_converter`). 248 test cases from 91 test functions, all passing.
 
 ## Self-Audit Checklist
 
@@ -16,7 +16,7 @@ Not applied, and why:
 
 ## Sabotage Map
 
-Forty-one of these were confirmed by planting the bug in a scratch copy and watching the suite fail; they are marked [verified].
+Forty-eight of these were confirmed by planting the bug in a scratch copy and watching the suite fail; they are marked [verified].
 
 | Test | Shortcut or bug it catches |
 |---|---|
@@ -92,6 +92,15 @@ Forty-one of these were confirmed by planting the bug in a scratch copy and watc
 | `test_bad_link_preview_images_are_rejected` | WebP, SVG, missing, fake or path-escaping preview images accepted (social sites expect PNG). [verified for non-PNG files] |
 | `test_removing_about_content_removes_its_pages` | A stale `about.html` left at the top level after the about content is removed. [verified] |
 | `test_about_metrics_and_highlights_escape_their_text` | About, metric or highlight text inserted as raw HTML (a `<script>`, or `&amp;` decoded). [verified for about item titles and metric values] |
+| `test_resume_page_exists_only_with_resume_content_and_home_links_to_it` | A résumé built (or linked) without résumé content, a missing Korean page, or home pages linking to the wrong language. [verified for a missing Korean page] |
+| `test_resume_collects_summary_achievements_and_site_content` | Achievements reordered or dropped, experience, skills or profile rows missing or out of order, or Korean project links pointing at English pages. [verified for reversed achievements and English project links] |
+| `test_resume_title_language_switch_and_hidden_email` | The email address written whole into the HTML (where scrapers read it), a wrong title for the saved PDF, or a broken language switch. [verified for a plain-text email] |
+| `test_bad_resume_content_is_rejected_with_its_path` | Missing, blank, half-translated or wrongly shaped summary and achievements accepted, including an empty list, or the wrong field reported. [verified for an empty list] |
+| `test_one_malformed_achievement_fails_the_build_and_leaves_the_site_untouched` | Skipping a bad achievement silently, or writing pages before validation finishes. |
+| `test_resume_text_round_trips` (Hypothesis) | Escaping or whitespace handling that corrupts arbitrary Unicode in the summary or achievements. |
+| `test_resume_escapes_its_text` | Résumé text inserted as raw HTML (a `<script>`, or `&amp;` decoded). [verified for achievements] |
+| `test_sitemap_lists_the_resume_when_present` | Résumé pages missing from the sitemap, or listed without their language alternates. [verified] |
+| `test_removing_resume_content_removes_its_pages` | A stale `resume.html` left at the top level after the résumé content is removed. [verified] |
 
 ## Sabotage Map: tests/test_import_posts.py
 

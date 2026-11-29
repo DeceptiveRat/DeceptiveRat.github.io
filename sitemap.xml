@@ -192,4 +192,16 @@
     <xhtml:link rel="alternate" hreflang="ko" href="https://deceptiverat.github.io/ko/about.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://deceptiverat.github.io/about.html"/>
   </url>
+  <url>
+    <loc>https://deceptiverat.github.io/resume.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://deceptiverat.github.io/resume.html"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://deceptiverat.github.io/ko/resume.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://deceptiverat.github.io/resume.html"/>
+  </url>
+  <url>
+    <loc>https://deceptiverat.github.io/ko/resume.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://deceptiverat.github.io/resume.html"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://deceptiverat.github.io/ko/resume.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://deceptiverat.github.io/resume.html"/>
+  </url>
 </urlset>
