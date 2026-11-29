@@ -22,8 +22,9 @@
   <meta property="og:site_name" content="DeceptiveRat" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
-  <link rel="stylesheet" href="../style.css?v=39ae5e094a" />
-  <script src="../site.js?v=57b0cd7c4d" defer></script>
+  <link rel="alternate" type="application/atom+xml" title="DeceptiveRat — Technical Write-ups" href="../feed.xml" />
+  <link rel="stylesheet" href="../style.css?v=36cd5234c8" />
+  <script src="../site.js?v=d11472a448" defer></script>
 </head>
 <body>
   <div class="layout">
@@ -122,31 +123,24 @@
 
       <section id="writing" class="section">
         <div class="section-header"><span class="section-code">03 / 글</span><h2>기술 글</h2></div>
-        <ul class="writing-list"><li class="writing-item">
-            <div class="writing-top"><span class="card-domain">메모리 포렌식</span><span class="post-lang">영문</span></div>
+        <ul class="writing-list"><li class="writing-item" data-categories="memory-forensics">
+            <div class="writing-top"><span class="card-domain">메모리 포렌식</span><span class="post-lang">영문</span><time class="post-date" datetime="2026-04-24">2026.04.24</time><span class="read-time" data-minutes="6">읽는 데 6분</span></div>
             <a class="writing-link" href="writing/notepad-memory.html">Windows 메모리에서 저장되지 않은 메모장 텍스트 복구 →</a>
             <p class="writing-desc">메모장이 텍스트를 힙에 보관하는 방식을 리버스 엔지니어링하고, 그 결과를 Volatility 3 플러그인으로 만든 과정.</p>
-          </li><li class="writing-item">
-            <div class="writing-top"><span class="card-domain">메모리 포렌식</span><span class="post-lang">영문</span></div>
+          </li><li class="writing-item" data-categories="memory-forensics">
+            <div class="writing-top"><span class="card-domain">메모리 포렌식</span><span class="post-lang">영문</span><time class="post-date" datetime="2026-05-04">2026.05.04</time><span class="read-time" data-minutes="7">읽는 데 7분</span></div>
             <a class="writing-link" href="writing/notepad-undo-history.html">메모장의 Ctrl+Z 실행 취소 기록 복구 →</a>
             <p class="writing-desc">통제된 편집 단계마다 메모리 이미지를 비교해 실행 취소 버퍼 형식을 찾고 플러그인을 확장한 과정.</p>
-          </li><li class="writing-item">
-            <div class="writing-top"><span class="card-domain">메모리 포렌식</span><span class="post-lang">영문</span></div>
+          </li><li class="writing-item" data-categories="memory-forensics">
+            <div class="writing-top"><span class="card-domain">메모리 포렌식</span><span class="post-lang">영문</span><time class="post-date" datetime="2026-05-05">2026.05.05</time><span class="read-time" data-minutes="6">읽는 데 6분</span></div>
             <a class="writing-link" href="writing/kakaotalk-credentials-memory.html">메모리에서 카카오톡 PC 로그인 정보 복구 →</a>
             <p class="writing-desc">통제된 덤프로 이메일·비밀번호·전화번호가 메모리에 얼마나 남는지 추적하고, YARA 기반 Volatility 3 플러그인을 만든 과정.</p>
-          </li><li class="writing-item">
-            <div class="writing-top"><span class="card-domain">메모리 포렌식</span><span class="post-lang">영문</span></div>
+          </li><li class="writing-item" data-categories="memory-forensics">
+            <div class="writing-top"><span class="card-domain">메모리 포렌식</span><span class="post-lang">영문</span><time class="post-date" datetime="2026-04-08">2026.04.08</time><span class="read-time" data-minutes="6">읽는 데 6분</span></div>
             <a class="writing-link" href="writing/keylogger-memory-triage.html">직접 만든 다운로더와 키로거를 메모리에서 분석하기 →</a>
             <p class="writing-desc">키보드 훅 키로거를 Volatility 3와 Ghidra로 분석하고, 여러 실행 흔적으로 교차 확인한 과정.</p>
-          </li><li class="writing-item">
-            <div class="writing-top"><span class="card-domain">파일 시스템</span><span class="post-lang">영문</span></div>
-            <a class="writing-link" href="writing/fat32-manual-recovery.html">FAT32에서 삭제된 파일을 직접 복구하기 →</a>
-            <p class="writing-desc">복구 도구 없이 xxd로 MBR, 부트 섹터, 디렉터리 엔트리를 파싱해 삭제된 텍스트 파일과 JPEG를 복구한 과정.</p>
-          </li><li class="writing-item">
-            <div class="writing-top"><span class="card-domain">디지털 증거</span><span class="post-lang">국문</span></div>
-            <a class="writing-link" href="writing/digital-evidence-acquisition.html">디지털 증거 수집 →</a>
-            <p class="writing-desc">휘발성·비휘발성 증거 수집, 쓰기 방지 장치, 해시, 메모리 덤프를 간단한 실습과 함께 정리한 글.</p>
           </li></ul>
+        <a class="all-writing-link" href="writing.html">전체 글 보기 (7) →</a>
       </section>
       <section id="capabilities" class="section">
         <div class="section-header"><span class="section-code">04 / 역량</span><h2>기술 스택</h2></div>

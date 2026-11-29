@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>(function(){var d=document.documentElement,t=null;d.className+=' js';try{t=localStorage.getItem('deceptiverat-theme')}catch(e){}if(t!=='light'&&t!=='dark'){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark'}d.setAttribute('data-theme',t)})();</script>
+  <title>What is digital forensics? (in Korean) — DeceptiveRat</title>
+  <meta name="description" content="A Korean-language introduction to digital forensics and its five principles: legitimacy, integrity, speed, chain of custody, and reproducibility." />
+  <link rel="canonical" href="https://deceptiverat.github.io/writing/digital-forensics-intro.html" />
+  <link rel="alternate" hreflang="en" href="https://deceptiverat.github.io/writing/digital-forensics-intro.html" />
+  <link rel="alternate" hreflang="ko" href="https://deceptiverat.github.io/ko/writing/digital-forensics-intro.html" />
+  <link rel="alternate" hreflang="x-default" href="https://deceptiverat.github.io/writing/digital-forensics-intro.html" />
+  <meta property="og:url" content="https://deceptiverat.github.io/writing/digital-forensics-intro.html" />
+  <meta property="og:title" content="What is digital forensics? (in Korean) — DeceptiveRat" />
+  <meta property="og:description" content="A Korean-language introduction to digital forensics and its five principles: legitimacy, integrity, speed, chain of custody, and reproducibility." />
+  <meta property="og:type" content="article" />
+  <meta property="og:image" content="https://deceptiverat.github.io/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:locale:alternate" content="ko_KR" />
+  <meta property="og:site_name" content="DeceptiveRat" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+  <link rel="alternate" type="application/atom+xml" title="DeceptiveRat — Technical Write-ups" href="../feed.xml" />
+  <link rel="stylesheet" href="../style.css?v=36cd5234c8" />
+  <script src="../site.js?v=d11472a448" defer></script>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar" aria-label="WRITING">
+      <div class="sidebar-top">
+        <div class="handle-row">
+          <a href="../index.html" class="handle">← deceptiverat.github.io</a>
+          <div class="handle-actions">
+            <a class="icon-btn lang-switch" data-lang-switch href="../ko/writing/digital-forensics-intro.html" hreflang="ko" lang="ko" aria-label="Read this page in Korean">한국어</a>
+            <button id="theme-toggle" class="icon-btn js-only" type="button" aria-label="Toggle color theme"><span class="when-dark">LIGHT</span><span class="when-light">DARK</span></button>
+          </div>
+        </div>
+        <p class="side-section-label">WRITING</p>
+        <nav class="side-nav" aria-label="WRITING">
+          <a href="notepad-memory.html" class="nav-link"><span class="nav-idx">01</span> Recovering unsaved Notepad text from Windows memory</a>
+          <a href="notepad-undo-history.html" class="nav-link"><span class="nav-idx">02</span> Recovering Notepad&#x27;s Ctrl+Z undo history</a>
+          <a href="kakaotalk-credentials-memory.html" class="nav-link"><span class="nav-idx">03</span> Recovering KakaoTalk PC login credentials from memory</a>
+          <a href="keylogger-memory-triage.html" class="nav-link"><span class="nav-idx">04</span> Analyzing my own downloader and keylogger in memory</a>
+          <a href="fat32-manual-recovery.html" class="nav-link"><span class="nav-idx">05</span> Recovering deleted files from FAT32 by hand</a>
+          <a href="digital-forensics-intro.html" class="nav-link active"><span class="nav-idx">06</span> What is digital forensics? (in Korean)</a>
+          <a href="digital-evidence-acquisition.html" class="nav-link"><span class="nav-idx">07</span> Acquiring digital evidence (in Korean)</a>
+        </nav>
+      </div>
+      <div class="sidebar-bottom">
+        <div class="contact-links">
+          <a href="../writing.html" class="action-btn all-writing-btn">← All Writing</a>
+          <a href="https://github.com/DeceptiveRat" target="_blank" rel="noopener noreferrer" class="action-btn primary">github/DeceptiveRat ↗</a>
+          <a href="https://www.linkedin.com/in/%EC%8A%B9%EC%88%98-%EA%B9%80-8833362b3/" target="_blank" rel="noopener noreferrer" class="action-btn">LinkedIn ↗</a>
+          <button id="copy-email" type="button" class="action-btn js-only" data-u="0101087ssk" data-d="gmail.com" data-copied="copied to clipboard">Copy Email</button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="content">
+      <article class="detail-article">
+        <header class="detail-header">
+          <div class="detail-top-row"><span class="section-code">DIGITAL FORENSICS</span><span class="post-lang">KO</span><time class="post-date" datetime="2026-05-26">2026.05.26</time><span class="read-time" data-minutes="2">2 min read</span></div>
+          <h1 class="detail-title">What is digital forensics? (in Korean)</h1>
+          <p class="detail-subtitle">A Korean-language introduction to digital forensics and its five principles: legitimacy, integrity, speed, chain of custody, and reproducibility.</p>
+        </header>
+        <div class="detail-links post-links">
+          <a href="https://github.com/DeceptiveRat/Study_Blog/blob/main/%ED%95%9C%EA%B5%AD%EC%96%B4_%EC%9E%90%EB%A3%8C/%EC%9E%90%EB%A3%8C%201%20-%20%EB%94%94%EC%A7%80%ED%84%B8%20%ED%8F%AC%EB%A0%8C%EC%8B%9D%EC%9D%B4%EB%9E%80%3F.md" target="_blank" rel="noopener noreferrer" class="action-btn primary detail-link-btn original-link">Original on GitHub ↗</a>
+          <span class="post-note">Written in Korean</span>
+        </div>
+        
+        <div class="prose" lang="ko">
+<h2 id="1-디지털-포렌식이란">1. 디지털 포렌식이란?</h2>
+<p>디지털 포렌식이란 무엇일까? IBM은 디지털 포렌식을 다음과 같이 정의한다.</p>
+<blockquote>
+<p>디지털 포렌식은 법정에서 무결성과 증거 능력을 유지할 수 있도록 디지털 증거를 수집하고 분석하는 프로세스입니다.</p>
+</blockquote>
+<p>기관에 따라 정확한 정의는 다르지만 &quot;디지털 기기에 법적 효력이 있도록 증거를 수집하는 과정&quot; 정도로 요약이 가능하다. 여기서 중요한 것은 법적 효력이 있도록 증거를 수집해야 한다는 점이다.</p>
+<h2 id="2-디지털-포렌식의-5대-원칙">2. 디지털 포렌식의 5대 원칙</h2>
+<p>법정에서 사용하는 증거를 수집하는 것이기 때문에 반드시 지켜야 할 5가지 원칙이 있다.</p>
+<h4 id="1-정당성의-원칙">1. 정당성의 원칙</h4>
+<p>획득한 증거 자료가 적법한 절차를 준수해야 하며, 위법한 방법으로 수집한 증거는 법적 효력을 상실한다.</p>
+<p>다른 종류의 증거와 마찬가지로 디지털 증거 역시 당연하게도 합법적으로 수집해야 한다.</p>
+<h4 id="2-무결성의-원칙">2. 무결성의 원칙</h4>
+<p>수집 증거가 위,변조되지 않았음을 증명할 수 있어야 한다.</p>
+<p>디지털 증거의 특성상 위조 및 변조가 쉽게 가능하므로 수집 당시 증거의 해시값과 법정에 제출한 증거의 해시값이 동일해야 한다.</p>
+<h4 id="3-신속성의-원칙">3. 신속성의 원칙</h4>
+<p>휘발성 증거의 수집 여부는 신속한 조치에 의해 결정되므로 모든 과정은 지체 없이 진행되어야 한다.</p>
+<p>휘발성 증거란 쉽게 사라지는 증거를 뜻한다. 디지털 증거는 휘발성 증거가 많은데 컴퓨터를 껐다 키면 초기화되는 램이나 레지스터 등이 대표적인 예시이다. 특히나 램은 증거를 수집하는 동안에도 변할 수 있기 때문에 수집할 때 신중을 기해야 한다.</p>
+<h4 id="4-절차-연속성의-원칙-연계-보관성의-원칙">4. 절차 연속성의 원칙 (연계 보관성의 원칙)</h4>
+<p>증거물 획득, 이송, 분석, 보관, 법정 제출 각 단계에서 담당자 및 책임자를 명확히 해야한다.</p>
+<p>증거의 손실이 발생했을 시 어떻게, 어디서 발생했는지 정확하게 아는 것이 중요하기 때문에 절차 연속성이 중요하다. 연계 보관성 (chain of custody)라고도 한다.</p>
+<h4 id="5-재현성의-원칙">5. 재현성의 원칙</h4>
+<p>피해 직전과 같은 조건에서 현장 검증을 실시하거나, 재판이나 법정의 검증과정에서도 동일한 결과가 나와야한다.</p>
+<h2 id="참고-자료">참고 자료</h2>
+<ul>
+<li>(Annie Badman and Amber Forrest, -) 디지털 포렌식이란 무엇인가요?, 2026/04/15, https://www.ibm.com/kr-ko/think/topics/digital-forensics</li>
+<li>(Mer1, 2018/03/03) 디지털 포렌식 5대 원칙, 2026/04/15, https://aaasssddd25.tistory.com/3</li>
+<li>(리포지토리, 2022/09/30) [자격증/정보보안기사(산업기사)]디지털 포렌식의 5대 원칙 , 2026/04/15, https://repository-store.tistory.com/13</li>
+</ul>
+
+        </div>
+      </article>
+
+      <nav class="detail-pager" aria-label="WRITING"><a class="pager-link" href="fat32-manual-recovery.html">← Recovering deleted files from FAT32 by hand</a><a class="pager-link" href="digital-evidence-acquisition.html">Acquiring digital evidence (in Korean) →</a></nav>
+
+      <footer class="site-footer">
+        <span>deceptiverat.github.io · <a href="../about.html" class="footer-link">About</a> · <a href="../resume.html" class="footer-link">Résumé</a></span>
+        <span>Static HTML/CSS · Self-hosted fonts · No trackers</span>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

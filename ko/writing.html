@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>(function(){var d=document.documentElement,t=null;d.className+=' js';try{t=localStorage.getItem('deceptiverat-theme')}catch(e){}if(t!=='light'&&t!=='dark'){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark'}d.setAttribute('data-theme',t)})();</script>
+  <title>기술 글 — DeceptiveRat</title>
+  <meta name="description" content="글 7편" />
+  <link rel="canonical" href="https://deceptiverat.github.io/ko/writing.html" />
+  <link rel="alternate" hreflang="en" href="https://deceptiverat.github.io/writing.html" />
+  <link rel="alternate" hreflang="ko" href="https://deceptiverat.github.io/ko/writing.html" />
+  <link rel="alternate" hreflang="x-default" href="https://deceptiverat.github.io/writing.html" />
+  <meta property="og:url" content="https://deceptiverat.github.io/ko/writing.html" />
+  <meta property="og:title" content="기술 글 — DeceptiveRat" />
+  <meta property="og:description" content="글 7편" />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://deceptiverat.github.io/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:locale" content="ko_KR" />
+  <meta property="og:locale:alternate" content="en_US" />
+  <meta property="og:site_name" content="DeceptiveRat" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+  <link rel="alternate" type="application/atom+xml" title="DeceptiveRat — Technical Write-ups" href="../feed.xml" />
+  <link rel="stylesheet" href="../style.css?v=36cd5234c8" />
+  <script src="../site.js?v=d11472a448" defer></script>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar" aria-label="글">
+      <div class="sidebar-top">
+        <div class="handle-row">
+          <a href="index.html" class="handle">← deceptiverat.github.io</a>
+          <div class="handle-actions">
+            <a class="icon-btn lang-switch" data-lang-switch href="../writing.html" hreflang="en" lang="en" aria-label="이 페이지를 영어로 보기">English</a>
+            <button id="theme-toggle" class="icon-btn js-only" type="button" aria-label="색상 테마 전환"><span class="when-dark">LIGHT</span><span class="when-light">DARK</span></button>
+          </div>
+        </div>
+        <p class="side-section-label">글</p>
+        <nav class="side-nav" aria-label="글">
+          <a href="writing/notepad-memory.html" class="nav-link"><span class="nav-idx">01</span> Windows 메모리에서 저장되지 않은 메모장 텍스트 복구</a>
+          <a href="writing/notepad-undo-history.html" class="nav-link"><span class="nav-idx">02</span> 메모장의 Ctrl+Z 실행 취소 기록 복구</a>
+          <a href="writing/kakaotalk-credentials-memory.html" class="nav-link"><span class="nav-idx">03</span> 메모리에서 카카오톡 PC 로그인 정보 복구</a>
+          <a href="writing/keylogger-memory-triage.html" class="nav-link"><span class="nav-idx">04</span> 직접 만든 다운로더와 키로거를 메모리에서 분석하기</a>
+          <a href="writing/fat32-manual-recovery.html" class="nav-link"><span class="nav-idx">05</span> FAT32에서 삭제된 파일을 직접 복구하기</a>
+          <a href="writing/digital-forensics-intro.html" class="nav-link"><span class="nav-idx">06</span> 디지털 포렌식이란?</a>
+          <a href="writing/digital-evidence-acquisition.html" class="nav-link"><span class="nav-idx">07</span> 디지털 증거 수집</a>
+        </nav>
+      </div>
+      <div class="sidebar-bottom">
+        <div class="contact-links">
+          <a href="https://github.com/DeceptiveRat" target="_blank" rel="noopener noreferrer" class="action-btn primary">github/DeceptiveRat ↗</a>
+          <a href="https://www.linkedin.com/in/%EC%8A%B9%EC%88%98-%EA%B9%80-8833362b3/" target="_blank" rel="noopener noreferrer" class="action-btn">LinkedIn ↗</a>
+          <button id="copy-email" type="button" class="action-btn js-only" data-u="0101087ssk" data-d="gmail.com" data-copied="클립보드에 복사됨">이메일 복사</button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="content">
+      <section class="writing-index">
+        <header class="detail-header">
+          <div class="detail-top-row"><span class="section-code">03 / 글</span></div>
+          <h1 class="detail-title">기술 글</h1>
+          <p class="detail-subtitle">글 7편</p>
+        </header>
+        <div class="filter-bar js-only" role="group" aria-label="글 필터"><button class="filter-btn active" type="button" data-filter="all" aria-pressed="true">전체</button><button class="filter-btn" type="button" data-filter="memory-forensics" aria-pressed="false">메모리 포렌식</button><button class="filter-btn" type="button" data-filter="file-systems" aria-pressed="false">파일 시스템</button><button class="filter-btn" type="button" data-filter="digital-forensics" aria-pressed="false">디지털 포렌식</button><button class="filter-btn" type="button" data-filter="digital-evidence" aria-pressed="false">디지털 증거</button></div>
+        <ul class="writing-list"><li class="writing-item" data-categories="memory-forensics">
+            <div class="writing-top"><span class="card-domain">메모리 포렌식</span><span class="post-lang">영문</span><time class="post-date" datetime="2026-04-24">2026.04.24</time><span class="read-time" data-minutes="6">읽는 데 6분</span></div>
+            <a class="writing-link" href="writing/notepad-memory.html">Windows 메모리에서 저장되지 않은 메모장 텍스트 복구 →</a>
+            <p class="writing-desc">메모장이 텍스트를 힙에 보관하는 방식을 리버스 엔지니어링하고, 그 결과를 Volatility 3 플러그인으로 만든 과정.</p>
+          </li><li class="writing-item" data-categories="memory-forensics">
+            <div class="writing-top"><span class="card-domain">메모리 포렌식</span><span class="post-lang">영문</span><time class="post-date" datetime="2026-05-04">2026.05.04</time><span class="read-time" data-minutes="7">읽는 데 7분</span></div>
+            <a class="writing-link" href="writing/notepad-undo-history.html">메모장의 Ctrl+Z 실행 취소 기록 복구 →</a>
+            <p class="writing-desc">통제된 편집 단계마다 메모리 이미지를 비교해 실행 취소 버퍼 형식을 찾고 플러그인을 확장한 과정.</p>
+          </li><li class="writing-item" data-categories="memory-forensics">
+            <div class="writing-top"><span class="card-domain">메모리 포렌식</span><span class="post-lang">영문</span><time class="post-date" datetime="2026-05-05">2026.05.05</time><span class="read-time" data-minutes="6">읽는 데 6분</span></div>
+            <a class="writing-link" href="writing/kakaotalk-credentials-memory.html">메모리에서 카카오톡 PC 로그인 정보 복구 →</a>
+            <p class="writing-desc">통제된 덤프로 이메일·비밀번호·전화번호가 메모리에 얼마나 남는지 추적하고, YARA 기반 Volatility 3 플러그인을 만든 과정.</p>
+          </li><li class="writing-item" data-categories="memory-forensics">
+            <div class="writing-top"><span class="card-domain">메모리 포렌식</span><span class="post-lang">영문</span><time class="post-date" datetime="2026-04-08">2026.04.08</time><span class="read-time" data-minutes="6">읽는 데 6분</span></div>
+            <a class="writing-link" href="writing/keylogger-memory-triage.html">직접 만든 다운로더와 키로거를 메모리에서 분석하기 →</a>
+            <p class="writing-desc">키보드 훅 키로거를 Volatility 3와 Ghidra로 분석하고, 여러 실행 흔적으로 교차 확인한 과정.</p>
+          </li><li class="writing-item" data-categories="file-systems">
+            <div class="writing-top"><span class="card-domain">파일 시스템</span><span class="post-lang">영문</span><time class="post-date" datetime="2026-04-09">2026.04.09</time><span class="read-time" data-minutes="8">읽는 데 8분</span></div>
+            <a class="writing-link" href="writing/fat32-manual-recovery.html">FAT32에서 삭제된 파일을 직접 복구하기 →</a>
+            <p class="writing-desc">복구 도구 없이 xxd로 MBR, 부트 섹터, 디렉터리 엔트리를 파싱해 삭제된 텍스트 파일과 JPEG를 복구한 과정.</p>
+          </li><li class="writing-item" data-categories="digital-forensics">
+            <div class="writing-top"><span class="card-domain">디지털 포렌식</span><span class="post-lang">국문</span><time class="post-date" datetime="2026-05-26">2026.05.26</time><span class="read-time" data-minutes="2">읽는 데 2분</span></div>
+            <a class="writing-link" href="writing/digital-forensics-intro.html">디지털 포렌식이란? →</a>
+            <p class="writing-desc">디지털 포렌식의 정의와 5대 원칙(정당성, 무결성, 신속성, 절차 연속성, 재현성)을 정리한 입문 글.</p>
+          </li><li class="writing-item" data-categories="digital-evidence">
+            <div class="writing-top"><span class="card-domain">디지털 증거</span><span class="post-lang">국문</span><time class="post-date" datetime="2026-05-26">2026.05.26</time><span class="read-time" data-minutes="7">읽는 데 7분</span></div>
+            <a class="writing-link" href="writing/digital-evidence-acquisition.html">디지털 증거 수집 →</a>
+            <p class="writing-desc">휘발성·비휘발성 증거 수집, 쓰기 방지 장치, 해시, 메모리 덤프를 간단한 실습과 함께 정리한 글.</p>
+          </li></ul>
+      </section>
+
+      <footer class="site-footer">
+        <span>deceptiverat.github.io · <a href="about.html" class="footer-link">소개</a> · <a href="resume.html" class="footer-link">이력서</a></span>
+        <span>정적 HTML/CSS · 자체 호스팅 폰트 · 추적기 없음</span>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

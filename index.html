@@ -22,8 +22,9 @@
   <meta property="og:site_name" content="DeceptiveRat" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-  <link rel="stylesheet" href="style.css?v=39ae5e094a" />
-  <script src="site.js?v=57b0cd7c4d" defer></script>
+  <link rel="alternate" type="application/atom+xml" title="DeceptiveRat — Technical Write-ups" href="feed.xml" />
+  <link rel="stylesheet" href="style.css?v=36cd5234c8" />
+  <script src="site.js?v=d11472a448" defer></script>
 </head>
 <body>
   <div class="layout">
@@ -122,31 +123,24 @@
 
       <section id="writing" class="section">
         <div class="section-header"><span class="section-code">03 / WRITING</span><h2>Technical Write-ups</h2></div>
-        <ul class="writing-list"><li class="writing-item">
-            <div class="writing-top"><span class="card-domain">MEMORY FORENSICS</span><span class="post-lang">EN</span></div>
+        <ul class="writing-list"><li class="writing-item" data-categories="memory-forensics">
+            <div class="writing-top"><span class="card-domain">MEMORY FORENSICS</span><span class="post-lang">EN</span><time class="post-date" datetime="2026-04-24">2026.04.24</time><span class="read-time" data-minutes="6">6 min read</span></div>
             <a class="writing-link" href="writing/notepad-memory.html">Recovering unsaved Notepad text from Windows memory →</a>
             <p class="writing-desc">Reverse-engineering how Notepad keeps text in the heap, and turning the finding into a Volatility 3 plugin.</p>
-          </li><li class="writing-item">
-            <div class="writing-top"><span class="card-domain">MEMORY FORENSICS</span><span class="post-lang">EN</span></div>
+          </li><li class="writing-item" data-categories="memory-forensics">
+            <div class="writing-top"><span class="card-domain">MEMORY FORENSICS</span><span class="post-lang">EN</span><time class="post-date" datetime="2026-05-04">2026.05.04</time><span class="read-time" data-minutes="7">7 min read</span></div>
             <a class="writing-link" href="writing/notepad-undo-history.html">Recovering Notepad&#x27;s Ctrl+Z undo history →</a>
             <p class="writing-desc">Diffing memory images across controlled edits to find the undo-buffer format and extend the plugin.</p>
-          </li><li class="writing-item">
-            <div class="writing-top"><span class="card-domain">MEMORY FORENSICS</span><span class="post-lang">EN</span></div>
+          </li><li class="writing-item" data-categories="memory-forensics">
+            <div class="writing-top"><span class="card-domain">MEMORY FORENSICS</span><span class="post-lang">EN</span><time class="post-date" datetime="2026-05-05">2026.05.05</time><span class="read-time" data-minutes="6">6 min read</span></div>
             <a class="writing-link" href="writing/kakaotalk-credentials-memory.html">Recovering KakaoTalk PC login credentials from memory →</a>
             <p class="writing-desc">Tracking how long the email, password, and phone number survive in memory across controlled dumps, and building a YARA-based Volatility 3 plugin.</p>
-          </li><li class="writing-item">
-            <div class="writing-top"><span class="card-domain">MEMORY FORENSICS</span><span class="post-lang">EN</span></div>
+          </li><li class="writing-item" data-categories="memory-forensics">
+            <div class="writing-top"><span class="card-domain">MEMORY FORENSICS</span><span class="post-lang">EN</span><time class="post-date" datetime="2026-04-08">2026.04.08</time><span class="read-time" data-minutes="6">6 min read</span></div>
             <a class="writing-link" href="writing/keylogger-memory-triage.html">Analyzing my own downloader and keylogger in memory →</a>
             <p class="writing-desc">Volatility 3 and Ghidra triage of a keyboard-hook keylogger, confirmed through multiple execution artifacts.</p>
-          </li><li class="writing-item">
-            <div class="writing-top"><span class="card-domain">FILE SYSTEMS</span><span class="post-lang">EN</span></div>
-            <a class="writing-link" href="writing/fat32-manual-recovery.html">Recovering deleted files from FAT32 by hand →</a>
-            <p class="writing-desc">Parsing the MBR, boot sector, and directory entries with xxd to recover deleted text files and JPEGs without recovery tools.</p>
-          </li><li class="writing-item">
-            <div class="writing-top"><span class="card-domain">DIGITAL EVIDENCE</span><span class="post-lang">KO</span></div>
-            <a class="writing-link" href="writing/digital-evidence-acquisition.html">Acquiring digital evidence (in Korean) →</a>
-            <p class="writing-desc">A Korean-language explainer on volatile and non-volatile acquisition, write blockers, hashing, and memory dumps, with small labs.</p>
           </li></ul>
+        <a class="all-writing-link" href="writing.html">All write-ups (7) →</a>
       </section>
       <section id="capabilities" class="section">
         <div class="section-header"><span class="section-code">04 / CAPABILITIES</span><h2>Technical Stack</h2></div>

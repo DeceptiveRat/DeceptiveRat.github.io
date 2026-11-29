@@ -139,6 +139,9 @@ code,
 .about-label,
 .resume-date,
 .resume-section h2,
+.post-date,
+.read-time,
+.all-writing-link,
 .card-domain,
 .status-badge,
 .tag-list span,
@@ -932,6 +935,43 @@ html:not(.js) .projects-grid > .project-card:last-child:nth-child(odd) {
   border-radius: 4px;
   color: var(--text-muted);
   line-height: 1.6;
+}
+
+.writing-item[hidden] {
+  display: none;
+}
+
+/* Date and reading time sit at the right end of a list item's top row. */
+.writing-top > .post-date:nth-child(3),
+.writing-top > .read-time:nth-child(3) {
+  margin-left: auto;
+}
+
+.post-date,
+.read-time {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.post-date + .read-time::before {
+  content: "·";
+  margin-right: 10px;
+  color: var(--border-strong);
+}
+
+.all-writing-link {
+  display: inline-block;
+  margin-top: 14px;
+  font-size: 0.8rem;
+}
+
+.writing-index .detail-header {
+  margin-bottom: 24px;
+}
+
+.writing-index .filter-bar {
+  margin-bottom: 18px;
 }
 
 .writing-link {

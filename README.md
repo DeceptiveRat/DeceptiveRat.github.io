@@ -17,7 +17,7 @@ Setup, once: `python3 -m pip install -r requirements-dev.txt` (tested on Python 
 3. Run the tests: `python3 -m pytest`.
 4. Commit the content change together with the regenerated files. The GitHub Actions check (`.github/workflows/check.yml`) fails if you forget to rebuild, or if a test fails.
 
-Generated (do not edit): `index.html`, `about.html`, `resume.html`, `404.html`, `project.html`, `sitemap.xml`, `robots.txt`, `projects/`, `ko/`, `writing/`, `images/`. The build deletes and rebuilds those four folders, `about.html` and `resume.html` every time.
+Generated (do not edit): `index.html`, `about.html`, `resume.html`, `writing.html`, `feed.xml`, `404.html`, `project.html`, `sitemap.xml`, `robots.txt`, `projects/`, `ko/`, `writing/`, `images/`. The build deletes and rebuilds those four folders and the optional top-level pages (`about.html`, `resume.html`, `writing.html`, `feed.xml`) every time.
 
 Hand-edited: `style.css`, `site.js`, `favicon.svg`, `og.png`, `fonts/`, `content/`, `build.py`, `import_posts.py`, `tests/`.
 
@@ -28,6 +28,9 @@ A Writing entry with a `slug` is published as a page from `content/posts/<slug>/
 - `content/posts/manifest.json` lists each post's source file and the edits to re-apply on every import (removed download links, spelling fixes). Each edit's `find` text must match exactly once, or the import stops without changing anything.
 - To refresh the copies after editing posts in Study_Blog: `python3 import_posts.py ../Study_Blog`, then `python3 build.py`. Images are stored as lossless WebP no wider than 1400px (needs ImageMagick); use `--no-webp` to copy them as they are.
 - Long posts get a table of contents automatically, and code blocks in a programming language are syntax-highlighted.
+- A Writing entry can have a `date` (`YYYY-MM-DD`, a real date). It is shown on the lists and the post page, and dated entries go into the Atom feed `feed.xml`, newest first. Published posts also show a reading time: the words outside code blocks divided by 200, rounded up.
+- `site.writingOnHome` (a number) shows only the first N entries on the home page, with a link to `writing.html`, which lists every entry with a topic filter. Leave it out to show everything on the home page (and build no `writing.html`).
+- To add one new post without re-importing the others, add it to the manifest and import a one-entry copy of the manifest (see `import_posts.import_posts`).
 
 ### Projects
 

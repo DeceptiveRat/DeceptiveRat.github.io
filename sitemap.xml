@@ -169,6 +169,18 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://deceptiverat.github.io/writing/fat32-manual-recovery.html"/>
   </url>
   <url>
+    <loc>https://deceptiverat.github.io/writing/digital-forensics-intro.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://deceptiverat.github.io/writing/digital-forensics-intro.html"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://deceptiverat.github.io/ko/writing/digital-forensics-intro.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://deceptiverat.github.io/writing/digital-forensics-intro.html"/>
+  </url>
+  <url>
+    <loc>https://deceptiverat.github.io/ko/writing/digital-forensics-intro.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://deceptiverat.github.io/writing/digital-forensics-intro.html"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://deceptiverat.github.io/ko/writing/digital-forensics-intro.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://deceptiverat.github.io/writing/digital-forensics-intro.html"/>
+  </url>
+  <url>
     <loc>https://deceptiverat.github.io/writing/digital-evidence-acquisition.html</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://deceptiverat.github.io/writing/digital-evidence-acquisition.html"/>
     <xhtml:link rel="alternate" hreflang="ko" href="https://deceptiverat.github.io/ko/writing/digital-evidence-acquisition.html"/>
@@ -203,5 +215,17 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://deceptiverat.github.io/resume.html"/>
     <xhtml:link rel="alternate" hreflang="ko" href="https://deceptiverat.github.io/ko/resume.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://deceptiverat.github.io/resume.html"/>
+  </url>
+  <url>
+    <loc>https://deceptiverat.github.io/writing.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://deceptiverat.github.io/writing.html"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://deceptiverat.github.io/ko/writing.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://deceptiverat.github.io/writing.html"/>
+  </url>
+  <url>
+    <loc>https://deceptiverat.github.io/ko/writing.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://deceptiverat.github.io/writing.html"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://deceptiverat.github.io/ko/writing.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://deceptiverat.github.io/writing.html"/>
   </url>
 </urlset>

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>DeceptiveRat — Technical Write-ups</title>
+  <id>https://deceptiverat.github.io/</id>
+  <link rel="alternate" href="https://deceptiverat.github.io/"/>
+  <link rel="self" href="https://deceptiverat.github.io/feed.xml"/>
+  <updated>2026-05-26T00:00:00Z</updated>
+  <author><name>Seungsu Kim</name></author>
+  <entry>
+    <title>What is digital forensics? (in Korean)</title>
+    <link rel="alternate" href="https://deceptiverat.github.io/writing/digital-forensics-intro.html"/>
+    <id>https://deceptiverat.github.io/writing/digital-forensics-intro.html</id>
+    <updated>2026-05-26T00:00:00Z</updated>
+    <summary>A Korean-language introduction to digital forensics and its five principles: legitimacy, integrity, speed, chain of custody, and reproducibility.</summary>
+  </entry>
+  <entry>
+    <title>Acquiring digital evidence (in Korean)</title>
+    <link rel="alternate" href="https://deceptiverat.github.io/writing/digital-evidence-acquisition.html"/>
+    <id>https://deceptiverat.github.io/writing/digital-evidence-acquisition.html</id>
+    <updated>2026-05-26T00:00:00Z</updated>
+    <summary>A Korean-language explainer on volatile and non-volatile acquisition, write blockers, hashing, and memory dumps, with small labs.</summary>
+  </entry>
+  <entry>
+    <title>Recovering KakaoTalk PC login credentials from memory</title>
+    <link rel="alternate" href="https://deceptiverat.github.io/writing/kakaotalk-credentials-memory.html"/>
+    <id>https://deceptiverat.github.io/writing/kakaotalk-credentials-memory.html</id>
+    <updated>2026-05-05T00:00:00Z</updated>
+    <summary>Tracking how long the email, password, and phone number survive in memory across controlled dumps, and building a YARA-based Volatility 3 plugin.</summary>
+  </entry>
+  <entry>
+    <title>Recovering Notepad&#x27;s Ctrl+Z undo history</title>
+    <link rel="alternate" href="https://deceptiverat.github.io/writing/notepad-undo-history.html"/>
+    <id>https://deceptiverat.github.io/writing/notepad-undo-history.html</id>
+    <updated>2026-05-04T00:00:00Z</updated>
+    <summary>Diffing memory images across controlled edits to find the undo-buffer format and extend the plugin.</summary>
+  </entry>
+  <entry>
+    <title>Recovering unsaved Notepad text from Windows memory</title>
+    <link rel="alternate" href="https://deceptiverat.github.io/writing/notepad-memory.html"/>
+    <id>https://deceptiverat.github.io/writing/notepad-memory.html</id>
+    <updated>2026-04-24T00:00:00Z</updated>
+    <summary>Reverse-engineering how Notepad keeps text in the heap, and turning the finding into a Volatility 3 plugin.</summary>
+  </entry>
+  <entry>
+    <title>Recovering deleted files from FAT32 by hand</title>
+    <link rel="alternate" href="https://deceptiverat.github.io/writing/fat32-manual-recovery.html"/>
+    <id>https://deceptiverat.github.io/writing/fat32-manual-recovery.html</id>
+    <updated>2026-04-09T00:00:00Z</updated>
+    <summary>Parsing the MBR, boot sector, and directory entries with xxd to recover deleted text files and JPEGs without recovery tools.</summary>
+  </entry>
+  <entry>
+    <title>Analyzing my own downloader and keylogger in memory</title>
+    <link rel="alternate" href="https://deceptiverat.github.io/writing/keylogger-memory-triage.html"/>
+    <id>https://deceptiverat.github.io/writing/keylogger-memory-triage.html</id>
+    <updated>2026-04-08T00:00:00Z</updated>
+    <summary>Volatility 3 and Ghidra triage of a keyboard-hook keylogger, confirmed through multiple execution artifacts.</summary>
+  </entry>
+</feed>

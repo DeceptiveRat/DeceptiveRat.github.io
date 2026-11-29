@@ -82,7 +82,8 @@
           "ko": "agent-board와 Antigravity-Rewinder의 자동화 테스트"
         }
       }
-    ]
+    ],
+    "writingOnHome": 4
   },
   "filters": [
     {
@@ -1504,7 +1505,8 @@
         "ko": "메모장이 텍스트를 힙에 보관하는 방식을 리버스 엔지니어링하고, 그 결과를 Volatility 3 플러그인으로 만든 과정."
       },
       "url": "https://github.com/DeceptiveRat/Study_Blog/blob/main/Memory%20Forensics/Post%202%20-%20Notepad%20contents.md",
-      "slug": "notepad-memory"
+      "slug": "notepad-memory",
+      "date": "2026-04-24"
     },
     {
       "topic": {
@@ -1521,7 +1523,8 @@
         "ko": "통제된 편집 단계마다 메모리 이미지를 비교해 실행 취소 버퍼 형식을 찾고 플러그인을 확장한 과정."
       },
       "url": "https://github.com/DeceptiveRat/Study_Blog/blob/main/Memory%20Forensics/Post%203%20-%20Notepad%20contents%202.md",
-      "slug": "notepad-undo-history"
+      "slug": "notepad-undo-history",
+      "date": "2026-05-04"
     },
     {
       "topic": {
@@ -1538,7 +1541,8 @@
         "ko": "통제된 덤프로 이메일·비밀번호·전화번호가 메모리에 얼마나 남는지 추적하고, YARA 기반 Volatility 3 플러그인을 만든 과정."
       },
       "url": "https://github.com/DeceptiveRat/Study_Blog/blob/main/Memory%20Forensics/Post%204%20-%20Kakaotalk.md",
-      "slug": "kakaotalk-credentials-memory"
+      "slug": "kakaotalk-credentials-memory",
+      "date": "2026-05-05"
     },
     {
       "topic": {
@@ -1555,7 +1559,8 @@
         "ko": "키보드 훅 키로거를 Volatility 3와 Ghidra로 분석하고, 여러 실행 흔적으로 교차 확인한 과정."
       },
       "url": "https://github.com/DeceptiveRat/Study_Blog/blob/main/Memory%20Forensics/Post%201%20-%20downloader%20and%20keylogger.md",
-      "slug": "keylogger-memory-triage"
+      "slug": "keylogger-memory-triage",
+      "date": "2026-04-08"
     },
     {
       "topic": {
@@ -1572,7 +1577,26 @@
         "ko": "복구 도구 없이 xxd로 MBR, 부트 섹터, 디렉터리 엔트리를 파싱해 삭제된 텍스트 파일과 JPEG를 복구한 과정."
       },
       "url": "https://github.com/DeceptiveRat/Study_Blog/blob/main/File%20System%20Forensics/Post%201%20-%20recovering%20deleted%20data%20from%20FAT%20file%20system.md",
-      "slug": "fat32-manual-recovery"
+      "slug": "fat32-manual-recovery",
+      "date": "2026-04-09"
+    },
+    {
+      "topic": {
+        "en": "DIGITAL FORENSICS",
+        "ko": "디지털 포렌식"
+      },
+      "postLang": "ko",
+      "title": {
+        "en": "What is digital forensics? (in Korean)",
+        "ko": "디지털 포렌식이란?"
+      },
+      "desc": {
+        "en": "A Korean-language introduction to digital forensics and its five principles: legitimacy, integrity, speed, chain of custody, and reproducibility.",
+        "ko": "디지털 포렌식의 정의와 5대 원칙(정당성, 무결성, 신속성, 절차 연속성, 재현성)을 정리한 입문 글."
+      },
+      "url": "https://github.com/DeceptiveRat/Study_Blog/blob/main/%ED%95%9C%EA%B5%AD%EC%96%B4_%EC%9E%90%EB%A3%8C/%EC%9E%90%EB%A3%8C%201%20-%20%EB%94%94%EC%A7%80%ED%84%B8%20%ED%8F%AC%EB%A0%8C%EC%8B%9D%EC%9D%B4%EB%9E%80%3F.md",
+      "slug": "digital-forensics-intro",
+      "date": "2026-05-26"
     },
     {
       "topic": {
@@ -1589,7 +1613,8 @@
         "ko": "휘발성·비휘발성 증거 수집, 쓰기 방지 장치, 해시, 메모리 덤프를 간단한 실습과 함께 정리한 글."
       },
       "url": "https://github.com/DeceptiveRat/Study_Blog/blob/main/%ED%95%9C%EA%B5%AD%EC%96%B4_%EC%9E%90%EB%A3%8C/%EC%9E%90%EB%A3%8C%202%20-%20%EB%94%94%EC%A7%80%ED%84%B8%20%EC%A6%9D%EA%B1%B0%20%EC%88%98%EC%A7%91.md",
-      "slug": "digital-evidence-acquisition"
+      "slug": "digital-evidence-acquisition",
+      "date": "2026-05-26"
     }
   ],
   "capabilities": [

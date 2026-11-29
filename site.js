@@ -18,8 +18,6 @@
     });
   }
 
-  var filterButtons = document.querySelectorAll(".filter-btn");
-  var projectCards = document.querySelectorAll(".project-card");
   var projectGrids = document.querySelectorAll(".projects-grid");
 
   // Two-column grids: hide a grid with no visible cards, and let an odd
@@ -37,19 +35,25 @@
   }
   layoutGrids();
 
-  filterButtons.forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      var filter = btn.dataset.filter;
-      filterButtons.forEach(function (b) {
-        var active = b === btn;
-        b.classList.toggle("active", active);
-        b.setAttribute("aria-pressed", String(active));
+  // Each filter bar filters the items (anything with data-categories) in its own section.
+  document.querySelectorAll(".filter-bar").forEach(function (bar) {
+    var scope = bar.closest("section, main") || document;
+    var buttons = bar.querySelectorAll(".filter-btn");
+    var items = scope.querySelectorAll("[data-categories]");
+    buttons.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var filter = btn.dataset.filter;
+        buttons.forEach(function (b) {
+          var active = b === btn;
+          b.classList.toggle("active", active);
+          b.setAttribute("aria-pressed", String(active));
+        });
+        items.forEach(function (item) {
+          var cats = (item.dataset.categories || "").split(" ");
+          item.hidden = !(filter === "all" || cats.indexOf(filter) !== -1);
+        });
+        layoutGrids();
       });
-      projectCards.forEach(function (card) {
-        var cats = (card.dataset.categories || "").split(" ");
-        card.hidden = !(filter === "all" || cats.indexOf(filter) !== -1);
-      });
-      layoutGrids();
     });
   });
 

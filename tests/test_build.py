@@ -1978,3 +1978,347 @@ def test_removing_resume_content_removes_its_pages(tmp_path):
     built = {p for p in file_set(out) if p.endswith("resume.html")}
     build_minimal(tmp_path, make_content())
     assert (built, {p for p in file_set(out) if p.endswith("resume.html")}) == ({"resume.html", "ko/resume.html"}, set())
+
+
+# ---------------------------------------------------------------------------
+# Writing index, dates, reading time, Atom feed
+#
+# Specification:
+# - writing[i].date (optional) is a real calendar date written YYYY-MM-DD. It is
+#   shown as YYYY.MM.DD in a <time datetime="YYYY-MM-DD"> on writing lists and
+#   on the post page. Anything else fails at writing[i].date, and nothing is
+#   written.
+# - A published post shows its reading time on its post page and in writing
+#   lists: the words outside fenced code blocks divided by 200, rounded up, and
+#   at least 1 ("N min read" / "읽는 데 N분"; data-minutes holds N).
+# - site.writingOnHome (optional, an integer of at least 1): when there are more
+#   writing entries than that, the home pages list only the first N and link to
+#   writing.html (ko/writing.html), which lists every entry with a
+#   topic filter, and the post pages' "All writing" button goes there.
+#   Otherwise there is no index page and that button goes to the home page's
+#   #writing. Bad values fail at site.writingOnHome. The sitemap lists the index
+#   pages when they exist.
+# - When at least one entry has a date, build_site writes feed.xml (Atom): the
+#   dated entries newest first (ties keep content order), each with the English
+#   title, an absolute link (the post page for published posts, otherwise the
+#   entry's URL) used as its id, the date as updated, and the English
+#   description as summary. Every page links the feed from <head>. Without dates
+#   there is no feed.xml and no feed link. Characters XML cannot carry (U+FFFE,
+#   U+FFFF) are dropped from the feed.
+# ---------------------------------------------------------------------------
+
+ATOM_NS = {"a": "http://www.w3.org/2005/Atom"}
+XML_TEXT = TEXT.filter(lambda s: "￾" not in s and "￿" not in s)
+
+
+def writing_entry(title, slug=None, date=None, topic="MEM"):
+    entry = {"title": title, "desc": f"{title} desc", "topic": topic, "postLang": "en", "url": f"https://github.com/x/{title}.md"}
+    if slug:
+        entry["slug"] = slug
+    if date:
+        entry["date"] = date
+    return entry
+
+
+def make_post_dir(root, slug, body):
+    folder = root / "posts" / slug
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "index.md").write_text(body, encoding="utf-8")
+
+
+def minutes_for(words):
+    """Independent oracle for the reading-time rule."""
+    return max(1, -(-words // 200))
+
+
+def writing_rows(out, rel):
+    """For each writing item on a page: (link target, [(datetime, text)], [data-minutes])."""
+    page = read_page(out / rel)
+    items = [el for el in page.elements if el.tag == "li" and has_class(el, "writing-item")]
+    rows = []
+    for item in items:
+        stops = [
+            el.order
+            for el in page.elements
+            if el.order > item.order
+            and (el.tag in ("section", "footer", "nav") or has_class(el, "writing-item") or has_class(el, "all-writing-link"))
+        ]
+        inner = page.elements[item.order + 1 : stops[0] if stops else len(page.elements)]
+        href = [a for a in inner if a.tag == "a" and has_class(a, "writing-link")][0].attrs["href"]
+        rows.append(
+            (
+                href if "://" in href else target_of(out, rel, href),
+                [(el.attrs.get("datetime"), el.text) for el in inner if el.tag == "time"],
+                [el.attrs["data-minutes"] for el in inner if "data-minutes" in el.attrs],
+            )
+        )
+    return rows
+
+
+def read_feed(out):
+    root = ET.fromstring((out / "feed.xml").read_bytes())
+
+    def links(el):
+        return {link.get("rel"): link.get("href") for link in el.findall("a:link", ATOM_NS)}
+
+    meta = (
+        root.find("a:title", ATOM_NS).text,
+        root.find("a:id", ATOM_NS).text,
+        links(root),
+        root.find("a:updated", ATOM_NS).text,
+        root.find("a:author/a:name", ATOM_NS).text,
+    )
+    entries = [
+        (
+            e.find("a:title", ATOM_NS).text,
+            links(e),
+            e.find("a:id", ATOM_NS).text,
+            e.find("a:updated", ATOM_NS).text,
+            e.find("a:summary", ATOM_NS).text,
+        )
+        for e in root.findall("a:entry", ATOM_NS)
+    ]
+    return meta, entries
+
+
+def test_dates_render_on_writing_lists_and_post_pages(tmp_path):
+    make_post_dir(tmp_path, "one", "word " * 10)
+    writing = [writing_entry("One", slug="one", date="2026-04-24"), writing_entry("Two", date="2026-05-05"), writing_entry("Three")]
+    out = build_minimal(tmp_path, make_content(writing=writing))
+    post_times = {
+        rel: [(el.attrs.get("datetime"), el.text) for el in read_page(out / rel).elements if el.tag == "time"]
+        for rel in ("writing/one.html", "ko/writing/one.html")
+    }
+    rows = [
+        ("https://github.com/x/Two.md", [("2026-05-05", "2026.05.05")], []),
+        ("https://github.com/x/Three.md", [], []),
+    ]
+    assert (writing_rows(out, "index.html"), writing_rows(out, "ko/index.html"), post_times) == (
+        [("writing/one.html", [("2026-04-24", "2026.04.24")], ["1"])] + rows,
+        [("ko/writing/one.html", [("2026-04-24", "2026.04.24")], ["1"])] + rows,
+        {"writing/one.html": [("2026-04-24", "2026.04.24")], "ko/writing/one.html": [("2026-04-24", "2026.04.24")]},
+    )
+
+
+@pytest.mark.parametrize(
+    "date",
+    ["2026-02-30", "2026-13-01", "2026/04/24", "20260424", "2026-4-24", "2026-04-24T00:00", "", " ", 20260424, ["2026-04-24"]],
+)
+def test_bad_dates_are_rejected_and_nothing_is_written(tmp_path, date):
+    writing = [writing_entry("One", date="2026-01-01"), writing_entry("Two"), dict(writing_entry("Three"), date=date)]
+    out = tmp_path / "out"
+    out.mkdir()
+    with pytest.raises(ContentError) as info:
+        build_site(write_content(tmp_path, make_content(writing=writing)), out)
+    assert (info.value.path, file_set(out)) == ("writing[2].date", set())
+
+
+@pytest.mark.parametrize("words", [1, 199, 200, 201, 650])
+def test_reading_time_counts_words_outside_code_blocks(tmp_path, words):
+    body = " ".join(["word"] * words) + "\n\n```python\n" + "x = 1 " * 1000 + "\n```\n"
+    make_post_dir(tmp_path, "one", body)
+    out = build_minimal(tmp_path, make_content(writing=[writing_entry("One", slug="one")]))
+
+    def read_times(rel):
+        return [(el.attrs["data-minutes"], el.text) for el in read_page(out / rel).elements if "data-minutes" in el.attrs]
+
+    m = str(minutes_for(words))
+    assert {rel: read_times(rel) for rel in ("writing/one.html", "ko/writing/one.html", "index.html", "ko/index.html")} == {
+        "writing/one.html": [(m, f"{m} min read")],
+        "ko/writing/one.html": [(m, f"읽는 데 {m}분")],
+        "index.html": [(m, f"{m} min read")],
+        "ko/index.html": [(m, f"읽는 데 {m}분")],
+    }
+
+
+@settings(max_examples=25, deadline=None, suppress_health_check=[HealthCheck.too_slow])
+@given(words=st.integers(min_value=1, max_value=1500), code_words=st.integers(min_value=0, max_value=800))
+def test_reading_time_ignores_code_and_rounds_up(words, code_words):
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        make_post_dir(tmp, "one", " ".join(["w"] * words) + "\n\n```sh\n" + " ".join(["c"] * code_words) + "\n```\n")
+        out = tmp / "out"
+        out.mkdir()
+        build_site(write_content(tmp, make_content(writing=[writing_entry("One", slug="one")])), out)
+        page = read_page(out / "writing/one.html")
+        assert [el.attrs["data-minutes"] for el in page.elements if "data-minutes" in el.attrs] == [str(minutes_for(words))]
+
+
+def all_writing_targets(out, rel, css):
+    page = read_page(out / rel)
+    found = []
+    for a in page.elements:
+        if a.tag == "a" and has_class(a, css):
+            fragment = urlsplit(a.attrs["href"]).fragment
+            found.append((target_of(out, rel, a.attrs["href"]) + (f"#{fragment}" if fragment else ""), a.text))
+    return found
+
+
+def test_home_shows_the_first_entries_and_the_index_lists_all(tmp_path):
+    make_post_dir(tmp_path, "one", "text")
+    content = make_content(writing=[writing_entry("One", slug="one", date="2026-04-24"), writing_entry("Two"), writing_entry("Three")])
+    content["site"]["writingOnHome"] = 2
+    out = build_minimal(tmp_path, content)
+    observed = (
+        [row[0] for row in writing_rows(out, "index.html")],
+        all_writing_targets(out, "index.html", "all-writing-link"),
+        all_writing_targets(out, "ko/index.html", "all-writing-link"),
+        [row[0] for row in writing_rows(out, "writing.html")],
+        [row[0] for row in writing_rows(out, "ko/writing.html")],
+        [t for t, _ in all_writing_targets(out, "writing/one.html", "all-writing-btn")],
+        [t for t, _ in all_writing_targets(out, "ko/writing/one.html", "all-writing-btn")],
+        [el.text for el in read_page(out / "writing.html").find("h1")],
+    )
+    assert observed == (
+        ["writing/one.html", "https://github.com/x/Two.md"],
+        [("writing.html", "All write-ups (3) →")],
+        [("ko/writing.html", "전체 글 보기 (3) →")],
+        ["writing/one.html", "https://github.com/x/Two.md", "https://github.com/x/Three.md"],
+        ["ko/writing/one.html", "https://github.com/x/Two.md", "https://github.com/x/Three.md"],
+        ["writing.html"],
+        ["ko/writing.html"],
+        ["Technical Write-ups"],
+    )
+
+
+@pytest.mark.parametrize("limit", [MISSING, None, 3, 5])
+def test_no_writing_index_when_home_shows_every_entry(tmp_path, limit):
+    make_post_dir(tmp_path, "one", "text")
+    content = make_content(writing=[writing_entry("One", slug="one"), writing_entry("Two"), writing_entry("Three")])
+    if limit is not MISSING:
+        content["site"]["writingOnHome"] = limit
+    out = build_minimal(tmp_path, content)
+    observed = (
+        {p for p in file_set(out) if p.endswith("writing.html")},
+        len(writing_rows(out, "index.html")),
+        all_writing_targets(out, "index.html", "all-writing-link"),
+        [t for t, _ in all_writing_targets(out, "writing/one.html", "all-writing-btn")],
+    )
+    assert observed == (set(), 3, [], ["index.html#writing"])
+
+
+@pytest.mark.parametrize("value", [0, -1, "2", True, 1.5, [2]])
+def test_bad_writing_on_home_values_are_rejected(tmp_path, value):
+    content = make_content()
+    content["site"]["writingOnHome"] = value
+    out = tmp_path / "out"
+    out.mkdir()
+    with pytest.raises(ContentError) as info:
+        build_site(write_content(tmp_path, content), out)
+    assert (info.value.path, file_set(out)) == ("site.writingOnHome", set())
+
+
+def test_writing_index_has_a_topic_filter(tmp_path):
+    writing = [
+        writing_entry("One", topic="MEMORY FORENSICS"),
+        writing_entry("Two", topic={"en": "File systems", "ko": "파일 시스템"}),
+        writing_entry("Three", topic="MEMORY FORENSICS"),
+    ]
+    content = make_content(writing=writing)
+    content["site"]["writingOnHome"] = 1
+    out = build_minimal(tmp_path, content)
+
+    def filters(rel):
+        page = read_page(out / rel)
+        buttons = [(b.attrs["data-filter"], b.text) for b in page.elements if b.tag == "button" and has_class(b, "filter-btn")]
+        items = [el.attrs.get("data-categories") for el in page.elements if el.tag == "li" and has_class(el, "writing-item")]
+        return buttons, items
+
+    categories = ["memory-forensics", "file-systems", "memory-forensics"]
+    assert {rel: filters(rel) for rel in ("writing.html", "ko/writing.html")} == {
+        "writing.html": ([("all", "all"), ("memory-forensics", "MEMORY FORENSICS"), ("file-systems", "File systems")], categories),
+        "ko/writing.html": ([("all", "전체"), ("memory-forensics", "MEMORY FORENSICS"), ("file-systems", "파일 시스템")], categories),
+    }
+
+
+def test_feed_lists_dated_entries_newest_first(tmp_path):
+    make_post_dir(tmp_path, "one", "text")
+    writing = [
+        writing_entry("One", slug="one", date="2026-04-24"),
+        writing_entry("Two", date="2026-05-05"),
+        writing_entry("Undated"),
+        writing_entry("Three", date="2026-04-24"),
+    ]
+    out = build_minimal(tmp_path, make_content(writing=writing))
+    base = "https://example.github.io"
+    heads = {
+        rel: [
+            (link.attrs.get("type"), target_of(out, rel, link.attrs["href"]))
+            for link in read_page(out / rel).find("link", rel="alternate")
+            if link.attrs.get("type") == "application/atom+xml"
+        ]
+        for rel in ("index.html", "ko/index.html", "writing/one.html", "ko/projects/alpha.html")
+    }
+    assert (read_feed(out), heads) == (
+        (
+            ("DeceptiveRat — Technical Write-ups", base + "/", {"self": base + "/feed.xml", "alternate": base + "/"}, "2026-05-05T00:00:00Z", "Name"),
+            [
+                ("Two", {"alternate": "https://github.com/x/Two.md"}, "https://github.com/x/Two.md", "2026-05-05T00:00:00Z", "Two desc"),
+                ("One", {"alternate": base + "/writing/one.html"}, base + "/writing/one.html", "2026-04-24T00:00:00Z", "One desc"),
+                ("Three", {"alternate": "https://github.com/x/Three.md"}, "https://github.com/x/Three.md", "2026-04-24T00:00:00Z", "Three desc"),
+            ],
+        ),
+        {rel: [("application/atom+xml", "feed.xml")] for rel in ("index.html", "ko/index.html", "writing/one.html", "ko/projects/alpha.html")},
+    )
+
+
+def test_no_feed_without_dates_and_removing_dates_removes_it(tmp_path):
+    out = build_minimal(tmp_path, make_content(writing=[writing_entry("One", date="2026-04-24")]))
+    had_feed = (out / "feed.xml").is_file()
+    build_minimal(tmp_path, make_content(writing=[writing_entry("One")]))
+    feed_links = [link for link in read_page(out / "index.html").find("link") if link.attrs.get("type") == "application/atom+xml"]
+    assert (had_feed, (out / "feed.xml").exists(), feed_links) == (True, False, [])
+
+
+@settings(max_examples=30, deadline=None, suppress_health_check=[HealthCheck.too_slow])
+@given(title=XML_TEXT, desc=XML_TEXT)
+def test_feed_text_round_trips(title, desc):
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        out = tmp / "out"
+        out.mkdir()
+        writing = [{"title": title, "desc": desc, "topic": "T", "postLang": "en", "url": "https://github.com/x/p.md", "date": "2026-01-02"}]
+        build_site(write_content(tmp, make_content(writing=writing)), out)
+        assert [(e[0], e[4]) for e in read_feed(out)[1]] == [(title, desc)]
+
+
+@pytest.mark.parametrize("text", HOSTILE_BUT_VALID)
+def test_feed_escapes_its_text(tmp_path, text):
+    writing = [{"title": text, "desc": text, "topic": "T", "postLang": "en", "url": "https://github.com/x/p.md", "date": "2026-01-02"}]
+    out = build_minimal(tmp_path, make_content(writing=writing))
+    assert [(e[0], e[4]) for e in read_feed(out)[1]] == [(text, text)]
+
+
+def test_feed_drops_characters_xml_cannot_carry(tmp_path):
+    writing = [{"title": "A￿B", "desc": "C￾D", "topic": "T", "postLang": "en", "url": "https://github.com/x/p.md", "date": "2026-01-02"}]
+    out = build_minimal(tmp_path, make_content(writing=writing))
+    assert [(e[0], e[4]) for e in read_feed(out)[1]] == [("AB", "CD")]
+
+
+def test_sitemap_lists_the_writing_index_when_present(tmp_path):
+    content = make_content(writing=[writing_entry("One"), writing_entry("Two")])
+    content["site"]["writingOnHome"] = 1
+    out = tmp_path / "out"
+    out.mkdir()
+    build_sitemap(write_content(tmp_path, content), out)
+    root = ET.fromstring((out / "sitemap.xml").read_bytes())
+    entries = {}
+    for url in root.findall("sm:url", SITEMAP_NS):
+        loc = url.find("sm:loc", SITEMAP_NS).text
+        if loc.endswith("writing.html"):
+            entries[loc] = {link.get("hreflang"): link.get("href") for link in url.findall("x:link", SITEMAP_NS)}
+    alternates = {
+        "en": "https://example.github.io/writing.html",
+        "ko": "https://example.github.io/ko/writing.html",
+        "x-default": "https://example.github.io/writing.html",
+    }
+    assert entries == {"https://example.github.io/writing.html": alternates, "https://example.github.io/ko/writing.html": alternates}
+
+
+def test_removing_the_writing_limit_removes_the_index_pages(tmp_path):
+    content = make_content(writing=[writing_entry("One"), writing_entry("Two")])
+    content["site"]["writingOnHome"] = 1
+    out = build_minimal(tmp_path, content)
+    built = {p for p in file_set(out) if p.endswith("writing.html")}
+    build_minimal(tmp_path, make_content(writing=[writing_entry("One"), writing_entry("Two")]))
+    assert (built, {p for p in file_set(out) if p.endswith("writing.html")}) == ({"writing.html", "ko/writing.html"}, set())

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>(function(){var d=document.documentElement,t=null;d.className+=' js';try{t=localStorage.getItem('deceptiverat-theme')}catch(e){}if(t!=='light'&&t!=='dark'){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark'}d.setAttribute('data-theme',t)})();</script>
+  <title>Technical Write-ups — DeceptiveRat</title>
+  <meta name="description" content="7 write-ups" />
+  <link rel="canonical" href="https://deceptiverat.github.io/writing.html" />
+  <link rel="alternate" hreflang="en" href="https://deceptiverat.github.io/writing.html" />
+  <link rel="alternate" hreflang="ko" href="https://deceptiverat.github.io/ko/writing.html" />
+  <link rel="alternate" hreflang="x-default" href="https://deceptiverat.github.io/writing.html" />
+  <meta property="og:url" content="https://deceptiverat.github.io/writing.html" />
+  <meta property="og:title" content="Technical Write-ups — DeceptiveRat" />
+  <meta property="og:description" content="7 write-ups" />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://deceptiverat.github.io/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:locale:alternate" content="ko_KR" />
+  <meta property="og:site_name" content="DeceptiveRat" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="alternate" type="application/atom+xml" title="DeceptiveRat — Technical Write-ups" href="feed.xml" />
+  <link rel="stylesheet" href="style.css?v=36cd5234c8" />
+  <script src="site.js?v=d11472a448" defer></script>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar" aria-label="WRITING">
+      <div class="sidebar-top">
+        <div class="handle-row">
+          <a href="index.html" class="handle">← deceptiverat.github.io</a>
+          <div class="handle-actions">
+            <a class="icon-btn lang-switch" data-lang-switch href="ko/writing.html" hreflang="ko" lang="ko" aria-label="Read this page in Korean">한국어</a>
+            <button id="theme-toggle" class="icon-btn js-only" type="button" aria-label="Toggle color theme"><span class="when-dark">LIGHT</span><span class="when-light">DARK</span></button>
+          </div>
+        </div>
+        <p class="side-section-label">WRITING</p>
+        <nav class="side-nav" aria-label="WRITING">
+          <a href="writing/notepad-memory.html" class="nav-link"><span class="nav-idx">01</span> Recovering unsaved Notepad text from Windows memory</a>
+          <a href="writing/notepad-undo-history.html" class="nav-link"><span class="nav-idx">02</span> Recovering Notepad&#x27;s Ctrl+Z undo history</a>
+          <a href="writing/kakaotalk-credentials-memory.html" class="nav-link"><span class="nav-idx">03</span> Recovering KakaoTalk PC login credentials from memory</a>
+          <a href="writing/keylogger-memory-triage.html" class="nav-link"><span class="nav-idx">04</span> Analyzing my own downloader and keylogger in memory</a>
+          <a href="writing/fat32-manual-recovery.html" class="nav-link"><span class="nav-idx">05</span> Recovering deleted files from FAT32 by hand</a>
+          <a href="writing/digital-forensics-intro.html" class="nav-link"><span class="nav-idx">06</span> What is digital forensics? (in Korean)</a>
+          <a href="writing/digital-evidence-acquisition.html" class="nav-link"><span class="nav-idx">07</span> Acquiring digital evidence (in Korean)</a>
+        </nav>
+      </div>
+      <div class="sidebar-bottom">
+        <div class="contact-links">
+          <a href="https://github.com/DeceptiveRat" target="_blank" rel="noopener noreferrer" class="action-btn primary">github/DeceptiveRat ↗</a>
+          <a href="https://www.linkedin.com/in/%EC%8A%B9%EC%88%98-%EA%B9%80-8833362b3/" target="_blank" rel="noopener noreferrer" class="action-btn">LinkedIn ↗</a>
+          <button id="copy-email" type="button" class="action-btn js-only" data-u="0101087ssk" data-d="gmail.com" data-copied="copied to clipboard">Copy Email</button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="content">
+      <section class="writing-index">
+        <header class="detail-header">
+          <div class="detail-top-row"><span class="section-code">03 / WRITING</span></div>
+          <h1 class="detail-title">Technical Write-ups</h1>
+          <p class="detail-subtitle">7 write-ups</p>
+        </header>
+        <div class="filter-bar js-only" role="group" aria-label="Filter write-ups"><button class="filter-btn active" type="button" data-filter="all" aria-pressed="true">all</button><button class="filter-btn" type="button" data-filter="memory-forensics" aria-pressed="false">MEMORY FORENSICS</button><button class="filter-btn" type="button" data-filter="file-systems" aria-pressed="false">FILE SYSTEMS</button><button class="filter-btn" type="button" data-filter="digital-forensics" aria-pressed="false">DIGITAL FORENSICS</button><button class="filter-btn" type="button" data-filter="digital-evidence" aria-pressed="false">DIGITAL EVIDENCE</button></div>
+        <ul class="writing-list"><li class="writing-item" data-categories="memory-forensics">
+            <div class="writing-top"><span class="card-domain">MEMORY FORENSICS</span><span class="post-lang">EN</span><time class="post-date" datetime="2026-04-24">2026.04.24</time><span class="read-time" data-minutes="6">6 min read</span></div>
+            <a class="writing-link" href="writing/notepad-memory.html">Recovering unsaved Notepad text from Windows memory →</a>
+            <p class="writing-desc">Reverse-engineering how Notepad keeps text in the heap, and turning the finding into a Volatility 3 plugin.</p>
+          </li><li class="writing-item" data-categories="memory-forensics">
+            <div class="writing-top"><span class="card-domain">MEMORY FORENSICS</span><span class="post-lang">EN</span><time class="post-date" datetime="2026-05-04">2026.05.04</time><span class="read-time" data-minutes="7">7 min read</span></div>
+            <a class="writing-link" href="writing/notepad-undo-history.html">Recovering Notepad&#x27;s Ctrl+Z undo history →</a>
+            <p class="writing-desc">Diffing memory images across controlled edits to find the undo-buffer format and extend the plugin.</p>
+          </li><li class="writing-item" data-categories="memory-forensics">
+            <div class="writing-top"><span class="card-domain">MEMORY FORENSICS</span><span class="post-lang">EN</span><time class="post-date" datetime="2026-05-05">2026.05.05</time><span class="read-time" data-minutes="6">6 min read</span></div>
+            <a class="writing-link" href="writing/kakaotalk-credentials-memory.html">Recovering KakaoTalk PC login credentials from memory →</a>
+            <p class="writing-desc">Tracking how long the email, password, and phone number survive in memory across controlled dumps, and building a YARA-based Volatility 3 plugin.</p>
+          </li><li class="writing-item" data-categories="memory-forensics">
+            <div class="writing-top"><span class="card-domain">MEMORY FORENSICS</span><span class="post-lang">EN</span><time class="post-date" datetime="2026-04-08">2026.04.08</time><span class="read-time" data-minutes="6">6 min read</span></div>
+            <a class="writing-link" href="writing/keylogger-memory-triage.html">Analyzing my own downloader and keylogger in memory →</a>
+            <p class="writing-desc">Volatility 3 and Ghidra triage of a keyboard-hook keylogger, confirmed through multiple execution artifacts.</p>
+          </li><li class="writing-item" data-categories="file-systems">
+            <div class="writing-top"><span class="card-domain">FILE SYSTEMS</span><span class="post-lang">EN</span><time class="post-date" datetime="2026-04-09">2026.04.09</time><span class="read-time" data-minutes="8">8 min read</span></div>
+            <a class="writing-link" href="writing/fat32-manual-recovery.html">Recovering deleted files from FAT32 by hand →</a>
+            <p class="writing-desc">Parsing the MBR, boot sector, and directory entries with xxd to recover deleted text files and JPEGs without recovery tools.</p>
+          </li><li class="writing-item" data-categories="digital-forensics">
+            <div class="writing-top"><span class="card-domain">DIGITAL FORENSICS</span><span class="post-lang">KO</span><time class="post-date" datetime="2026-05-26">2026.05.26</time><span class="read-time" data-minutes="2">2 min read</span></div>
+            <a class="writing-link" href="writing/digital-forensics-intro.html">What is digital forensics? (in Korean) →</a>
+            <p class="writing-desc">A Korean-language introduction to digital forensics and its five principles: legitimacy, integrity, speed, chain of custody, and reproducibility.</p>
+          </li><li class="writing-item" data-categories="digital-evidence">
+            <div class="writing-top"><span class="card-domain">DIGITAL EVIDENCE</span><span class="post-lang">KO</span><time class="post-date" datetime="2026-05-26">2026.05.26</time><span class="read-time" data-minutes="7">7 min read</span></div>
+            <a class="writing-link" href="writing/digital-evidence-acquisition.html">Acquiring digital evidence (in Korean) →</a>
+            <p class="writing-desc">A Korean-language explainer on volatile and non-volatile acquisition, write blockers, hashing, and memory dumps, with small labs.</p>
+          </li></ul>
+      </section>
+
+      <footer class="site-footer">
+        <span>deceptiverat.github.io · <a href="about.html" class="footer-link">About</a> · <a href="resume.html" class="footer-link">Résumé</a></span>
+        <span>Static HTML/CSS · Self-hosted fonts · No trackers</span>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

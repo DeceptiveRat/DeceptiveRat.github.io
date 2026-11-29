@@ -1,6 +1,6 @@
 # Test audit: tests/test_build.py and tests/test_import_posts.py
 
-Targets: `build.py` (`build_site`, `build_sitemap`, `ContentError`) and `import_posts.py` (`import_posts`, `PostImportError`, `make_webp_converter`). 248 test cases from 91 test functions, all passing.
+Targets: `build.py` (`build_site`, `build_sitemap`, `ContentError`) and `import_posts.py` (`import_posts`, `PostImportError`, `make_webp_converter`). 288 test cases from 106 test functions, all passing.
 
 ## Self-Audit Checklist
 
@@ -16,7 +16,7 @@ Not applied, and why:
 
 ## Sabotage Map
 
-Forty-eight of these were confirmed by planting the bug in a scratch copy and watching the suite fail; they are marked [verified].
+Sixty-two of these were confirmed by planting the bug in a scratch copy and watching the suite fail; they are marked [verified].
 
 | Test | Shortcut or bug it catches |
 |---|---|
@@ -101,6 +101,21 @@ Forty-eight of these were confirmed by planting the bug in a scratch copy and wa
 | `test_resume_escapes_its_text` | Résumé text inserted as raw HTML (a `<script>`, or `&amp;` decoded). [verified for achievements] |
 | `test_sitemap_lists_the_resume_when_present` | Résumé pages missing from the sitemap, or listed without their language alternates. [verified] |
 | `test_removing_resume_content_removes_its_pages` | A stale `resume.html` left at the top level after the résumé content is removed. [verified] |
+| `test_dates_render_on_writing_lists_and_post_pages` | Dates missing from lists or post pages, shown in the wrong format, or without a machine-readable `datetime`. [verified for the display format] |
+| `test_bad_dates_are_rejected_and_nothing_is_written` | Impossible dates (2026-02-30), other formats, or non-strings accepted, or output written before failing. [verified for impossible dates] |
+| `test_reading_time_counts_words_outside_code_blocks` | Code counted as reading, rounding down instead of up, or a wrong label in either language. [verified for both] |
+| `test_reading_time_ignores_code_and_rounds_up` (Hypothesis) | The reading time changing with the amount of code, or any rounding other than up, across random sizes. [verified for both] |
+| `test_home_shows_the_first_entries_and_the_index_lists_all` | The home page ignoring the limit, the index missing entries or the Korean links, or post pages still sending readers to the home page. [verified for an ignored limit and a wrong back link] |
+| `test_no_writing_index_when_home_shows_every_entry` | An index page built when the home page already shows everything (including the limit equal to the count). [verified for the off-by-one] |
+| `test_bad_writing_on_home_values_are_rejected` | Zero, negative, fractional, text or boolean limits accepted (`True` is an int in Python). [verified for booleans] |
+| `test_writing_index_has_a_topic_filter` | Missing or duplicated topic buttons, topics sorted instead of kept in order, or items without matching categories. [verified for sorting] |
+| `test_feed_lists_dated_entries_newest_first` | Feed entries in the wrong order, undated entries included, relative or wrong links, or pages missing the feed link. [verified for order and a missing head link] |
+| `test_no_feed_without_dates_and_removing_dates_removes_it` | A feed (or feed link) without dated entries, or a stale `feed.xml` left behind. [verified for the stale file] |
+| `test_feed_text_round_trips` (Hypothesis) | Escaping that corrupts arbitrary Unicode in feed titles and summaries. [verified for missing escaping] |
+| `test_feed_escapes_its_text` | Feed text inserted without XML escaping, which breaks the feed or injects markup. [verified] |
+| `test_feed_drops_characters_xml_cannot_carry` | U+FFFE or U+FFFF passed into the feed, which makes it unreadable XML. [verified] |
+| `test_sitemap_lists_the_writing_index_when_present` | Writing index pages missing from the sitemap, or listed without their language alternates. [verified] |
+| `test_removing_the_writing_limit_removes_the_index_pages` | A stale `writing.html` left at the top level after the limit is removed. |
 
 ## Sabotage Map: tests/test_import_posts.py
 

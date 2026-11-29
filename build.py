@@ -21,6 +21,7 @@ Tests:  python3 -m pytest
 
 from __future__ import annotations
 
+import datetime
 import hashlib
 import html
 import json
@@ -42,11 +43,14 @@ STATUSES = ("public", "private", "mixed")
 ID_RE = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*\Z")
 OWNED_DIRS = ("projects", "ko", "writing", "images")
 # Optional pages at the top level; deleted on every build so removed content leaves nothing behind.
-OWNED_FILES = ("about.html", "resume.html")
+OWNED_FILES = ("about.html", "resume.html", "writing.html", "feed.xml")
 IMAGE_NAME_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*\.(png|svg|webp)\Z")
 POST_IMAGE_SUFFIXES = (".png", ".svg", ".webp")
 TOC_MIN_HEADINGS = 4
 ABOUT_LAYOUTS = ("cards", "timeline")
+DATE_RE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}\Z")
+WORDS_PER_MINUTE = 200
+XML_INVALID_RE = re.compile("[\ufffe\uffff]")
 DEFAULT_OG = {"src": None, "width": 1200, "height": 630}
 HIGHLIGHT_LANGS = {
     "python": "python", "py": "python", "c": "c", "cpp": "cpp", "c++": "cpp", "php": "php",
@@ -114,6 +118,10 @@ UI = {
         "post_in": {"en": "Written in English", "ko": "Written in Korean"},
         "contents": "Contents",
         "about_code": "PROFILE / ABOUT",
+        "min_read": "{n} min read",
+        "all_writing_count": "All write-ups ({n}) →",
+        "writing_count": "{n} write-ups",
+        "writing_filter_aria": "Filter write-ups",
         "resume": "Résumé",
         "resume_sections": ["Summary", "Key achievements", "Experience & education", "Selected projects", "Skills", "Additional information"],
         "print": "Print / Save as PDF",
@@ -148,6 +156,10 @@ UI = {
         "post_in": {"en": "영어로 작성한 글입니다", "ko": "한국어로 작성한 글입니다"},
         "contents": "목차",
         "about_code": "프로필 / 소개",
+        "min_read": "읽는 데 {n}분",
+        "all_writing_count": "전체 글 보기 ({n}) →",
+        "writing_count": "글 {n}편",
+        "writing_filter_aria": "글 필터",
         "resume": "이력서",
         "resume_sections": ["요약", "주요 성과", "경력 및 학력", "주요 프로젝트", "기술", "기타"],
         "print": "인쇄 / PDF로 저장",
@@ -155,6 +167,7 @@ UI = {
     },
 }
 SECTION_IDS = ["profile", "projects", "writing", "capabilities", "background"]
+FEED_TITLE = f"DeceptiveRat — {UI['en']['titles'][2]}"
 
 
 class ContentError(ValueError):
@@ -258,6 +271,26 @@ def _link(value, path, published=()):
     return (label, _url(value["url"], f"{path}.url"), None)
 
 
+def _date(value, path):
+    """A real calendar date written YYYY-MM-DD."""
+    if not isinstance(value, str) or not DATE_RE.match(value):
+        raise ContentError(path, "must be a date written YYYY-MM-DD")
+    try:
+        datetime.date.fromisoformat(value)
+    except ValueError:
+        raise ContentError(path, "is not a real calendar date") from None
+    return value
+
+
+def _writing_on_home(s, p):
+    value = s.get("writingOnHome")
+    if value is None:
+        return None
+    if type(value) is not int or value < 1:
+        raise ContentError(f"{p}.writingOnHome", "must be a whole number of at least 1")
+    return value
+
+
 def _validate_site(raw):
     p = "site"
     s = _obj(_req(raw, "site", "content"), p)
@@ -276,6 +309,7 @@ def _validate_site(raw):
         "email_domain": _string(_req(email, "domain", f"{p}.email"), f"{p}.email.domain"),
         "intro": _optional_text(s, "intro", p),
         "tagline": _optional_text(s, "tagline", p),
+        "writing_on_home": _writing_on_home(s, p),
         "highlights": [] if s.get("highlights") is None else _label_value_list(s["highlights"], f"{p}.highlights"),
     }
 
@@ -561,6 +595,23 @@ def render_post_markdown(source, path, post_dir):
     return rendered, images, (toc if len(toc) >= TOC_MIN_HEADINGS else [])
 
 
+def _reading_minutes(source):
+    """Words outside fenced code blocks, at WORDS_PER_MINUTE, rounded up, at least 1."""
+    words, fence = 0, None
+    for line in source.split("\n"):
+        stripped = line.strip()
+        if fence:
+            if stripped.startswith(fence) and set(stripped) == {fence[0]}:
+                fence = None
+            continue
+        opening = FENCE_OPEN_RE.match(line)
+        if opening:
+            fence = opening.group(1)
+            continue
+        words += len(line.split())
+    return max(1, -(-words // WORDS_PER_MINUTE))
+
+
 def _validate_writing(raw, posts_root):
     items = []
     for i, w in enumerate(_list(_req(raw, "writing", "content"), "writing", True)):
@@ -569,13 +620,17 @@ def _validate_writing(raw, posts_root):
         post_lang = _req(w, "postLang", p)
         if post_lang not in LANGS:
             raise ContentError(f"{p}.postLang", "must be 'en' or 'ko'")
+        topic = _text(_req(w, "topic", p), f"{p}.topic")
         item = {
             "title": _text(_req(w, "title", p), f"{p}.title"),
             "desc": _text(_req(w, "desc", p), f"{p}.desc"),
-            "topic": _text(_req(w, "topic", p), f"{p}.topic"),
+            "topic": topic,
+            "topic_key": _heading_slug(topic["en"]),
             "post_lang": post_lang,
             "url": _url(_req(w, "url", p), f"{p}.url"),
             "slug": None,
+            "date": None if w.get("date") is None else _date(w["date"], f"{p}.date"),
+            "minutes": None,
         }
         if "slug" in w:
             slug = w["slug"]
@@ -585,8 +640,9 @@ def _validate_writing(raw, posts_root):
             source = post_dir / "index.md"
             if not source.is_file():
                 raise ContentError(f"{p}.slug", f"missing posts/{slug}/index.md")
-            body, images, toc = render_post_markdown(source.read_text(encoding="utf-8"), f"{p}.slug", post_dir)
-            item.update(slug=slug, body=body, images=images, post_dir=post_dir, toc=toc)
+            text = source.read_text(encoding="utf-8")
+            body, images, toc = render_post_markdown(text, f"{p}.slug", post_dir)
+            item.update(slug=slug, body=body, images=images, post_dir=post_dir, toc=toc, minutes=_reading_minutes(text))
         items.append(item)
     return items
 
@@ -677,7 +733,10 @@ def load_content(content_file: Path) -> dict:
         _validate_project(proj, i, filter_keys, seen_ids, Path(content_file).parent / "images", published)
         for i, proj in enumerate(_list(_req(raw, "projects", "content"), "projects"))
     ]
+    limit = site["writing_on_home"]
     return {
+        "writing_index": limit is not None and limit < len(writing),
+        "has_feed": any(w["date"] for w in writing),
         "site": site,
         "filters": filters,
         "profile": profile,
@@ -741,6 +800,9 @@ class Ctx:
 def head(ctx, title, description, en_rel, ko_rel, og_type="website", indexable=True, og_image=None):
     url = ctx.abs_url(ctx.rel)
     og = og_image or DEFAULT_OG
+    feed = ""
+    if ctx.c.get("has_feed"):
+        feed = f'  <link rel="alternate" type="application/atom+xml" title="{esc(FEED_TITLE)}" href="{ctx.href("feed.xml")}" />\n'
     og_url = f"{ctx.site['url']}/images/{og['src']}" if og["src"] else f"{ctx.site['url']}/og.png"
     other_locale = UI["ko" if ctx.lang == "en" else "en"]["og_locale"]
     location = ""
@@ -774,7 +836,7 @@ def head(ctx, title, description, en_rel, ko_rel, og_type="website", indexable=T
   <meta property="og:site_name" content="DeceptiveRat" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" type="image/svg+xml" href="{ctx.href('favicon.svg')}" />
-  <link rel="stylesheet" href="{ctx.asset('style.css')}" />
+{feed}  <link rel="stylesheet" href="{ctx.asset('style.css')}" />
   <script src="{ctx.asset('site.js')}" defer></script>
 </head>
 """
@@ -833,6 +895,29 @@ def footer(ctx):
 
 def tags_html(ctx, tags):
     return "".join(f"<span>{ctx.t(tag)}</span>" for tag in tags)
+
+
+def post_meta(ctx, w):
+    """Date and reading time for a writing entry, when known."""
+    parts = []
+    if w["date"]:
+        parts.append(f'<time class="post-date" datetime="{w["date"]}">{w["date"].replace("-", ".")}</time>')
+    if w["minutes"]:
+        parts.append(f'<span class="read-time" data-minutes="{w["minutes"]}">{esc(ctx.ui["min_read"].format(n=w["minutes"]))}</span>')
+    return "".join(parts)
+
+
+def writing_item(ctx, w):
+    if w["slug"]:
+        href = ctx.href(page_rel(ctx.lang, f"writing/{w['slug']}.html"))
+        link = f'<a class="writing-link" href="{href}">{ctx.t(w["title"])} →</a>'
+    else:
+        link = f'<a class="writing-link" href="{esc(w["url"])}" target="_blank" rel="noopener noreferrer">{ctx.t(w["title"])} ↗</a>'
+    return f"""<li class="writing-item" data-categories="{esc(w['topic_key'])}">
+            <div class="writing-top"><span class="card-domain">{ctx.t(w['topic'])}</span><span class="post-lang">{esc(ctx.ui['post_lang'][w['post_lang']])}</span>{post_meta(ctx, w)}</div>
+            {link}
+            <p class="writing-desc">{ctx.t(w['desc'])}</p>
+          </li>"""
 
 
 def metric_tiles(ctx, metrics):
@@ -944,20 +1029,14 @@ def render_index(content, lang, cv_exists):
         f'<div class="projects-grid">{other_cards}</div>' if other_cards else ""
     )
 
-    def writing_link(w):
-        if w["slug"]:
-            href = ctx.href(page_rel(lang, f"writing/{w['slug']}.html"))
-            return f'<a class="writing-link" href="{href}">{ctx.t(w["title"])} →</a>'
-        return f'<a class="writing-link" href="{esc(w["url"])}" target="_blank" rel="noopener noreferrer">{ctx.t(w["title"])} ↗</a>'
-
-    writing = "".join(
-        f"""<li class="writing-item">
-            <div class="writing-top"><span class="card-domain">{ctx.t(w['topic'])}</span><span class="post-lang">{esc(ui['post_lang'][w['post_lang']])}</span></div>
-            {writing_link(w)}
-            <p class="writing-desc">{ctx.t(w['desc'])}</p>
-          </li>"""
-        for w in content["writing"]
-    )
+    shown = content["writing"][: site["writing_on_home"]] if content["writing_index"] else content["writing"]
+    writing = "".join(writing_item(ctx, w) for w in shown)
+    all_writing = ""
+    if content["writing_index"]:
+        all_writing = (
+            f'\n        <a class="all-writing-link" href="{ctx.href(page_rel(lang, "writing.html"))}">'
+            f'{esc(ui["all_writing_count"].format(n=len(content["writing"])))}</a>'
+        )
 
     capabilities = "".join(
         f'<div class="stack-card"><h3>{ctx.t(heading)}</h3><div class="tag-list">{tags_html(ctx, tags)}</div></div>'
@@ -977,7 +1056,7 @@ def render_index(content, lang, cv_exists):
         writing_section = f"""
       <section id="writing" class="section">
         {section_header(2)}
-        <ul class="writing-list">{writing}</ul>
+        <ul class="writing-list">{writing}</ul>{all_writing}
       </section>"""
 
     page = head(
@@ -1302,6 +1381,109 @@ def render_resume(content, lang):
     return rel, page
 
 
+def render_writing_index(content, lang, cv_exists):
+    rel = page_rel(lang, "writing.html")
+    ctx = Ctx(content, lang, rel)
+    ui = ctx.ui
+    counterpart = page_rel("ko" if lang == "en" else "en", "writing.html")
+    home = page_rel(lang, "index.html")
+    published = [w for w in content["writing"] if w["slug"]]
+    nav = "\n".join(
+        f'          <a href="{ctx.href(page_rel(lang, f"writing/{p["slug"]}.html"))}" class="nav-link">'
+        f'<span class="nav-idx">{i + 1:02d}</span> {ctx.t(p["title"])}</a>'
+        for i, p in enumerate(published)
+    )
+    topics = {}
+    for w in content["writing"]:
+        topics.setdefault(w["topic_key"], w["topic"])
+    buttons = [
+        f'<button class="filter-btn active" type="button" data-filter="all" aria-pressed="true">{esc(ui["filter_all"])}</button>'
+    ] + [
+        f'<button class="filter-btn" type="button" data-filter="{esc(key)}" aria-pressed="false">{ctx.t(topic)}</button>'
+        for key, topic in topics.items()
+    ]
+    filter_bar = f'<div class="filter-bar js-only" role="group" aria-label="{esc(ui["writing_filter_aria"])}">' + "".join(buttons) + "</div>"
+    items = "".join(writing_item(ctx, w) for w in content["writing"])
+    title = ui["titles"][2]
+    page = head(
+        ctx,
+        f"{title} — DeceptiveRat",
+        ui["writing_count"].format(n=len(content["writing"])),
+        page_rel("en", "writing.html"),
+        page_rel("ko", "writing.html"),
+    )
+    page += f"""<body>
+  <div class="layout">
+    <aside class="sidebar" aria-label="{esc(ui['writing_label'])}">
+      <div class="sidebar-top">
+        <div class="handle-row">
+          <a href="{ctx.href(home)}" class="handle">← {esc(ctx.site['handle'])}</a>
+{handle_actions(ctx, counterpart)}
+        </div>
+        <p class="side-section-label">{esc(ui['writing_label'])}</p>
+        <nav class="side-nav" aria-label="{esc(ui['writing_label'])}">
+{nav}
+        </nav>
+      </div>
+{contact_links(ctx, cv_exists)}
+    </aside>
+
+    <main class="content">
+      <section class="writing-index">
+        <header class="detail-header">
+          <div class="detail-top-row"><span class="section-code">{esc(ui['codes'][2])}</span></div>
+          <h1 class="detail-title">{esc(title)}</h1>
+          <p class="detail-subtitle">{esc(ui['writing_count'].format(n=len(content['writing'])))}</p>
+        </header>
+        {filter_bar}
+        <ul class="writing-list">{items}</ul>
+      </section>
+
+{footer(ctx)}
+    </main>
+  </div>
+</body>
+</html>
+"""
+    return rel, page
+
+
+def _xml(value):
+    return esc(XML_INVALID_RE.sub("", value))
+
+
+def render_feed(content):
+    """Atom feed of the dated writing entries, newest first; None when no entry has a date."""
+    ordered = sorted((w for w in content["writing"] if w["date"]), key=lambda w: w["date"], reverse=True)
+    if not ordered:
+        return None
+    base = content["site"]["url"]
+    entries = []
+    for w in ordered:
+        link = f"{base}/writing/{w['slug']}.html" if w["slug"] else w["url"]
+        entries.append(
+            f"""  <entry>
+    <title>{_xml(w['title']['en'])}</title>
+    <link rel="alternate" href="{esc(link)}"/>
+    <id>{esc(link)}</id>
+    <updated>{w['date']}T00:00:00Z</updated>
+    <summary>{_xml(w['desc']['en'])}</summary>
+  </entry>"""
+        )
+    joined = "\n".join(entries)
+    return f"""<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>{esc(FEED_TITLE)}</title>
+  <id>{esc(base)}/</id>
+  <link rel="alternate" href="{esc(base)}/"/>
+  <link rel="self" href="{esc(base)}/feed.xml"/>
+  <updated>{ordered[0]['date']}T00:00:00Z</updated>
+  <author><name>{_xml(content['site']['name']['en'])}</name></author>
+{joined}
+</feed>
+"""
+
+
 def render_404(content):
     ctx = Ctx(content, "en", "404.html", rooted=True)
     page = head(ctx, "Page not found — DeceptiveRat", "Page not found.", None, None, indexable=False)
@@ -1381,7 +1563,8 @@ def render_post(content, lang, post, published, cv_exists):
         nxt = published[index + 1]
         next_link = f'<a class="pager-link" href="{ctx.href(page_rel(lang, f"writing/{nxt["slug"]}.html"))}">{ctx.t(nxt["title"])} →</a>'
 
-    all_writing = f'<a href="{ctx.href(home)}#writing" class="action-btn">{esc(ui["all_writing"])}</a>'
+    back = ctx.href(page_rel(lang, "writing.html")) if content["writing_index"] else f"{ctx.href(home)}#writing"
+    all_writing = f'<a href="{back}" class="action-btn all-writing-btn">{esc(ui["all_writing"])}</a>'
     page = head(
         ctx,
         f"{title} — DeceptiveRat",
@@ -1409,7 +1592,7 @@ def render_post(content, lang, post, published, cv_exists):
     <main class="content">
       <article class="detail-article">
         <header class="detail-header">
-          <div class="detail-top-row"><span class="section-code">{ctx.t(post['topic'])}</span><span class="post-lang">{esc(ui['post_lang'][post['post_lang']])}</span></div>
+          <div class="detail-top-row"><span class="section-code">{ctx.t(post['topic'])}</span><span class="post-lang">{esc(ui['post_lang'][post['post_lang']])}</span>{post_meta(ctx, post)}</div>
           <h1 class="detail-title">{esc(title)}</h1>
           <p class="detail-subtitle">{ctx.t(post['desc'])}</p>
         </header>
@@ -1447,6 +1630,8 @@ def render_site(content, cv_exists):
             pages.append(render_about(content, lang, cv_exists))
         if content["resume"]:
             pages.append(render_resume(content, lang))
+        if content["writing_index"]:
+            pages.append(render_writing_index(content, lang, cv_exists))
     pages.append(render_404(content))
     pages.append(render_redirect(content))
     return pages
@@ -1484,6 +1669,10 @@ def build_site(content_file, out_dir) -> list[str]:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8")
         written.append(rel)
+    feed = render_feed(content)
+    if feed:
+        (out_dir / "feed.xml").write_text(feed, encoding="utf-8")
+        written.append("feed.xml")
     for proj in content["projects"]:
         image = proj["image"]
         if not image:
@@ -1525,6 +1714,8 @@ def build_sitemap(content_file, out_dir) -> list[str]:
         pairs.append("about.html")
     if content["resume"]:
         pairs.append("resume.html")
+    if content["writing_index"]:
+        pairs.append("writing.html")
     entries = []
     for rel in pairs:
         en_url, ko_url = ctx.abs_url(page_rel("en", rel)), ctx.abs_url(page_rel("ko", rel))
