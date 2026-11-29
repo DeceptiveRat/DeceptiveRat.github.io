@@ -135,6 +135,8 @@ code,
 .section-code,
 .spec-row dt,
 .highlight-value,
+.metric-value,
+.about-label,
 .card-domain,
 .status-badge,
 .tag-list span,
@@ -331,6 +333,22 @@ html:not([data-theme="light"]) .when-light {
   box-shadow: inset 2px 0 0 var(--accent);
 }
 
+/* Links to standalone pages (About), set apart from the section links. */
+.nav-link[data-section] + .page-link {
+  position: relative;
+  margin-top: 15px;
+}
+
+.nav-link[data-section] + .page-link::before {
+  content: "";
+  position: absolute;
+  top: -8px;
+  left: 12px;
+  right: 12px;
+  height: 1px;
+  background: var(--border);
+}
+
 .nav-idx {
   font-size: 0.72rem;
   color: var(--accent);
@@ -494,7 +512,16 @@ html:not([data-theme="light"]) .when-light {
   max-width: 72ch;
 }
 
-/* Highlight tiles */
+/* Highlight tiles (home) and metric tiles (project pages) */
+.metrics {
+  list-style: none;
+  margin: 0 0 28px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+}
+
 .highlights {
   list-style: none;
   margin: 34px 0 30px;
@@ -504,7 +531,8 @@ html:not([data-theme="light"]) .when-light {
   gap: 12px;
 }
 
-.highlight {
+.highlight,
+.metric {
   position: relative;
   padding: 18px 16px 16px;
   background: var(--surface);
@@ -513,7 +541,8 @@ html:not([data-theme="light"]) .when-light {
   box-shadow: var(--shadow);
 }
 
-.highlight::before {
+.highlight::before,
+.metric::before {
   content: "";
   position: absolute;
   top: -1px;
@@ -524,7 +553,8 @@ html:not([data-theme="light"]) .when-light {
   background: var(--accent);
 }
 
-.highlight-value {
+.highlight-value,
+.metric-value {
   display: block;
   font-size: 1.55rem;
   font-weight: 600;
@@ -533,7 +563,12 @@ html:not([data-theme="light"]) .when-light {
   color: var(--text);
 }
 
-.highlight-label {
+.metric-value {
+  font-size: 1.35rem;
+}
+
+.highlight-label,
+.metric-label {
   display: block;
   margin-top: 8px;
   font-size: 0.8rem;
@@ -1170,6 +1205,98 @@ html:not(.js) .projects-grid > .project-card:last-child:nth-child(odd) {
 }
 
 /* ==========================================================================
+   About page
+   ========================================================================== */
+
+.about-article .detail-header {
+  margin-bottom: 44px;
+}
+
+.about-section {
+  margin-bottom: 56px;
+  scroll-margin-top: 32px;
+}
+
+.about-section h2 {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 0 24px;
+  font-size: 1.3rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.about-section h2::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--border-strong), transparent);
+}
+
+/* The about timeline runs oldest first, so its current (last) entry gets the filled dot. */
+.about-timeline .timeline-item:first-child .timeline-body::before,
+.about-timeline .timeline-item:first-child .timeline-date::before {
+  background: var(--bg);
+  box-shadow: none;
+}
+
+.about-timeline .timeline-item:last-child .timeline-body::before,
+.about-timeline .timeline-item:last-child .timeline-date::before {
+  background: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-soft);
+}
+
+.about-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.about-card {
+  padding: 20px 22px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.about-card .about-label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+}
+
+.about-card h3 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 10px;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.about-card h3::before {
+  content: "";
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-soft);
+}
+
+.about-card .about-text {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.65;
+  color: var(--text-muted);
+}
+
+/* ==========================================================================
    Published posts
    ========================================================================== */
 
@@ -1391,6 +1518,14 @@ html:not(.js) .projects-grid > .project-card:last-child:nth-child(odd) {
   margin-top: 24px;
 }
 
+.footer-link {
+  color: var(--text-muted);
+}
+
+.footer-link:hover {
+  color: var(--text);
+}
+
 .site-footer {
   padding-top: 20px;
   border-top: 1px solid var(--border);
@@ -1519,6 +1654,14 @@ html:not(.js) .projects-grid > .project-card:last-child:nth-child(odd) {
     border-bottom-color: var(--accent);
   }
 
+  .nav-link[data-section] + .page-link {
+    margin-top: 0;
+  }
+
+  .nav-link[data-section] + .page-link::before {
+    display: none;
+  }
+
   .content {
     padding-top: 40px;
   }
@@ -1548,12 +1691,26 @@ html:not(.js) .projects-grid > .project-card:last-child:nth-child(odd) {
     gap: 10px;
   }
 
-  .highlight {
+  .highlight,
+  .metric {
     padding: 16px 14px 14px;
+  }
+
+  .metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
   }
 
   .highlight-value {
     font-size: 1.35rem;
+  }
+
+  .metric-value {
+    font-size: 1.2rem;
+  }
+
+  .about-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .spec-row {
@@ -1689,6 +1846,8 @@ html:not(.js) .projects-grid > .project-card:last-child:nth-child(odd) {
   .project-card,
   .stack-card,
   .highlight,
+  .metric,
+  .about-card,
   .writing-item,
   .timeline-item,
   .detail-section {

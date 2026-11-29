@@ -14,15 +14,15 @@
   <meta property="og:title" content="Volatility 3 Plugins &amp; Heap Reverse Engineering — DeceptiveRat" />
   <meta property="og:description" content="Original Volatility 3 plugins and 4-part memory research series built from controlled Windows RAM dumps." />
   <meta property="og:type" content="article" />
-  <meta property="og:image" content="https://deceptiverat.github.io/og.png" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
+  <meta property="og:image" content="https://deceptiverat.github.io/images/volatility-memory-og.png" />
+  <meta property="og:image:width" content="652" />
+  <meta property="og:image:height" content="341" />
   <meta property="og:locale" content="en_US" />
   <meta property="og:locale:alternate" content="ko_KR" />
   <meta property="og:site_name" content="DeceptiveRat" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
-  <link rel="stylesheet" href="../style.css?v=a347d8fef9" />
+  <link rel="stylesheet" href="../style.css?v=bb7cc3c122" />
   <script src="../site.js?v=6359704d76" defer></script>
 </head>
 <body>
@@ -65,6 +65,7 @@
           <h1 class="detail-title">Volatility 3 Plugins &amp; Heap Reverse Engineering</h1>
           <p class="detail-subtitle">Original Volatility 3 plugins and 4-part memory research series built from controlled Windows RAM dumps.</p>
         </header>
+        <ul class="metrics"><li class="metric"><span class="metric-value">2</span><span class="metric-label">original Volatility 3 plugins</span></li><li class="metric"><span class="metric-value">4</span><span class="metric-label">research write-ups from controlled memory dumps</span></li></ul>
         <figure class="project-figure"><a href="../images/notepad-vad-layout.webp" target="_blank" rel="noopener"><img src="../images/notepad-vad-layout.webp" alt="Diagram of Notepad&#x27;s memory layout: a private read-write VAD next to the StaticCache.dat font-cache mapping holds a pointer to the note&#x27;s UTF-16 text in a heap VAD." width="952" height="852" loading="lazy" decoding="async" /></a><figcaption>From the research post: the landmark the plugin uses to find Notepad&#x27;s text.</figcaption></figure>
         <dl class="spec-table detail-meta"><div class="spec-row"><dt>Role</dt><dd>Solo Researcher &amp; Developer</dd></div><div class="spec-row"><dt>Period</dt><dd>2026.04 – 2026.05</dd></div><div class="spec-row"><dt>Outputs</dt><dd>note_extractor.py (247 LOC), kakaotalk_credentials.py (213 LOC), 4 Study_Blog write-ups</dd></div><div class="spec-row"><dt>Stack</dt><dd>Python, Volatility 3, YARA (yara-x / yara-python), Ghidra, Volshell</dd></div></dl>
         <div class="detail-links"><a href="https://github.com/DeceptiveRat/Custom_Volatility_Utilities" target="_blank" rel="noopener noreferrer" class="action-btn primary detail-link-btn">GitHub: Custom_Volatility_Utilities ↗</a><a href="../writing/notepad-memory.html" class="action-btn primary detail-link-btn">Post: Notepad text →</a><a href="../writing/notepad-undo-history.html" class="action-btn primary detail-link-btn">Post: Notepad undo history →</a><a href="../writing/kakaotalk-credentials-memory.html" class="action-btn primary detail-link-btn">Post: KakaoTalk credentials →</a><a href="../writing/keylogger-memory-triage.html" class="action-btn primary detail-link-btn">Post: keylogger triage →</a></div>
@@ -74,7 +75,7 @@
       <nav class="detail-pager" aria-label="Adjacent projects"><a class="pager-link" href="agent-board.html">← agent-board</a><a class="pager-link" href="ad-intrusion.html">AD Intrusion Lab &amp; Cross-Host Reconstruction →</a></nav>
 
       <footer class="site-footer">
-        <span>deceptiverat.github.io</span>
+        <span>deceptiverat.github.io · <a href="../about.html" class="footer-link">About</a></span>
         <span>Static HTML/CSS · Self-hosted fonts · No trackers</span>
       </footer>
     </main>

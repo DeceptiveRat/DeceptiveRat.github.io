@@ -1405,3 +1405,357 @@ def test_bad_thumbnails_are_rejected(tmp_path, thumb, files):
     with pytest.raises(ContentError) as info:
         build_with_image(tmp_path, image, {"d.png": png_bytes(2, 2), **files})
     assert (info.value.path, file_set(tmp_path / "out")) == ("projects[0].image.thumb", set())
+
+
+# ---------------------------------------------------------------------------
+# About page, project metrics, per-project link previews
+#
+# Specification:
+# - "about" (optional) builds about.html and ko/about.html: an h1 title, an
+#   optional lede, and sections in content order. Each section has a heading, a
+#   layout ("cards" by default, or "timeline") and items with a title, a text
+#   and an optional label. Both home pages link to the about page in their own
+#   language. Without "about" there is no about page and no link to one. Bad
+#   about content fails at about.<path>, and nothing is written. The sitemap
+#   lists both about pages when they exist.
+# - projects[i].metrics (optional; when present, a non-empty list of
+#   {"value", "label"}) is shown on that project's pages as tiles in content
+#   order. Home pages do not show metric tiles.
+# - projects[i].ogImage (optional) names a PNG in content/images/. That
+#   project's pages use it as og:image (an absolute URL) with its real width and
+#   height, and the file is copied to images/. Every other page keeps og.png at
+#   1200x630. Non-PNG, missing or unsafe names fail at projects[i].ogImage.
+# ---------------------------------------------------------------------------
+
+import copy
+
+
+def target_of(out, rel, href):
+    """The output file an href on page `rel` points to, relative to out ('' when outside it)."""
+    target = ((out / rel).parent / unquote(urlsplit(href).path)).resolve()
+    try:
+        return target.relative_to(out.resolve()).as_posix()
+    except ValueError:
+        return ""
+
+
+def tile_items(page, item_class, value_class, label_class):
+    """For each tile in page order: (value texts, label texts)."""
+    items = [el for el in page.elements if has_class(el, item_class)]
+    pairs = []
+    for i, item in enumerate(items):
+        end = items[i + 1].order if i + 1 < len(items) else len(page.elements)
+        inner = page.elements[item.order + 1 : end]
+        pairs.append(([el.text for el in inner if has_class(el, value_class)], [el.text for el in inner if has_class(el, label_class)]))
+    return pairs
+
+
+def about_sections(page):
+    """[(heading texts, layout, [(label texts, title texts, text texts)])] for each about section."""
+    sections = [el for el in page.elements if el.tag == "section" and has_class(el, "about-section")]
+    found = []
+    for i, sec in enumerate(sections):
+        end = sections[i + 1].order if i + 1 < len(sections) else len(page.elements)
+        inner = page.elements[sec.order + 1 : end]
+        items = [el for el in inner if has_class(el, "about-item")]
+        rows = []
+        for j, item in enumerate(items):
+            item_end = items[j + 1].order if j + 1 < len(items) else end
+            item_inner = page.elements[item.order + 1 : item_end]
+            rows.append(
+                (
+                    [el.text for el in item_inner if has_class(el, "about-label")],
+                    [el.text for el in item_inner if has_class(el, "about-title")],
+                    [el.text for el in item_inner if has_class(el, "about-text")],
+                )
+            )
+        layout = [name for name in ("cards", "timeline") if has_class(sec, f"about-{name}")]
+        found.append(([el.text for el in inner if el.tag == "h2"], layout, rows))
+    return found
+
+
+ABOUT = {
+    "title": {"en": "About", "ko": "소개"},
+    "lede": {"en": "Lede.", "ko": "도입."},
+    "sections": [
+        {
+            "heading": {"en": "Path", "ko": "경로"},
+            "layout": "timeline",
+            "items": [
+                {"label": "2024", "title": {"en": "Start", "ko": "시작"}, "text": {"en": "First.", "ko": "처음."}},
+                {"label": {"en": "Now", "ko": "현재"}, "title": "Agents", "text": "Second."},
+            ],
+        },
+        {"heading": "Principles", "items": [{"title": {"en": "Bytes", "ko": "바이트"}, "text": {"en": "Verify.", "ko": "검증."}}]},
+    ],
+}
+
+
+def about_variant(change):
+    about = copy.deepcopy(ABOUT)
+    change(about)
+    return about
+
+
+@pytest.mark.parametrize(
+    "about, expected",
+    [
+        (MISSING, (set(), {"index.html": [], "ko/index.html": []})),
+        (None, (set(), {"index.html": [], "ko/index.html": []})),
+        (ABOUT, ({"about.html", "ko/about.html"}, {"index.html": ["about.html"], "ko/index.html": ["ko/about.html"]})),
+    ],
+)
+def test_about_page_exists_only_with_about_content_and_home_links_to_it(tmp_path, about, expected):
+    content = make_content()
+    if about is not MISSING:
+        content["about"] = about
+    out = build_minimal(tmp_path, content)
+    files = {p for p in file_set(out) if p.endswith("about.html")}
+    links = {}
+    for rel in ("index.html", "ko/index.html"):
+        targets = {target_of(out, rel, a.attrs["href"]) for a in read_page(out / rel).find("a") if "href" in a.attrs}
+        links[rel] = sorted(t for t in targets if t.endswith("about.html"))
+    assert (files, links) == expected
+
+
+def test_about_page_title_lede_and_language_switch(tmp_path):
+    content = make_content()
+    content["about"] = ABOUT
+    out = build_minimal(tmp_path, content)
+    observed = {}
+    for rel in ("about.html", "ko/about.html"):
+        page = read_page(out / rel)
+        (switch,) = page.find("a", **{"data-lang-switch": True})
+        observed[rel] = (
+            page.find("html")[0].attrs["lang"],
+            [el.text for el in page.find("h1")],
+            [el.text for el in page.find("p", class_="detail-subtitle")],
+            target_of(out, rel, switch.attrs["href"]),
+            page.find("title")[0].text,
+        )
+    assert observed == {
+        "about.html": ("en", ["About"], ["Lede."], "ko/about.html", "About — DeceptiveRat"),
+        "ko/about.html": ("ko", ["소개"], ["도입."], "about.html", "소개 — DeceptiveRat"),
+    }
+
+
+def test_about_sections_and_items_render_in_content_order(tmp_path):
+    content = make_content()
+    content["about"] = ABOUT
+    out = build_minimal(tmp_path, content)
+    observed = {rel: about_sections(read_page(out / rel)) for rel in ("about.html", "ko/about.html")}
+    assert observed == {
+        "about.html": [
+            (["Path"], ["timeline"], [(["2024"], ["Start"], ["First."]), (["Now"], ["Agents"], ["Second."])]),
+            (["Principles"], ["cards"], [([], ["Bytes"], ["Verify."])]),
+        ],
+        "ko/about.html": [
+            (["경로"], ["timeline"], [(["2024"], ["시작"], ["처음."]), (["현재"], ["Agents"], ["Second."])]),
+            (["Principles"], ["cards"], [([], ["바이트"], ["검증."])]),
+        ],
+    }
+
+
+@pytest.mark.parametrize(
+    "about, expected_path",
+    [
+        ("About", "about"),
+        ([], "about"),
+        ({}, "about.title"),
+        (about_variant(lambda a: a.update(title={"en": "About"})), "about.title.ko"),
+        (about_variant(lambda a: a.update(lede=" ")), "about.lede"),
+        (about_variant(lambda a: a.pop("sections")), "about.sections"),
+        (about_variant(lambda a: a.update(sections=[])), "about.sections"),
+        (about_variant(lambda a: a["sections"].append("x")), "about.sections[2]"),
+        (about_variant(lambda a: a["sections"][0].pop("heading")), "about.sections[0].heading"),
+        (about_variant(lambda a: a["sections"][0].update(layout="grid")), "about.sections[0].layout"),
+        (about_variant(lambda a: a["sections"][1].update(items=[])), "about.sections[1].items"),
+        (about_variant(lambda a: a["sections"][0]["items"][1].pop("text")), "about.sections[0].items[1].text"),
+        (about_variant(lambda a: a["sections"][0]["items"][0].update(label="")), "about.sections[0].items[0].label"),
+        (about_variant(lambda a: a["sections"][1]["items"][0].update(title={"en": "x", "ko": "\x00"})), "about.sections[1].items[0].title.ko"),
+    ],
+)
+def test_bad_about_content_is_rejected_with_its_path(tmp_path, about, expected_path):
+    content = make_content()
+    content["about"] = about
+    out = tmp_path / "out"
+    out.mkdir()
+    with pytest.raises(ContentError) as info:
+        build_site(write_content(tmp_path, content), out)
+    assert (info.value.path, file_set(out)) == (expected_path, set())
+
+
+def test_one_malformed_about_item_fails_the_build_and_leaves_the_site_untouched(tmp_path):
+    out = build_minimal(tmp_path)
+    before = snapshot(out)
+    content = make_content()
+    content["about"] = about_variant(lambda a: a["sections"][1]["items"].append({"title": "Ok", "text": {"en": "only en"}}))
+    with pytest.raises(ContentError) as info:
+        build_site(write_content(tmp_path, content), out)
+    assert (info.value.path, snapshot(out)) == ("about.sections[1].items[1].text.ko", before)
+
+
+@settings(max_examples=30, deadline=None, suppress_health_check=[HealthCheck.too_slow])
+@given(title=TEXT, item_title=TEXT, text=TEXT)
+def test_about_text_round_trips(title, item_title, text):
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        out = tmp / "out"
+        out.mkdir()
+        content = make_content()
+        content["about"] = {"title": title, "sections": [{"heading": "H", "items": [{"title": item_title, "text": text}]}]}
+        build_site(write_content(tmp, content), out)
+        page = read_page(out / "about.html")
+        assert ([el.text for el in page.find("h1")], about_sections(page)) == (
+            [title],
+            [(["H"], ["cards"], [([], [item_title], [text])])],
+        )
+
+
+def test_sitemap_lists_the_about_page_when_present(tmp_path):
+    content = make_content()
+    content["about"] = ABOUT
+    out = tmp_path / "out"
+    out.mkdir()
+    build_sitemap(write_content(tmp_path, content), out)
+    root = ET.fromstring((out / "sitemap.xml").read_bytes())
+    entries = {}
+    for url in root.findall("sm:url", SITEMAP_NS):
+        loc = url.find("sm:loc", SITEMAP_NS).text
+        if "about" in loc:
+            entries[loc] = {link.get("hreflang"): link.get("href") for link in url.findall("x:link", SITEMAP_NS)}
+    alternates = {
+        "en": "https://example.github.io/about.html",
+        "ko": "https://example.github.io/ko/about.html",
+        "x-default": "https://example.github.io/about.html",
+    }
+    assert entries == {"https://example.github.io/about.html": alternates, "https://example.github.io/ko/about.html": alternates}
+
+
+def test_project_metrics_render_on_project_pages_in_order(tmp_path):
+    metrics = [
+        {"value": "1,273", "label": {"en": "tests", "ko": "테스트"}},
+        {"value": {"en": "4 days", "ko": "4일"}, "label": "build time"},
+    ]
+    out = build_minimal(tmp_path, make_content(projects=[make_project("alpha", metrics=metrics), make_project("beta")]))
+    observed = {
+        rel: tile_items(read_page(out / rel), "metric", "metric-value", "metric-label")
+        for rel in ("projects/alpha.html", "ko/projects/alpha.html", "projects/beta.html", "index.html", "ko/index.html")
+    }
+    assert observed == {
+        "projects/alpha.html": [(["1,273"], ["tests"]), (["4 days"], ["build time"])],
+        "ko/projects/alpha.html": [(["1,273"], ["테스트"]), (["4일"], ["build time"])],
+        "projects/beta.html": [],
+        "index.html": [],
+        "ko/index.html": [],
+    }
+
+
+@pytest.mark.parametrize(
+    "metrics, expected_path",
+    [
+        ([], "projects[0].metrics"),
+        ("1,273 tests", "projects[0].metrics"),
+        (["1,273"], "projects[0].metrics[0]"),
+        ([{"value": "1"}], "projects[0].metrics[0].label"),
+        ([{"label": "tests"}], "projects[0].metrics[0].value"),
+        ([{"value": " ", "label": "tests"}], "projects[0].metrics[0].value"),
+        ([{"value": "1", "label": {"en": "tests"}}], "projects[0].metrics[0].label.ko"),
+    ],
+)
+def test_bad_metrics_are_rejected_with_their_path(tmp_path, metrics, expected_path):
+    out = tmp_path / "out"
+    out.mkdir()
+    with pytest.raises(ContentError) as info:
+        build_site(write_content(tmp_path, make_content(projects=[make_project("alpha", metrics=metrics)])), out)
+    assert (info.value.path, file_set(out)) == (expected_path, set())
+
+
+def og_image_meta(page):
+    return {el.attrs["property"]: el.attrs["content"] for el in page.find("meta") if el.attrs.get("property", "").startswith("og:image")}
+
+
+def test_project_link_preview_uses_its_own_png(tmp_path):
+    images = tmp_path / "images"
+    images.mkdir()
+    preview = png_bytes(900, 470)
+    (images / "alpha-og.png").write_bytes(preview)
+    (images / "unused.png").write_bytes(png_bytes(1, 1))
+    out = build_minimal(tmp_path, make_content(projects=[make_project("alpha", ogImage="alpha-og.png"), make_project("beta")]))
+    own = {"og:image": "https://example.github.io/images/alpha-og.png", "og:image:width": "900", "og:image:height": "470"}
+    default = {"og:image": "https://example.github.io/og.png", "og:image:width": "1200", "og:image:height": "630"}
+    observed = (
+        {rel: og_image_meta(read_page(out / rel)) for rel in ("projects/alpha.html", "ko/projects/alpha.html", "projects/beta.html", "index.html", "ko/index.html")},
+        sorted(p for p in file_set(out) if p.startswith("images/")),
+        (out / "images" / "alpha-og.png").read_bytes(),
+    )
+    assert observed == (
+        {"projects/alpha.html": own, "ko/projects/alpha.html": own, "projects/beta.html": default, "index.html": default, "ko/index.html": default},
+        ["images/alpha-og.png"],
+        preview,
+    )
+
+
+@pytest.mark.parametrize(
+    "name, files",
+    [
+        ("og.webp", {"og.webp": webp_bytes("VP8L", 10, 10)}),
+        ("og.svg", {"og.svg": b'<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"></svg>'}),
+        ("missing.png", {}),
+        ("../secret.png", {}),
+        ("sub/og.png", {}),
+        ("fake.png", {"fake.png": b"not a png at all"}),
+        ("", {}),
+        (7, {}),
+    ],
+)
+def test_bad_link_preview_images_are_rejected(tmp_path, name, files):
+    (tmp_path / "secret.png").write_bytes(png_bytes(3, 3))
+    images = tmp_path / "images"
+    images.mkdir()
+    for file_name, data in files.items():
+        (images / file_name).write_bytes(data)
+    out = tmp_path / "out"
+    out.mkdir()
+    with pytest.raises(ContentError) as info:
+        build_site(write_content(tmp_path, make_content(projects=[make_project("alpha", ogImage=name)])), out)
+    assert (info.value.path, file_set(out)) == ("projects[0].ogImage", set())
+
+
+def test_removing_about_content_removes_its_pages(tmp_path):
+    content = make_content()
+    content["about"] = ABOUT
+    out = build_minimal(tmp_path, content)
+    built = {p for p in file_set(out) if p.endswith("about.html")}
+    build_minimal(tmp_path, make_content())
+    assert (built, {p for p in file_set(out) if p.endswith("about.html")}) == ({"about.html", "ko/about.html"}, set())
+
+
+@pytest.mark.parametrize("text", HOSTILE_BUT_VALID)
+def test_about_metrics_and_highlights_escape_their_text(tmp_path, text):
+    content = make_content(projects=[make_project("alpha", metrics=[{"value": text, "label": text}]), make_project("beta")])
+    content["site"]["highlights"] = [{"value": text, "label": text}]
+    item = {"label": text, "title": text, "text": text}
+    content["about"] = {
+        "title": text,
+        "lede": text,
+        "sections": [{"heading": text, "layout": "timeline", "items": [item]}, {"heading": text, "items": [item]}],
+    }
+    out = build_minimal(tmp_path, content)
+    about, home, project = (read_page(out / rel) for rel in ("about.html", "index.html", "projects/alpha.html"))
+    observed = (
+        [el.text for el in about.find("h1")],
+        [el.text for el in about.find("p", class_="detail-subtitle")],
+        about_sections(about),
+        highlight_items(home),
+        tile_items(project, "metric", "metric-value", "metric-label"),
+        [el.tag for page in (about, home, project) for el in page.elements if el.tag == "script" and "alert(1)" in el.text],
+    )
+    assert observed == (
+        [text],
+        [text],
+        [([text], ["timeline"], [([text], [text], [text])]), ([text], ["cards"], [([text], [text], [text])])],
+        [([text], [text])],
+        [([text], [text])],
+        [],
+    )

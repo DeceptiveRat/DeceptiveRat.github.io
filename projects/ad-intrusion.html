@@ -14,7 +14,7 @@
   <meta property="og:title" content="AD Intrusion Lab &amp; Cross-Host Reconstruction — DeceptiveRat" />
   <meta property="og:description" content="Built a multi-host enterprise lab with simulated background noise; a teammate ran the attack, and I reconstructed it from raw disk images." />
   <meta property="og:type" content="article" />
-  <meta property="og:image" content="https://deceptiverat.github.io/og.png" />
+  <meta property="og:image" content="https://deceptiverat.github.io/images/ad-intrusion-og.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:locale" content="en_US" />
@@ -22,7 +22,7 @@
   <meta property="og:site_name" content="DeceptiveRat" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
-  <link rel="stylesheet" href="../style.css?v=a347d8fef9" />
+  <link rel="stylesheet" href="../style.css?v=bb7cc3c122" />
   <script src="../site.js?v=6359704d76" defer></script>
 </head>
 <body>
@@ -65,6 +65,7 @@
           <h1 class="detail-title">AD Intrusion Lab &amp; Cross-Host Reconstruction</h1>
           <p class="detail-subtitle">Built a multi-host enterprise lab with simulated background noise; a teammate ran the attack, and I reconstructed it from raw disk images.</p>
         </header>
+        <ul class="metrics"><li class="metric"><span class="metric-value">3</span><span class="metric-label">disk images examined: web server, MSSQL server, user PC</span></li><li class="metric"><span class="metric-value">8</span><span class="metric-label">attack steps reconstructed, from SQL injection to exfiltration</span></li></ul>
         <figure class="project-figure"><a href="../images/ad-attack-chain.webp" target="_blank" rel="noopener"><img src="../images/ad-attack-chain.webp" alt="Attack chain across three hosts: SQL injection and a webshell on the web server; xp_cmdshell, GodPotato and an LSASS dump on the MSSQL server; then share access and exfiltration on the user PC." width="1600" height="720" loading="lazy" decoding="async" /></a><figcaption>The eight steps reconstructed from the disk images, and the artifacts behind them.</figcaption></figure>
         <dl class="spec-table detail-meta"><div class="spec-row"><dt>Role</dt><dd>Lab builder &amp; investigator (attack executed by a teammate; HSPACE DF Lab)</dd></div><div class="spec-row"><dt>Period</dt><dd>2026.04 – 2026.05</dd></div><div class="spec-row"><dt>Scope</dt><dd>3 disk images: Ubuntu Apache/PHP (LVM/ext4), Windows MSSQL server, Windows user PC</dd></div><div class="spec-row"><dt>Tools</dt><dd>The Sleuth Kit (fls, icat), EvtxECmd, MFTECmd, NTFS Log Tracker, Registry Explorer, Python</dd></div></dl>
         <div class="detail-links"><a href="https://github.com/DeceptiveRat/Study_Blog/blob/main/File%20System%20Forensics/Post%202%20-%20attacking%20AD%20environment.md" target="_blank" rel="noopener noreferrer" class="action-btn primary detail-link-btn">GitHub: Study_Blog (File System Post 2) ↗</a></div>
@@ -74,7 +75,7 @@
       <nav class="detail-pager" aria-label="Adjacent projects"><a class="pager-link" href="volatility-memory.html">← Volatility 3 Plugins &amp; Heap Reverse Engineering</a><a class="pager-link" href="filesystems.html">Filesystem Parsers, Carving &amp; Anti-Forensics →</a></nav>
 
       <footer class="site-footer">
-        <span>deceptiverat.github.io</span>
+        <span>deceptiverat.github.io · <a href="../about.html" class="footer-link">About</a></span>
         <span>Static HTML/CSS · Self-hosted fonts · No trackers</span>
       </footer>
     </main>

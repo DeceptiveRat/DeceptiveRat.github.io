@@ -41,9 +41,13 @@ LANGS = ("en", "ko")
 STATUSES = ("public", "private", "mixed")
 ID_RE = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*\Z")
 OWNED_DIRS = ("projects", "ko", "writing", "images")
+# Optional pages at the top level; deleted on every build so removed content leaves nothing behind.
+OWNED_FILES = ("about.html",)
 IMAGE_NAME_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*\.(png|svg|webp)\Z")
 POST_IMAGE_SUFFIXES = (".png", ".svg", ".webp")
 TOC_MIN_HEADINGS = 4
+ABOUT_LAYOUTS = ("cards", "timeline")
+DEFAULT_OG = {"src": None, "width": 1200, "height": 630}
 HIGHLIGHT_LANGS = {
     "python": "python", "py": "python", "c": "c", "cpp": "cpp", "c++": "cpp", "php": "php",
     "js": "javascript", "javascript": "javascript", "powershell": "powershell", "ps1": "powershell",
@@ -109,6 +113,7 @@ UI = {
         "original": "Original on GitHub ↗",
         "post_in": {"en": "Written in English", "ko": "Written in Korean"},
         "contents": "Contents",
+        "about_code": "PROFILE / ABOUT",
     },
     "ko": {
         "lang_switch": "English",
@@ -138,6 +143,7 @@ UI = {
         "original": "GitHub 원문 ↗",
         "post_in": {"en": "영어로 작성한 글입니다", "ko": "한국어로 작성한 글입니다"},
         "contents": "목차",
+        "about_code": "프로필 / 소개",
     },
 }
 SECTION_IDS = ["profile", "projects", "writing", "capabilities", "background"]
@@ -349,6 +355,16 @@ def _validate_image(proj, p, images_root):
     return image
 
 
+def _og_image(proj, p, images_root):
+    """An optional PNG used as this project's link preview (og:image)."""
+    name = proj.get("ogImage")
+    if name is None:
+        return None
+    if not isinstance(name, str) or not name.endswith(".png"):
+        raise ContentError(f"{p}.ogImage", "must be a .png file name in content/images/")
+    return _image_file(name, f"{p}.ogImage", images_root)
+
+
 def _featured(proj, p):
     if "featured" not in proj:
         return False
@@ -404,6 +420,8 @@ def _validate_project(proj, i, filter_keys, seen_ids, images_root, published=())
         "featured": _featured(proj, p),
         "card_note": _optional_text(proj, "cardNote", p),
         "image": _validate_image(proj, p, images_root),
+        "metrics": [] if proj.get("metrics") is None else _label_value_list(proj["metrics"], f"{p}.metrics"),
+        "og_image": _og_image(proj, p, images_root),
     }
 
 
@@ -575,6 +593,37 @@ def _validate_capabilities(raw):
     return cards
 
 
+def _validate_about(raw):
+    """Optional about page: a title, an optional lede, and sections of items."""
+    if raw.get("about") is None:
+        return None
+    p = "about"
+    about = _obj(raw["about"], p)
+    title = _text(_req(about, "title", p), f"{p}.title")
+    lede = _optional_text(about, "lede", p)
+    sections = []
+    for i, sec in enumerate(_list(_req(about, "sections", p), f"{p}.sections")):
+        sp = f"{p}.sections[{i}]"
+        _obj(sec, sp)
+        heading = _text(_req(sec, "heading", sp), f"{sp}.heading")
+        layout = sec.get("layout", "cards")
+        if layout not in ABOUT_LAYOUTS:
+            raise ContentError(f"{sp}.layout", "must be 'cards' or 'timeline'")
+        items = []
+        for j, item in enumerate(_list(_req(sec, "items", sp), f"{sp}.items")):
+            ip = f"{sp}.items[{j}]"
+            _obj(item, ip)
+            items.append(
+                {
+                    "label": _optional_text(item, "label", ip),
+                    "title": _text(_req(item, "title", ip), f"{ip}.title"),
+                    "text": _text(_req(item, "text", ip), f"{ip}.text"),
+                }
+            )
+        sections.append({"heading": heading, "layout": layout, "items": items})
+    return {"title": title, "lede": lede, "sections": sections}
+
+
 def _validate_background(raw):
     items = []
     for i, b in enumerate(_list(_req(raw, "background", "content"), "background")):
@@ -615,6 +664,7 @@ def load_content(content_file: Path) -> dict:
         "writing": writing,
         "capabilities": _validate_capabilities(raw),
         "background": _validate_background(raw),
+        "about": _validate_about(raw),
     }
 
 
@@ -666,8 +716,10 @@ class Ctx:
         return f"{self.site['url']}/{rel}"
 
 
-def head(ctx, title, description, en_rel, ko_rel, og_type="website", indexable=True):
+def head(ctx, title, description, en_rel, ko_rel, og_type="website", indexable=True, og_image=None):
     url = ctx.abs_url(ctx.rel)
+    og = og_image or DEFAULT_OG
+    og_url = f"{ctx.site['url']}/images/{og['src']}" if og["src"] else f"{ctx.site['url']}/og.png"
     other_locale = UI["ko" if ctx.lang == "en" else "en"]["og_locale"]
     location = ""
     if indexable:
@@ -692,9 +744,9 @@ def head(ctx, title, description, en_rel, ko_rel, og_type="website", indexable=T
 {location}  <meta property="og:title" content="{esc(title)}" />
   <meta property="og:description" content="{esc(description)}" />
   <meta property="og:type" content="{og_type}" />
-  <meta property="og:image" content="{esc(ctx.site['url'])}/og.png" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
+  <meta property="og:image" content="{esc(og_url)}" />
+  <meta property="og:image:width" content="{og['width']}" />
+  <meta property="og:image:height" content="{og['height']}" />
   <meta property="og:locale" content="{ctx.ui['og_locale']}" />
   <meta property="og:locale:alternate" content="{other_locale}" />
   <meta property="og:site_name" content="DeceptiveRat" />
@@ -739,15 +791,34 @@ def contact_links(ctx, cv_exists, extra=""):
       </div>"""
 
 
+def page_links(ctx):
+    """(label, href) for the optional standalone pages (about), in the page language."""
+    links = []
+    if ctx.c.get("about"):
+        links.append((ctx.t(ctx.c["about"]["title"]), ctx.href(page_rel(ctx.lang, "about.html"))))
+    return links
+
+
 def footer(ctx):
+    extra = "".join(f' · <a href="{href}" class="footer-link">{label}</a>' for label, href in page_links(ctx))
     return f"""      <footer class="site-footer">
-        <span>{esc(ctx.site['handle'])}</span>
+        <span>{esc(ctx.site['handle'])}{extra}</span>
         <span>{esc(ctx.ui['footer'])}</span>
       </footer>"""
 
 
 def tags_html(ctx, tags):
     return "".join(f"<span>{ctx.t(tag)}</span>" for tag in tags)
+
+
+def metric_tiles(ctx, metrics):
+    if not metrics:
+        return ""
+    items = "".join(
+        f'<li class="metric"><span class="metric-value">{ctx.t(value)}</span><span class="metric-label">{ctx.t(label)}</span></li>'
+        for label, value in metrics
+    )
+    return f'<ul class="metrics">{items}</ul>'
 
 
 def status_label(ctx, project):
@@ -773,6 +844,9 @@ def render_index(content, lang, cv_exists):
         f'          <a href="#{sid}" class="nav-link{" active" if i == 0 else ""}" data-section="{sid}">'
         f'<span class="nav-idx">{i + 1:02d}</span> {esc(ui["nav"][i])}</a>'
         for i, sid in enumerate(SECTION_IDS)
+    ) + "".join(
+        f'\n          <a href="{href}" class="nav-link page-link"><span class="nav-idx">→</span> {label}</a>'
+        for label, href in page_links(ctx)
     )
 
     def section_header(i, extra="", heading=None, css="section-header"):
@@ -999,6 +1073,7 @@ def render_project(content, lang, index, cv_exists):
         page_rel("en", f"projects/{proj['id']}.html"),
         page_rel("ko", f"projects/{proj['id']}.html"),
         og_type="article",
+        og_image=proj["og_image"],
     )
     page += f"""<body>
   <div class="layout">
@@ -1023,6 +1098,7 @@ def render_project(content, lang, index, cv_exists):
           <h1 class="detail-title">{esc(title)}</h1>
           <p class="detail-subtitle">{ctx.t(proj['subtitle'])}</p>
         </header>
+        {metric_tiles(ctx, proj['metrics'])}
         {figure}
         <dl class="spec-table detail-meta">{meta}</dl>
         {links}
@@ -1030,6 +1106,83 @@ def render_project(content, lang, index, cv_exists):
       </article>
 
       <nav class="detail-pager" aria-label="{esc(ui['pager_aria'])}">{prev_link}{next_link}</nav>
+
+{footer(ctx)}
+    </main>
+  </div>
+</body>
+</html>
+"""
+    return rel, page
+
+
+def render_about(content, lang, cv_exists):
+    about = content["about"]
+    rel = page_rel(lang, "about.html")
+    ctx = Ctx(content, lang, rel)
+    ui = ctx.ui
+    title = about["title"][lang]
+    counterpart = page_rel("ko" if lang == "en" else "en", "about.html")
+    home = page_rel(lang, "index.html")
+
+    nav = "\n".join(
+        f'          <a href="#about-{i + 1}" class="nav-link"><span class="nav-idx">{i + 1:02d}</span> {ctx.t(sec["heading"])}</a>'
+        for i, sec in enumerate(about["sections"])
+    )
+
+    def item_html(layout, item):
+        text_css = "about-text timeline-desc" if layout == "timeline" else "about-text"
+        title_html = f'<h3 class="about-title">{ctx.t(item["title"])}</h3><p class="{text_css}">{ctx.t(item["text"])}</p>'
+        if layout == "timeline":
+            label = (
+                f'<div class="about-label timeline-date">{ctx.t(item["label"])}</div>'
+                if item["label"]
+                else '<div class="timeline-date"></div>'
+            )
+            return f'<div class="about-item timeline-item">{label}<div class="timeline-body">{title_html}</div></div>'
+        label = f'<span class="about-label">{ctx.t(item["label"])}</span>' if item["label"] else ""
+        return f'<div class="about-item about-card">{label}{title_html}</div>'
+
+    sections = "".join(
+        f'<section class="about-section about-{sec["layout"]}" id="about-{i + 1}"><h2>{ctx.t(sec["heading"])}</h2>'
+        f'<div class="{"timeline" if sec["layout"] == "timeline" else "about-grid"}">'
+        + "".join(item_html(sec["layout"], item) for item in sec["items"])
+        + "</div></section>"
+        for i, sec in enumerate(about["sections"])
+    )
+    lede = f'<p class="detail-subtitle">{ctx.t(about["lede"])}</p>' if about["lede"] else ""
+    page = head(
+        ctx,
+        f"{title} — DeceptiveRat",
+        (about["lede"] or ctx.site["description"])[lang],
+        page_rel("en", "about.html"),
+        page_rel("ko", "about.html"),
+    )
+    page += f"""<body>
+  <div class="layout">
+    <aside class="sidebar" aria-label="{esc(title)}">
+      <div class="sidebar-top">
+        <div class="handle-row">
+          <a href="{ctx.href(home)}" class="handle">← {esc(ctx.site['handle'])}</a>
+{handle_actions(ctx, counterpart)}
+        </div>
+        <p class="side-section-label">{esc(title.upper())}</p>
+        <nav class="side-nav" aria-label="{esc(title)}">
+{nav}
+        </nav>
+      </div>
+{contact_links(ctx, cv_exists)}
+    </aside>
+
+    <main class="content">
+      <article class="detail-article about-article">
+        <header class="detail-header">
+          <div class="detail-top-row"><span class="section-code">{esc(ui['about_code'])}</span></div>
+          <h1 class="detail-title">{esc(title)}</h1>
+          {lede}
+        </header>
+        {sections}
+      </article>
 
 {footer(ctx)}
     </main>
@@ -1181,6 +1334,8 @@ def render_site(content, cv_exists):
             pages.append(render_project(content, lang, i, cv_exists))
         for post in published:
             pages.append(render_post(content, lang, post, published, cv_exists))
+        if content["about"]:
+            pages.append(render_about(content, lang, cv_exists))
     pages.append(render_404(content))
     pages.append(render_redirect(content))
     return pages
@@ -1210,6 +1365,8 @@ def build_site(content_file, out_dir) -> list[str]:
         target = out_dir / owned
         if target.is_dir():
             shutil.rmtree(target)
+    for owned in OWNED_FILES:
+        (out_dir / owned).unlink(missing_ok=True)
     written = []
     for rel, text in pages:
         path = out_dir / rel
@@ -1222,6 +1379,12 @@ def build_site(content_file, out_dir) -> list[str]:
             continue
         shown = [image] + ([image["thumb"]] if proj["featured"] and image["thumb"] else [])
         for item in shown:
+            (out_dir / "images").mkdir(parents=True, exist_ok=True)
+            shutil.copy2(item["path"], out_dir / "images" / item["src"])
+            written.append(f"images/{item['src']}")
+    for proj in content["projects"]:
+        if proj["og_image"]:
+            item = proj["og_image"]
             (out_dir / "images").mkdir(parents=True, exist_ok=True)
             shutil.copy2(item["path"], out_dir / "images" / item["src"])
             written.append(f"images/{item['src']}")
@@ -1247,6 +1410,8 @@ def build_sitemap(content_file, out_dir) -> list[str]:
     ctx = Ctx(content, "en", "index.html")
     pairs = ["index.html"] + [f"projects/{p['id']}.html" for p in content["projects"]]
     pairs += [f"writing/{w['slug']}.html" for w in content["writing"] if w["slug"]]
+    if content["about"]:
+        pairs.append("about.html")
     entries = []
     for rel in pairs:
         en_url, ko_url = ctx.abs_url(page_rel("en", rel)), ctx.abs_url(page_rel("ko", rel))

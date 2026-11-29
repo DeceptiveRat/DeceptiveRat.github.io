@@ -1,6 +1,6 @@
 # Test audit: tests/test_build.py and tests/test_import_posts.py
 
-Targets: `build.py` (`build_site`, `build_sitemap`, `ContentError`) and `import_posts.py` (`import_posts`, `PostImportError`, `make_webp_converter`). 178 test cases from 69 test functions, all passing.
+Targets: `build.py` (`build_site`, `build_sitemap`, `ContentError`) and `import_posts.py` (`import_posts`, `PostImportError`, `make_webp_converter`). 223 test cases from 82 test functions, all passing.
 
 ## Self-Audit Checklist
 
@@ -16,7 +16,7 @@ Not applied, and why:
 
 ## Sabotage Map
 
-Thirty of these were confirmed by planting the bug in a scratch copy and watching the suite fail; they are marked [verified].
+Forty-one of these were confirmed by planting the bug in a scratch copy and watching the suite fail; they are marked [verified].
 
 | Test | Shortcut or bug it catches |
 |---|---|
@@ -79,6 +79,19 @@ Thirty of these were confirmed by planting the bug in a scratch copy and watchin
 | `test_tagline_and_highlight_text_round_trip` (Hypothesis) | Escaping or whitespace handling that corrupts arbitrary Unicode in the headline or the tiles. [verified for swapped fields and an ignored tagline] |
 | `test_featured_card_shows_the_thumbnail_and_the_project_page_keeps_the_full_image` | The card showing the full image instead of its thumbnail (or the project page showing the thumbnail), the thumbnail's size taken from the full image, or thumbnails copied that no card shows. [verified for an ignored thumbnail and an always-copied thumbnail] |
 | `test_bad_thumbnails_are_rejected` | Missing, unsupported, fake or path-escaping thumbnail names accepted. [verified for path escaping] |
+| `test_about_page_exists_only_with_about_content_and_home_links_to_it` | An about page built (or linked) without about content, a missing Korean page, or home pages linking to the wrong language. [verified for a missing Korean page] |
+| `test_about_page_title_lede_and_language_switch` | Wrong title, lede or page language, a dropped lede, or a language switch that misses its counterpart. [verified for a dropped lede] |
+| `test_about_sections_and_items_render_in_content_order` | Sections or items reordered, labels lost, or the wrong layout used, including a wrong default. [verified for a wrong default layout] |
+| `test_bad_about_content_is_rejected_with_its_path` | Blank, half-translated or wrongly shaped about fields accepted (title, lede, sections, layout, items, labels), or the wrong field reported. [verified for an unchecked blank label] |
+| `test_one_malformed_about_item_fails_the_build_and_leaves_the_site_untouched` | Skipping a bad about item silently, or writing pages before validation finishes. |
+| `test_about_text_round_trips` (Hypothesis) | Escaping or whitespace handling that corrupts arbitrary Unicode on the about page. [verified for a wrong default layout] |
+| `test_sitemap_lists_the_about_page_when_present` | About pages missing from the sitemap, or listed without their language alternates. [verified] |
+| `test_project_metrics_render_on_project_pages_in_order` | Metric tiles reordered, shown in the wrong language, missing on Korean pages, or leaking onto home cards. [verified for tiles on home cards] |
+| `test_bad_metrics_are_rejected_with_their_path` | Empty, wrongly shaped, blank or half-translated metrics accepted, or the wrong field reported. |
+| `test_project_link_preview_uses_its_own_png` | The project preview image missing, sized wrongly (for example a fixed 1200x630), used on other pages, or not copied. [verified for fixed sizes] |
+| `test_bad_link_preview_images_are_rejected` | WebP, SVG, missing, fake or path-escaping preview images accepted (social sites expect PNG). [verified for non-PNG files] |
+| `test_removing_about_content_removes_its_pages` | A stale `about.html` left at the top level after the about content is removed. [verified] |
+| `test_about_metrics_and_highlights_escape_their_text` | About, metric or highlight text inserted as raw HTML (a `<script>`, or `&amp;` decoded). [verified for about item titles and metric values] |
 
 ## Sabotage Map: tests/test_import_posts.py
 

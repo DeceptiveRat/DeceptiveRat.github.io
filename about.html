@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>(function(){var d=document.documentElement,t=null;d.className+=' js';try{t=localStorage.getItem('deceptiverat-theme')}catch(e){}if(t!=='light'&&t!=='dark'){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark'}d.setAttribute('data-theme',t)})();</script>
+  <title>About — DeceptiveRat</title>
+  <meta name="description" content="I came to digital forensics from the attacker&#x27;s side: low-level networking first, then malware techniques, then SOC detection, and only then disk and memory forensics. A parallel interest in machine learning met forensics in 2026, and I now work on reconstructing, and safely running, what AI coding agents do on a machine." />
+  <link rel="canonical" href="https://deceptiverat.github.io/about.html" />
+  <link rel="alternate" hreflang="en" href="https://deceptiverat.github.io/about.html" />
+  <link rel="alternate" hreflang="ko" href="https://deceptiverat.github.io/ko/about.html" />
+  <link rel="alternate" hreflang="x-default" href="https://deceptiverat.github.io/about.html" />
+  <meta property="og:url" content="https://deceptiverat.github.io/about.html" />
+  <meta property="og:title" content="About — DeceptiveRat" />
+  <meta property="og:description" content="I came to digital forensics from the attacker&#x27;s side: low-level networking first, then malware techniques, then SOC detection, and only then disk and memory forensics. A parallel interest in machine learning met forensics in 2026, and I now work on reconstructing, and safely running, what AI coding agents do on a machine." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://deceptiverat.github.io/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:locale:alternate" content="ko_KR" />
+  <meta property="og:site_name" content="DeceptiveRat" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="stylesheet" href="style.css?v=bb7cc3c122" />
+  <script src="site.js?v=6359704d76" defer></script>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar" aria-label="About">
+      <div class="sidebar-top">
+        <div class="handle-row">
+          <a href="index.html" class="handle">← deceptiverat.github.io</a>
+          <div class="handle-actions">
+            <a class="icon-btn lang-switch" data-lang-switch href="ko/about.html" hreflang="ko" lang="ko" aria-label="Read this page in Korean">한국어</a>
+            <button id="theme-toggle" class="icon-btn js-only" type="button" aria-label="Toggle color theme"><span class="when-dark">LIGHT</span><span class="when-light">DARK</span></button>
+          </div>
+        </div>
+        <p class="side-section-label">ABOUT</p>
+        <nav class="side-nav" aria-label="About">
+          <a href="#about-1" class="nav-link"><span class="nav-idx">01</span> Path</a>
+          <a href="#about-2" class="nav-link"><span class="nav-idx">02</span> How I work</a>
+        </nav>
+      </div>
+      <div class="sidebar-bottom">
+        <div class="contact-links">
+          <a href="https://github.com/DeceptiveRat" target="_blank" rel="noopener noreferrer" class="action-btn primary">github/DeceptiveRat ↗</a>
+          <a href="https://www.linkedin.com/in/%EC%8A%B9%EC%88%98-%EA%B9%80-8833362b3/" target="_blank" rel="noopener noreferrer" class="action-btn">LinkedIn ↗</a>
+          <button id="copy-email" type="button" class="action-btn js-only" data-u="0101087ssk" data-d="gmail.com" data-copied="copied to clipboard">Copy Email</button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="content">
+      <article class="detail-article about-article">
+        <header class="detail-header">
+          <div class="detail-top-row"><span class="section-code">PROFILE / ABOUT</span></div>
+          <h1 class="detail-title">About</h1>
+          <p class="detail-subtitle">I came to digital forensics from the attacker&#x27;s side: low-level networking first, then malware techniques, then SOC detection, and only then disk and memory forensics. A parallel interest in machine learning met forensics in 2026, and I now work on reconstructing, and safely running, what AI coding agents do on a machine.</p>
+        </header>
+        <section class="about-section about-timeline" id="about-1"><h2>Path</h2><div class="timeline"><div class="about-item timeline-item"><div class="about-label timeline-date">2024</div><div class="timeline-body"><h3 class="about-title">Foundations</h3><p class="about-text timeline-desc">C and C++ programs, algorithm practice, and low-level networking from Hacking: The Art of Exploitation: socket exercises, a packet sniffer, and an HTTP caching proxy.</p></div></div><div class="about-item timeline-item"><div class="about-label timeline-date">2024.12 – 2025</div><div class="timeline-body"><h3 class="about-title">Networking and malware techniques</h3><p class="about-text timeline-desc">networking-tools (a raw-socket sniffer and a fake-internet simulator for malware labs) and malware-dev (API hooking, DLL injection, direct syscalls, keyloggers), written to understand attacks before learning to detect them.</p></div></div><div class="about-item timeline-item"><div class="about-label timeline-date">2025</div><div class="timeline-body"><h3 class="about-title">Detection, and a first look at ML</h3><p class="about-text timeline-desc">Led Pay1oad&#x27;s SOC track (ELK, Suricata, Zeek, MITRE ATT&amp;CK) and practiced malware traffic analysis. Alongside: machine-learning coursework, a Q-learning agent in C, and a GPT-style decoder built from scratch.</p></div></div><div class="about-item timeline-item"><div class="about-label timeline-date">2025.12 – 2026.05</div><div class="timeline-body"><h3 class="about-title">Disk and memory forensics</h3><p class="about-text timeline-desc">Worked through Carrier&#x27;s File System Forensic Analysis and all 26 chapters of The Art of Memory Forensics, then turned what I learned into controlled experiments and original Volatility 3 plugins.</p></div></div><div class="about-item timeline-item"><div class="about-label timeline-date">2026.04 – Present</div><div class="timeline-body"><h3 class="about-title">HSPACE Digital Forensics Lab</h3><p class="about-text timeline-desc">Built a multi-host Active Directory intrusion lab and, after a teammate attacked it, reconstructed the attack from three disk images.</p></div></div><div class="about-item timeline-item"><div class="about-label timeline-date">2026.07 – Present</div><div class="timeline-body"><h3 class="about-title">BoB 15th, Digital Forensics track</h3><p class="about-text timeline-desc">File-system anti-forensics (NTFS, EXT4, XFS), memory and mobile forensics, and 1st place of 4 teams in an AI-agent DFIR CTF.</p></div></div><div class="about-item timeline-item"><div class="about-label timeline-date">2026.09 – Present</div><div class="timeline-body"><h3 class="about-title">Forensics and security of AI agents</h3><p class="about-text timeline-desc">PM and lead engineer of AISI, a team building forensic tooling for AI coding agents; along the way, Antigravity-Rewinder and agent-board.</p></div></div></div></section><section class="about-section about-cards" id="about-2"><h2>How I work</h2><div class="about-grid"><div class="about-item about-card"><h3 class="about-title">Verify from the bytes up</h3><p class="about-text">I parse on-disk and in-memory structures by hand before trusting a tool&#x27;s output, and I confirm each conclusion with a second, independent artifact.</p></div><div class="about-item about-card"><h3 class="about-title">Tests that prove they work</h3><p class="about-text">I write tests first, then plant deliberate bugs to show the tests catch them. In agent-board, 179 of 181 planted bugs are caught, and the 2 survivors are documented.</p></div><div class="about-item about-card"><h3 class="about-title">Honest about what failed</h3><p class="about-text">My write-ups record dead ends and gaps, not only results: in the AD lab write-up, for example, the SRUM database I could not repair and the logon events I could not explain.</p></div><div class="about-item about-card"><h3 class="about-title">Decisions on the record</h3><p class="about-text">I write down why, not just what: dated decision logs, commit messages that give the reason for a change, and test audits that list what the tests do not cover.</p></div><div class="about-item about-card"><h3 class="about-title">Safe by default</h3><p class="about-text">Lab tools stay local, case data is masked before any outside model sees it, offensive code ships with a disclaimer, and I do not work around AI safety systems.</p></div><div class="about-item about-card"><h3 class="about-title">Open about AI assistance</h3><p class="about-text">Much of my recent code was written with AI coding agents. I design, specify, review and test it, and test-first work with planted-bug checks is how I hold that code to account.</p></div></div></section>
+      </article>
+
+      <footer class="site-footer">
+        <span>deceptiverat.github.io · <a href="about.html" class="footer-link">About</a></span>
+        <span>Static HTML/CSS · Self-hosted fonts · No trackers</span>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

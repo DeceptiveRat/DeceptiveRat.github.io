@@ -14,7 +14,7 @@
   <meta property="og:title" content="agent-board — DeceptiveRat" />
   <meta property="og:description" content="Containerized multi-agent CTF framework with evidence-gated findings and strict egress isolation." />
   <meta property="og:type" content="article" />
-  <meta property="og:image" content="https://deceptiverat.github.io/og.png" />
+  <meta property="og:image" content="https://deceptiverat.github.io/images/agent-board-og.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:locale" content="en_US" />
@@ -22,7 +22,7 @@
   <meta property="og:site_name" content="DeceptiveRat" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
-  <link rel="stylesheet" href="../style.css?v=a347d8fef9" />
+  <link rel="stylesheet" href="../style.css?v=bb7cc3c122" />
   <script src="../site.js?v=6359704d76" defer></script>
 </head>
 <body>
@@ -65,6 +65,7 @@
           <h1 class="detail-title">agent-board</h1>
           <p class="detail-subtitle">Containerized multi-agent CTF framework with evidence-gated findings and strict egress isolation.</p>
         </header>
+        <ul class="metrics"><li class="metric"><span class="metric-value">1,273</span><span class="metric-label">test cases, with Hypothesis property tests in almost every file</span></li><li class="metric"><span class="metric-value">179 / 181</span><span class="metric-label">planted bugs caught by the tests; 2 documented survivors</span></li><li class="metric"><span class="metric-value">~7,000</span><span class="metric-label">lines of code, standard-library Python at runtime</span></li><li class="metric"><span class="metric-value">4 days</span><span class="metric-label">from first commit to a working framework</span></li></ul>
         <figure class="project-figure"><a href="../images/agent-board-architecture.webp" target="_blank" rel="noopener"><img src="../images/agent-board-architecture.webp" alt="Architecture diagram: a host runner wakes agent containers on an internal Docker network; agents share findings through an evidence-gated board, and the only way out is an allow-list proxy to model APIs." width="1600" height="853" loading="lazy" decoding="async" /></a><figcaption>Each agent runs in its own container; nothing leaves the network except model API traffic.</figcaption></figure>
         <dl class="spec-table detail-meta"><div class="spec-row"><dt>Role</dt><dd>Solo Designer &amp; Architect</dd></div><div class="spec-row"><dt>Period</dt><dd>2026.11</dd></div><div class="spec-row"><dt>Size</dt><dd>~6,950 LOC (Python stdlib, Bash, frontend, Docker) · 11,134 LOC tests (1,273 test cases)</dd></div><div class="spec-row"><dt>Stack</dt><dd>Python stdlib (asyncio), Bash, Docker internal networks, pytest, Hypothesis, sabotage.py</dd></div><div class="spec-row"><dt>Visibility</dt><dd>Private (pending scrub before public release)</dd></div></dl>
         
@@ -74,7 +75,7 @@
       <nav class="detail-pager" aria-label="Adjacent projects"><a class="pager-link" href="antigravity-rewinder.html">← Antigravity-Rewinder</a><a class="pager-link" href="volatility-memory.html">Volatility 3 Plugins &amp; Heap Reverse Engineering →</a></nav>
 
       <footer class="site-footer">
-        <span>deceptiverat.github.io</span>
+        <span>deceptiverat.github.io · <a href="../about.html" class="footer-link">About</a></span>
         <span>Static HTML/CSS · Self-hosted fonts · No trackers</span>
       </footer>
     </main>

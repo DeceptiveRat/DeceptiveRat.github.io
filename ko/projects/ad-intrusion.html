@@ -14,7 +14,7 @@
   <meta property="og:title" content="AD 침투 실습 환경 및 다중 호스트 재구성 — DeceptiveRat" />
   <meta property="og:description" content="모의 배경 트래픽이 있는 다중 호스트 기업 환경을 구축했고, 팀원이 공격을 수행한 뒤 원본 디스크 이미지로 이를 재구성했습니다." />
   <meta property="og:type" content="article" />
-  <meta property="og:image" content="https://deceptiverat.github.io/og.png" />
+  <meta property="og:image" content="https://deceptiverat.github.io/images/ad-intrusion-og.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:locale" content="ko_KR" />
@@ -22,7 +22,7 @@
   <meta property="og:site_name" content="DeceptiveRat" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
-  <link rel="stylesheet" href="../../style.css?v=a347d8fef9" />
+  <link rel="stylesheet" href="../../style.css?v=bb7cc3c122" />
   <script src="../../site.js?v=6359704d76" defer></script>
 </head>
 <body>
@@ -65,6 +65,7 @@
           <h1 class="detail-title">AD 침투 실습 환경 및 다중 호스트 재구성</h1>
           <p class="detail-subtitle">모의 배경 트래픽이 있는 다중 호스트 기업 환경을 구축했고, 팀원이 공격을 수행한 뒤 원본 디스크 이미지로 이를 재구성했습니다.</p>
         </header>
+        <ul class="metrics"><li class="metric"><span class="metric-value">3</span><span class="metric-label">분석한 디스크 이미지: 웹 서버, MSSQL 서버, 사용자 PC</span></li><li class="metric"><span class="metric-value">8</span><span class="metric-label">SQL 인젝션부터 유출까지 재구성한 공격 단계</span></li></ul>
         <figure class="project-figure"><a href="../../images/ad-attack-chain.webp" target="_blank" rel="noopener"><img src="../../images/ad-attack-chain.webp" alt="3개 호스트에 걸친 공격 흐름: 웹 서버의 SQL 인젝션과 웹셸, MSSQL 서버의 xp_cmdshell·GodPotato·LSASS 덤프, 이어서 사용자 PC의 공유 폴더 접근과 유출." width="1600" height="720" loading="lazy" decoding="async" /></a><figcaption>디스크 이미지로 재구성한 8단계와 그 근거가 된 아티팩트.</figcaption></figure>
         <dl class="spec-table detail-meta"><div class="spec-row"><dt>역할</dt><dd>실습 환경 구축 및 분석 (공격은 팀원이 수행, HSPACE DF Lab)</dd></div><div class="spec-row"><dt>기간</dt><dd>2026.04 – 2026.05</dd></div><div class="spec-row"><dt>범위</dt><dd>디스크 이미지 3개: Ubuntu Apache/PHP(LVM/ext4), Windows MSSQL 서버, Windows 사용자 PC</dd></div><div class="spec-row"><dt>도구</dt><dd>The Sleuth Kit (fls, icat), EvtxECmd, MFTECmd, NTFS Log Tracker, Registry Explorer, Python</dd></div></dl>
         <div class="detail-links"><a href="https://github.com/DeceptiveRat/Study_Blog/blob/main/File%20System%20Forensics/Post%202%20-%20attacking%20AD%20environment.md" target="_blank" rel="noopener noreferrer" class="action-btn primary detail-link-btn">GitHub: Study_Blog (파일 시스템 글 2) ↗</a></div>
@@ -74,7 +75,7 @@
       <nav class="detail-pager" aria-label="이전·다음 프로젝트"><a class="pager-link" href="volatility-memory.html">← Volatility 3 플러그인 및 힙 리버스 엔지니어링</a><a class="pager-link" href="filesystems.html">파일 시스템 파서, 카빙 및 안티 포렌식 →</a></nav>
 
       <footer class="site-footer">
-        <span>deceptiverat.github.io</span>
+        <span>deceptiverat.github.io · <a href="../about.html" class="footer-link">소개</a></span>
         <span>정적 HTML/CSS · 자체 호스팅 폰트 · 추적기 없음</span>
       </footer>
     </main>

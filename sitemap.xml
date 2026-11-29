@@ -180,4 +180,16 @@
     <xhtml:link rel="alternate" hreflang="ko" href="https://deceptiverat.github.io/ko/writing/digital-evidence-acquisition.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://deceptiverat.github.io/writing/digital-evidence-acquisition.html"/>
   </url>
+  <url>
+    <loc>https://deceptiverat.github.io/about.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://deceptiverat.github.io/about.html"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://deceptiverat.github.io/ko/about.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://deceptiverat.github.io/about.html"/>
+  </url>
+  <url>
+    <loc>https://deceptiverat.github.io/ko/about.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://deceptiverat.github.io/about.html"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://deceptiverat.github.io/ko/about.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://deceptiverat.github.io/about.html"/>
+  </url>
 </urlset>
