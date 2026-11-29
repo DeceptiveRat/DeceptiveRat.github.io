@@ -23,7 +23,7 @@
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
   <link rel="alternate" type="application/atom+xml" title="DeceptiveRat — Technical Write-ups" href="../../feed.xml" />
-  <link rel="stylesheet" href="../../style.css?v=36cd5234c8" />
+  <link rel="stylesheet" href="../../style.css?v=ed5c5c45c7" />
   <script src="../../site.js?v=d11472a448" defer></script>
 </head>
 <body>
@@ -69,6 +69,7 @@
         <ul class="metrics"><li class="metric"><span class="metric-value">7,666</span><span class="metric-label">Python 코드 줄 수 (코어, TUI, 인터셉터)</span></li><li class="metric"><span class="metric-value">1,048</span><span class="metric-label">테스트 케이스 (네트워크 접근 차단)</span></li><li class="metric"><span class="metric-value">~30</span><span class="metric-label">실제 세션으로 찾아 고친 데이터 무결성 버그</span></li><li class="metric"><span class="metric-value">8</span><span class="metric-label">검증에 쓴 실제 세션 (실제 agy 1.5.3 포함)</span></li></ul>
         <figure class="project-figure"><a href="../../images/antigravity-rewinder-session.webp" target="_blank" rel="noopener"><img src="../../images/antigravity-rewinder-session.webp" alt="도구 결과 직후 시점으로 되감은 뒤 재개한 Google Antigravity CLI 세션의 터미널 화면: 에이전트가 복원된 상태에서 이어서 작업합니다." width="875" height="952" loading="lazy" decoding="async" /></a><figcaption>도구 결과 시점으로 되감은 세션을 실제 에이전트로 재개한 모습.</figcaption></figure>
         <dl class="spec-table detail-meta"><div class="spec-row"><dt>역할</dt><dd>단독 개발 (AISI에서 분리)</dd></div><div class="spec-row"><dt>기간</dt><dd>2026.10 – 2026.11</dd></div><div class="spec-row"><dt>패키지</dt><dd>agy-rewind</dd></div><div class="spec-row"><dt>규모</dt><dd>Python 약 7,666 LOC(코어, curses TUI, 실험 보조 도구) · 테스트 9,189 LOC(테스트 케이스 1,048개)</dd></div><div class="spec-row"><dt>스택</dt><dd>Python, SQLite, 스키마 없는 Protobuf 파싱·직렬화, curses, mitmproxy, pytest, Hypothesis</dd></div><div class="spec-row"><dt>라이선스</dt><dd>MIT</dd></div></dl>
+        
         <div class="detail-links"><a href="https://github.com/DeceptiveRat/Antigravity-Rewinder" target="_blank" rel="noopener noreferrer" class="action-btn primary detail-link-btn">GitHub: Antigravity-Rewinder ↗</a></div>
         <section class="detail-section"><h2>기능</h2><ul class="detail-bullets"><li>재생성 되감기: 로컬 세션을 임의의 프롬프트, 모델 응답, 도구 결정 직전으로 되돌려 동일한 상태에서 에이전트가 다시 생성하게 합니다.</li><li>반사실적 개입: 에이전트가 과거에 관찰한 내용(파일 읽기, 명령 출력·종료 코드, 웹 응답, 사용자 답변, 서브에이전트 보고, 백그라운드 작업 알림)을 고쳐 쓴 뒤 실제 에이전트를 재개해 행동이 어떻게 달라지는지 관찰합니다.</li><li>안전한 실험: 대화 ID를 새로 발급하고 하위 서브에이전트를 별도로 복사하는 격리 포크, 모든 작업의 --dry-run, 백그라운드 작업 로그의 미래 정보 유출 검사.</li></ul></section><section class="detail-section"><h2>기술 구현</h2><ul class="detail-bullets"><li>로컬 저장소 약 10개를 서로 일관되게 유지합니다: 대화별 SQLite DB(바이너리 Protobuf 스텝 페이로드), 전역 카탈로그 DB, 전체·축약 JSONL 트랜스크립트, 102,400바이트 고정 청크 파일(멀티바이트 UTF-8 분할 처리), 히스토리, 스텝 아티팩트, 작업 로그, 에이전트 간 메시지, 서브에이전트, 락 파일.</li><li>스키마 없는 Protobuf 편집기가 중첩 메시지를 순회하며 대상 문자열을 바꾸고, 상위 메시지의 길이 접두사를 모두 다시 계산합니다.</li><li>단일 키로 되감기·편집·포크를 수행하는 curses 타임라인 스크러버 TUI를 포함합니다.</li></ul></section><section class="detail-section"><h2>검증</h2><ul class="detail-bullets"><li>실제 세션 8개와 agy 1.5.3 실환경으로 검증했으며, 영향도를 측정하며 데이터 무결성 버그 약 30건을 찾아 수정했습니다(예: 서브에이전트 메시지 오귀속, 놓친 백그라운드 실행, 포크 간 DB 공유로 인한 손상).</li><li>Hypothesis 속성 테스트, tracemalloc 메모리 상한, 네트워크 차단 실행을 갖춘 테스트 케이스 1,048개. 엄격한 검증 아래 AI 보조 코딩으로 구현했습니다.</li></ul></section>
       </article>

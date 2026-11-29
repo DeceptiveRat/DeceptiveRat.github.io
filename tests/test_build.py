@@ -2322,3 +2322,98 @@ def test_removing_the_writing_limit_removes_the_index_pages(tmp_path):
     built = {p for p in file_set(out) if p.endswith("writing.html")}
     build_minimal(tmp_path, make_content(writing=[writing_entry("One"), writing_entry("Two")]))
     assert (built, {p for p in file_set(out) if p.endswith("writing.html")}) == ({"writing.html", "ko/writing.html"}, set())
+
+
+# ---------------------------------------------------------------------------
+# "My part / Team's part" boxes
+#
+# Specification:
+# - projects[i].contribution (optional) is {"mine": non-empty list of text,
+#   "team": optional non-empty list of text}. The project page shows a "My part"
+#   column (and a "Team's part" column when "team" is given) listing the items
+#   in content order, in the page language. Home pages do not show it. Bad
+#   content fails at projects[i].contribution.<path>, and nothing is written.
+# ---------------------------------------------------------------------------
+
+
+def contribution_columns(page):
+    """[(side, heading texts, item texts)] for each contribution column in page order."""
+    cols = [el for el in page.elements if has_class(el, "contribution-col")]
+    found = []
+    for i, col in enumerate(cols):
+        stops = [el.order for el in page.elements if el.order > col.order and (has_class(el, "contribution-col") or el.tag == "section")]
+        inner = page.elements[col.order + 1 : stops[0] if stops else len(page.elements)]
+        side = [name for name in ("mine", "team") if has_class(col, name)]
+        found.append(
+            (
+                side,
+                [el.text for el in inner if has_class(el, "contribution-heading")],
+                [el.text for el in inner if has_class(el, "contribution-item")],
+            )
+        )
+    return found
+
+
+def test_contribution_box_lists_my_part_and_the_teams_part(tmp_path):
+    contribution = {"mine": [{"en": "Parser", "ko": "파서"}, "Graph core"], "team": [{"en": "Web UI", "ko": "웹 UI"}]}
+    out = build_minimal(tmp_path, make_content(projects=[make_project("alpha", contribution=contribution), make_project("beta")]))
+    observed = {
+        rel: contribution_columns(read_page(out / rel))
+        for rel in ("projects/alpha.html", "ko/projects/alpha.html", "projects/beta.html", "index.html")
+    }
+    assert observed == {
+        "projects/alpha.html": [(["mine"], ["My part"], ["Parser", "Graph core"]), (["team"], ["Team's part"], ["Web UI"])],
+        "ko/projects/alpha.html": [(["mine"], ["내 담당"], ["파서", "Graph core"]), (["team"], ["팀원 담당"], ["웹 UI"])],
+        "projects/beta.html": [],
+        "index.html": [],
+    }
+
+
+def test_contribution_without_a_team_part_shows_only_mine(tmp_path):
+    out = build_minimal(tmp_path, make_content(projects=[make_project("alpha", contribution={"mine": ["Solo work"]})]))
+    assert contribution_columns(read_page(out / "projects/alpha.html")) == [(["mine"], ["My part"], ["Solo work"])]
+
+
+@pytest.mark.parametrize(
+    "contribution, expected_path",
+    [
+        ("mine", "projects[0].contribution"),
+        ([], "projects[0].contribution"),
+        ({}, "projects[0].contribution.mine"),
+        ({"mine": []}, "projects[0].contribution.mine"),
+        ({"mine": "parser"}, "projects[0].contribution.mine"),
+        ({"mine": [""]}, "projects[0].contribution.mine[0]"),
+        ({"mine": ["ok", {"en": "x"}]}, "projects[0].contribution.mine[1].ko"),
+        ({"mine": ["ok"], "team": []}, "projects[0].contribution.team"),
+        ({"mine": ["ok"], "team": "ui"}, "projects[0].contribution.team"),
+        ({"mine": ["ok"], "team": ["ok", "a\x00b"]}, "projects[0].contribution.team[1]"),
+    ],
+)
+def test_bad_contribution_is_rejected_with_its_path(tmp_path, contribution, expected_path):
+    out = tmp_path / "out"
+    out.mkdir()
+    with pytest.raises(ContentError) as info:
+        build_site(write_content(tmp_path, make_content(projects=[make_project("alpha", contribution=contribution)])), out)
+    assert (info.value.path, file_set(out)) == (expected_path, set())
+
+
+@pytest.mark.parametrize("text", HOSTILE_BUT_VALID)
+def test_contribution_text_is_escaped(tmp_path, text):
+    out = build_minimal(tmp_path, make_content(projects=[make_project("alpha", contribution={"mine": [text], "team": [text]})]))
+    page = read_page(out / "projects/alpha.html")
+    scripts = [el for el in page.elements if el.tag == "script" and "alert(1)" in el.text]
+    assert (contribution_columns(page), scripts) == (
+        [(["mine"], ["My part"], [text]), (["team"], ["Team's part"], [text])],
+        [],
+    )
+
+
+@settings(max_examples=30, deadline=None, suppress_health_check=[HealthCheck.too_slow])
+@given(items=st.lists(TEXT, min_size=1, max_size=4))
+def test_contribution_items_round_trip_in_order(items):
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        out = tmp / "out"
+        out.mkdir()
+        build_site(write_content(tmp, make_content(projects=[make_project("alpha", contribution={"mine": items})])), out)
+        assert contribution_columns(read_page(out / "projects/alpha.html")) == [(["mine"], ["My part"], items)]

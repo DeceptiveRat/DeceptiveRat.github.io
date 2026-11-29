@@ -1,6 +1,6 @@
 # Test audit: tests/test_build.py and tests/test_import_posts.py
 
-Targets: `build.py` (`build_site`, `build_sitemap`, `ContentError`) and `import_posts.py` (`import_posts`, `PostImportError`, `make_webp_converter`). 288 test cases from 106 test functions, all passing.
+Targets: `build.py` (`build_site`, `build_sitemap`, `ContentError`) and `import_posts.py` (`import_posts`, `PostImportError`, `make_webp_converter`). 306 test cases from 111 test functions, all passing.
 
 ## Self-Audit Checklist
 
@@ -16,7 +16,7 @@ Not applied, and why:
 
 ## Sabotage Map
 
-Sixty-two of these were confirmed by planting the bug in a scratch copy and watching the suite fail; they are marked [verified].
+Sixty-five of these were confirmed by planting the bug in a scratch copy and watching the suite fail; they are marked [verified].
 
 | Test | Shortcut or bug it catches |
 |---|---|
@@ -116,6 +116,11 @@ Sixty-two of these were confirmed by planting the bug in a scratch copy and watc
 | `test_feed_drops_characters_xml_cannot_carry` | U+FFFE or U+FFFF passed into the feed, which makes it unreadable XML. [verified] |
 | `test_sitemap_lists_the_writing_index_when_present` | Writing index pages missing from the sitemap, or listed without their language alternates. [verified] |
 | `test_removing_the_writing_limit_removes_the_index_pages` | A stale `writing.html` left at the top level after the limit is removed. |
+| `test_contribution_box_lists_my_part_and_the_teams_part` | Items reordered or in the wrong language, the team column dropped or put first, English headings on Korean pages, or the box leaking onto home cards. [verified for all four] |
+| `test_contribution_without_a_team_part_shows_only_mine` | An empty "Team's part" column rendered when no team items are given. |
+| `test_bad_contribution_is_rejected_with_its_path` | Missing or empty `mine`, wrongly shaped or empty `team`, blank or half-translated items accepted, or the wrong field reported. [verified for an empty `mine`] |
+| `test_contribution_text_is_escaped` | Contribution text inserted as raw HTML (a `<script>`, or `&amp;` decoded). [verified] |
+| `test_contribution_items_round_trip_in_order` (Hypothesis) | Items reordered, dropped or corrupted for arbitrary Unicode text. |
 
 ## Sabotage Map: tests/test_import_posts.py
 

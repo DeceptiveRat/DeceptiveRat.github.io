@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="560" viewBox="0 0 1200 560">
+  <!-- Four file systems: what was parsed by hand, and what each investigation showed. -->
+  <style>
+    .bg { fill: #0f172a; }
+    .box { fill: #1e293b; stroke: #475569; stroke-width: 1.5; }
+    .key { fill: #1e293b; stroke: #22d3ee; stroke-width: 1.5; }
+    .t { font-family: "DejaVu Sans", sans-serif; font-size: 18px; font-weight: bold; fill: #e2e8f0; }
+    .sub { font-family: "DejaVu Sans Mono", monospace; font-size: 13px; fill: #94a3b8; }
+    .s { font-family: "DejaVu Sans", sans-serif; font-size: 14.5px; fill: #cbd5e1; }
+    .m { font-family: "DejaVu Sans Mono", monospace; font-size: 13px; fill: #cbd5e1; }
+    .c { font-family: "DejaVu Sans Mono", monospace; font-size: 13.5px; fill: #e2e8f0; text-anchor: middle; }
+    .h { font-family: "DejaVu Sans Mono", monospace; font-size: 16px; fill: #22d3ee; }
+    .label { font-family: "DejaVu Sans Mono", monospace; font-size: 13px; fill: #22d3ee; }
+    .line { stroke: #94a3b8; stroke-width: 2; fill: none; marker-end: url(#arrow); }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/>
+    </marker>
+  </defs>
+  <rect class="bg" width="1200" height="560"/>
+  <text class="h" x="40" y="48">FILE SYSTEMS — PARSED BY HAND, AND WHAT IT SHOWED</text>
+  <rect class="box" x="40" y="84" width="262" height="180" rx="4"/>
+  <text class="t" x="60" y="118">NTFS</text>
+  <text class="sub" x="60" y="140">$MFT · $UsnJrnl · $LogFile</text>
+  <text class="m" x="60" y="182">FILE records, fixups</text>
+  <text class="m" x="60" y="204">data runs to clusters</text>
+  <text class="m" x="60" y="226">$Bitmap and journals</text>
+  <path class="line" d="M171,264 L171,304"/>
+  <rect class="key" x="40" y="310" width="262" height="160" rx="4"/>
+  <text class="label" x="60" y="338">RESULT</text>
+  <text class="s" x="60" y="368">MFT record parser</text>
+  <text class="s" x="60" y="390">in DF_tools</text>
+  <text class="s" x="60" y="412">wiping-detection rules</text>
+  <text class="s" x="60" y="434">and a 9-tool dataset</text>
+  <rect class="box" x="326" y="84" width="262" height="180" rx="4"/>
+  <text class="t" x="346" y="118">EXT4</text>
+  <text class="sub" x="346" y="140">journal · inodes · extents</text>
+  <text class="m" x="346" y="182">jls / jcat journal copies</text>
+  <text class="m" x="346" y="204">extent tree by hand</text>
+  <text class="m" x="346" y="226">sub-second timestamps</text>
+  <path class="line" d="M457,264 L457,304"/>
+  <rect class="key" x="326" y="310" width="262" height="160" rx="4"/>
+  <text class="label" x="346" y="338">RESULT</text>
+  <text class="s" x="346" y="368">deleted 15,768-byte ELF</text>
+  <text class="s" x="346" y="390">recovered after reboots</text>
+  <text class="s" x="346" y="412">timestamp study:</text>
+  <text class="s" x="346" y="434">9 of 10 hypotheses held</text>
+  <rect class="box" x="612" y="84" width="262" height="180" rx="4"/>
+  <text class="t" x="632" y="118">XFS</text>
+  <text class="sub" x="632" y="140">superblocks · inodes</text>
+  <text class="m" x="632" y="182">V1–V5 superblock parser</text>
+  <text class="m" x="632" y="204">inode literal-area slack</text>
+  <text class="m" x="632" y="226">nanosecond timestamps</text>
+  <path class="line" d="M743,264 L743,304"/>
+  <rect class="key" x="612" y="310" width="262" height="160" rx="4"/>
+  <text class="label" x="632" y="338">RESULT</text>
+  <text class="s" x="632" y="368">hidden data in 3 places</text>
+  <text class="s" x="632" y="390">found and removed</text>
+  <text class="s" x="632" y="412">CRC32C recomputed,</text>
+  <text class="s" x="632" y="434">SHA-256 verified</text>
+  <rect class="box" x="898" y="84" width="262" height="180" rx="4"/>
+  <text class="t" x="918" y="118">FAT32</text>
+  <text class="sub" x="918" y="140">MBR · boot sector · entries</text>
+  <text class="m" x="918" y="182">dd image of a 4 GB USB</text>
+  <text class="m" x="918" y="204">LFN / SFN entries in xxd</text>
+  <text class="m" x="918" y="226">no FAT-chain shortcuts</text>
+  <path class="line" d="M1029,264 L1029,304"/>
+  <rect class="key" x="898" y="310" width="262" height="160" rx="4"/>
+  <text class="label" x="918" y="338">RESULT</text>
+  <text class="s" x="918" y="368">2 deleted text files and</text>
+  <text class="s" x="918" y="390">5 JPEGs recovered</text>
+  <text class="s" x="918" y="412">without recovery tools;</text>
+  <text class="s" x="918" y="434">partition slack spotted</text>
+  <text class="sub" x="40" y="516">Public: DF_tools and the FAT32 write-up.   Private: BoB 15th individual and team assignments.</text>
+</svg>

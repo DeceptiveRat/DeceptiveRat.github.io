@@ -142,6 +142,7 @@ code,
 .post-date,
 .read-time,
 .all-writing-link,
+.contribution-heading,
 .card-domain,
 .status-badge,
 .tag-list span,
@@ -1169,6 +1170,66 @@ html:not(.js) .projects-grid > .project-card:last-child:nth-child(odd) {
   color: var(--text-muted);
 }
 
+/* Who did what on team projects */
+.contribution {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+  margin: 0 0 28px;
+}
+
+.contribution-col {
+  padding: 18px 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.contribution-col.mine {
+  border-color: var(--accent-line);
+}
+
+.contribution-heading {
+  margin: 0 0 10px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.contribution-col.team .contribution-heading {
+  color: var(--text-muted);
+}
+
+.contribution ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.contribution-item {
+  margin-bottom: 6px;
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.contribution-item:last-child {
+  margin-bottom: 0;
+}
+
+.contribution-item::marker {
+  color: var(--accent);
+}
+
+.contribution-col.team .contribution-item {
+  color: var(--text-muted);
+}
+
+.contribution-col.team .contribution-item::marker {
+  color: var(--border-strong);
+}
+
 .detail-links {
   display: flex;
   flex-wrap: wrap;
@@ -2101,6 +2162,7 @@ html:not(.js) .projects-grid > .project-card:last-child:nth-child(odd) {
   .highlight,
   .metric,
   .about-card,
+  .contribution-col,
   .writing-item,
   .timeline-item,
   .detail-section {

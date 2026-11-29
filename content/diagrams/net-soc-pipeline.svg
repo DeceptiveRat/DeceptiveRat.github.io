@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="560" viewBox="0 0 1200 560">
+  <!-- A C packet sniffer, a fake-internet simulator for malware labs, and an ELK-based SOC lab. -->
+  <style>
+    .bg { fill: #0f172a; }
+    .box { fill: #1e293b; stroke: #475569; stroke-width: 1.5; }
+    .key { fill: #1e293b; stroke: #22d3ee; stroke-width: 1.5; }
+    .t { font-family: "DejaVu Sans", sans-serif; font-size: 18px; font-weight: bold; fill: #e2e8f0; }
+    .sub { font-family: "DejaVu Sans Mono", monospace; font-size: 13px; fill: #94a3b8; }
+    .s { font-family: "DejaVu Sans", sans-serif; font-size: 14.5px; fill: #cbd5e1; }
+    .m { font-family: "DejaVu Sans Mono", monospace; font-size: 13px; fill: #cbd5e1; }
+    .c { font-family: "DejaVu Sans Mono", monospace; font-size: 13.5px; fill: #e2e8f0; text-anchor: middle; }
+    .h { font-family: "DejaVu Sans Mono", monospace; font-size: 16px; fill: #22d3ee; }
+    .label { font-family: "DejaVu Sans Mono", monospace; font-size: 13px; fill: #22d3ee; }
+    .line { stroke: #94a3b8; stroke-width: 2; fill: none; marker-end: url(#arrow); }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/>
+    </marker>
+  </defs>
+  <rect class="bg" width="1200" height="560"/>
+  <text class="h" x="40" y="48">NETWORK AND SOC — FROM RAW PACKETS TO ALERTS</text>
+  <rect class="key" x="40" y="84" width="230" height="120" rx="4"/>
+  <text class="t" x="60" y="136">Packet sniffer</text>
+  <text class="sub" x="60" y="160">networking-tools · C</text>
+  <path class="line" d="M270,144 L296,144"/>
+  <rect class="box" x="300.0" y="112" width="148.0" height="64" rx="4"/>
+  <text class="c" x="374.0" y="149">raw socket</text>
+  <path class="line" d="M448.0,144 L474.0,144"/>
+  <rect class="box" x="478.0" y="112" width="148.0" height="64" rx="4"/>
+  <text class="c" x="552.0" y="149">Ethernet</text>
+  <path class="line" d="M626.0,144 L652.0,144"/>
+  <rect class="box" x="656.0" y="112" width="148.0" height="64" rx="4"/>
+  <text class="c" x="730.0" y="149">IP</text>
+  <path class="line" d="M804.0,144 L830.0,144"/>
+  <rect class="box" x="834.0" y="112" width="148.0" height="64" rx="4"/>
+  <text class="c" x="908.0" y="149">TCP · UDP</text>
+  <path class="line" d="M982.0,144 L1008.0,144"/>
+  <rect class="box" x="1012.0" y="112" width="148.0" height="64" rx="4"/>
+  <text class="c" x="1086.0" y="149">DNS · HTTP</text>
+  <rect class="key" x="40" y="228" width="230" height="120" rx="4"/>
+  <text class="t" x="60" y="280">Internet Simulator</text>
+  <text class="sub" x="60" y="304">networking-tools</text>
+  <path class="line" d="M270,288 L296,288"/>
+  <rect class="box" x="300.0" y="256" width="192.5" height="64" rx="4"/>
+  <text class="c" x="396.2" y="284">malware sample</text>
+  <text class="c" x="396.2" y="303">in a lab VM</text>
+  <path class="line" d="M492.5,288 L518.5,288"/>
+  <rect class="box" x="522.5" y="256" width="192.5" height="64" rx="4"/>
+  <text class="c" x="618.8" y="284">fake DNS</text>
+  <text class="c" x="618.8" y="303">responder</text>
+  <path class="line" d="M715.0,288 L741.0,288"/>
+  <rect class="box" x="745.0" y="256" width="192.5" height="64" rx="4"/>
+  <text class="c" x="841.2" y="284">fake HTTP</text>
+  <text class="c" x="841.2" y="303">responder</text>
+  <path class="line" d="M937.5,288 L963.5,288"/>
+  <rect class="box" x="967.5" y="256" width="192.5" height="64" rx="4"/>
+  <text class="c" x="1063.8" y="284">malware acts</text>
+  <text class="c" x="1063.8" y="303">as if online</text>
+  <rect class="key" x="40" y="372" width="230" height="120" rx="4"/>
+  <text class="t" x="60" y="424">SOC lab</text>
+  <text class="sub" x="60" y="448">Pay1oad SOC track</text>
+  <path class="line" d="M270,432 L296,432"/>
+  <rect class="box" x="300.0" y="400" width="192.5" height="64" rx="4"/>
+  <text class="c" x="396.2" y="428">Suricata rules</text>
+  <text class="c" x="396.2" y="447">Zeek logs</text>
+  <path class="line" d="M492.5,432 L518.5,432"/>
+  <rect class="box" x="522.5" y="400" width="192.5" height="64" rx="4"/>
+  <text class="c" x="618.8" y="437">Filebeat</text>
+  <path class="line" d="M715.0,432 L741.0,432"/>
+  <rect class="box" x="745.0" y="400" width="192.5" height="64" rx="4"/>
+  <text class="c" x="841.2" y="437">Elasticsearch</text>
+  <path class="line" d="M937.5,432 L963.5,432"/>
+  <rect class="box" x="967.5" y="400" width="192.5" height="64" rx="4"/>
+  <text class="c" x="1063.8" y="428">Kibana</text>
+  <text class="c" x="1063.8" y="447">MITRE ATT&amp;CK</text>
+  <text class="sub" x="40" y="528">Releases v1.1–v5.1 · lab guides in LogOn_learning_material · 5 PCAP exercises</text>
+</svg>

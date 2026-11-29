@@ -118,6 +118,9 @@ UI = {
         "post_in": {"en": "Written in English", "ko": "Written in Korean"},
         "contents": "Contents",
         "about_code": "PROFILE / ABOUT",
+        "contribution_mine": "My part",
+        "contribution_team": "Team's part",
+        "contribution_aria": "Who did what",
         "min_read": "{n} min read",
         "all_writing_count": "All write-ups ({n}) →",
         "writing_count": "{n} write-ups",
@@ -156,6 +159,9 @@ UI = {
         "post_in": {"en": "영어로 작성한 글입니다", "ko": "한국어로 작성한 글입니다"},
         "contents": "목차",
         "about_code": "프로필 / 소개",
+        "contribution_mine": "내 담당",
+        "contribution_team": "팀원 담당",
+        "contribution_aria": "역할 분담",
         "min_read": "읽는 데 {n}분",
         "all_writing_count": "전체 글 보기 ({n}) →",
         "writing_count": "글 {n}편",
@@ -407,6 +413,19 @@ def _og_image(proj, p, images_root):
     return _image_file(name, f"{p}.ogImage", images_root)
 
 
+def _contribution(proj, p):
+    """Optional {"mine": [...], "team": [...]} split of who did what on a team project."""
+    if proj.get("contribution") is None:
+        return None
+    cp = f"{p}.contribution"
+    split = _obj(proj["contribution"], cp)
+    mine = [_text(t, f"{cp}.mine[{i}]") for i, t in enumerate(_list(_req(split, "mine", cp), f"{cp}.mine"))]
+    team = None
+    if split.get("team") is not None:
+        team = [_text(t, f"{cp}.team[{i}]") for i, t in enumerate(_list(split["team"], f"{cp}.team"))]
+    return {"mine": mine, "team": team}
+
+
 def _featured(proj, p):
     if "featured" not in proj:
         return False
@@ -464,6 +483,7 @@ def _validate_project(proj, i, filter_keys, seen_ids, images_root, published=())
         "image": _validate_image(proj, p, images_root),
         "metrics": [] if proj.get("metrics") is None else _label_value_list(proj["metrics"], f"{p}.metrics"),
         "og_image": _og_image(proj, p, images_root),
+        "contribution": _contribution(proj, p),
     }
 
 
@@ -930,6 +950,20 @@ def metric_tiles(ctx, metrics):
     return f'<ul class="metrics">{items}</ul>'
 
 
+def contribution_box(ctx, contribution):
+    if not contribution:
+        return ""
+
+    def column(side, heading, items):
+        lis = "".join(f'<li class="contribution-item">{ctx.t(t)}</li>' for t in items)
+        return f'<div class="contribution-col {side}"><h2 class="contribution-heading">{esc(heading)}</h2><ul>{lis}</ul></div>'
+
+    columns = column("mine", ctx.ui["contribution_mine"], contribution["mine"])
+    if contribution["team"]:
+        columns += column("team", ctx.ui["contribution_team"], contribution["team"])
+    return f'<div class="contribution" role="group" aria-label="{esc(ctx.ui["contribution_aria"])}">{columns}</div>'
+
+
 def status_label(ctx, project):
     if project["status_label"]:
         return ctx.t(project["status_label"])
@@ -1204,6 +1238,7 @@ def render_project(content, lang, index, cv_exists):
         {metric_tiles(ctx, proj['metrics'])}
         {figure}
         <dl class="spec-table detail-meta">{meta}</dl>
+        {contribution_box(ctx, proj['contribution'])}
         {links}
         {sections}
       </article>

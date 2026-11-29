@@ -279,6 +279,44 @@
           }
         }
       ],
+      "contribution": {
+        "mine": [
+          {
+            "en": "PM: plans, schedule, weekly reports and both interim presentations",
+            "ko": "PM: 계획, 일정, 주간 보고, 두 차례 중간 발표"
+          },
+          {
+            "en": "Google Antigravity parser, and the reverse engineering of its 26 artifact categories",
+            "ko": "Google Antigravity 파서와 아티팩트 26개 범주의 리버스 엔지니어링"
+          },
+          {
+            "en": "Shared Neo4j provenance graph core (96% mine) that every agent pipeline extends",
+            "ko": "모든 에이전트 파이프라인이 확장하는 공용 Neo4j 프로비넌스 그래프 코어(96% 직접 작성)"
+          },
+          {
+            "en": "Windows OS correlation framework and all eight artifact parsers",
+            "ko": "Windows OS 연계 프레임워크와 아티팩트 파서 8종 전체"
+          },
+          {
+            "en": "LLM masking layer, benchmark harness and the Windows release build",
+            "ko": "LLM 마스킹 계층, 벤치마크 하네스, Windows 배포 빌드"
+          }
+        ],
+        "team": [
+          {
+            "en": "Claude Code, Codex and Cursor parsers and graph builders, built on the shared core",
+            "ko": "공용 코어 위에 만든 Claude Code, Codex, Cursor 파서와 그래프 빌더"
+          },
+          {
+            "en": "Normalizer, HTML reporter, LLM harness and Windows setup",
+            "ko": "정규화기, HTML 보고서, LLM 하네스, Windows 설치"
+          },
+          {
+            "en": "Query and explore layers, and the React web UI",
+            "ko": "질의·탐색 계층과 React 웹 UI"
+          }
+        ]
+      },
       "sections": [
         {
           "heading": {
@@ -1044,6 +1082,28 @@
           "value": "The Sleuth Kit (fls, icat), EvtxECmd, MFTECmd, NTFS Log Tracker, Registry Explorer, Python"
         }
       ],
+      "contribution": {
+        "mine": [
+          {
+            "en": "Built the user PC and the Ubuntu web server, with deliberate SQL injection and webshell paths",
+            "ko": "사용자 PC와, 의도적인 SQL 인젝션·웹셸 경로가 있는 Ubuntu 웹 서버 구축"
+          },
+          {
+            "en": "Wrote the traffic generator that filled the Apache logs with realistic background noise",
+            "ko": "Apache 로그를 실제 같은 배경 트래픽으로 채운 트래픽 생성기 작성"
+          },
+          {
+            "en": "Reconstructed the attack across three hosts from disk images, journals and event logs",
+            "ko": "디스크 이미지, 저널, 이벤트 로그로 3개 호스트에 걸친 공격 재구성"
+          }
+        ],
+        "team": [
+          {
+            "en": "A teammate ran the attack; my reconstruction started from the resulting disk images",
+            "ko": "공격은 팀원이 수행했고, 재구성은 그 결과로 남은 디스크 이미지에서 시작했습니다"
+          }
+        ]
+      },
       "sections": [
         {
           "heading": {
@@ -1175,6 +1235,18 @@
           }
         }
       ],
+      "image": {
+        "src": "filesystems-map.webp",
+        "alt": {
+          "en": "Diagram of four file-system investigations: NTFS, EXT4, XFS and FAT32, each with the structures parsed by hand and what the work showed.",
+          "ko": "NTFS, EXT4, XFS, FAT32 네 파일 시스템에서 직접 파싱한 구조와 그 결과를 정리한 구성도."
+        },
+        "caption": {
+          "en": "Public parts: DF_tools and the FAT32 write-up. The rest is private BoB 15th coursework, described without its material.",
+          "ko": "공개된 부분은 DF_tools와 FAT32 분석 글입니다. 나머지는 BoB 15기 비공개 과제로, 과제 자료 없이 내용만 설명합니다."
+        }
+      },
+      "ogImage": "filesystems-og.png",
       "cardLink": {
         "label": "DF_tools",
         "url": "https://github.com/DeceptiveRat/DF_tools"
@@ -1205,6 +1277,40 @@
           "value": "Python, C, PowerShell, xxd, The Sleuth Kit (fls, fsstat, jls, jcat, blkcat), xfs_db, ndisasm"
         }
       ],
+      "contribution": {
+        "mine": [
+          {
+            "en": "DF_tools and the manual FAT32 recovery (solo, public)",
+            "ko": "DF_tools와 FAT32 수동 복구(단독, 공개)"
+          },
+          {
+            "en": "XFS superblock parser, manual hidden-data recovery and CRC32C checks (individual assignments)",
+            "ko": "XFS 슈퍼블록 파서, 숨긴 데이터 수동 복구, CRC32C 검증(개인 과제)"
+          },
+          {
+            "en": "EXT4 journal recovery and the sub-second timestamp study (individual assignments)",
+            "ko": "EXT4 저널 복구와 초 미만 타임스탬프 연구(개인 과제)"
+          },
+          {
+            "en": "XFS detector (team tool): the superblock parser and the superblock-slack detector; integrated and tested two more detectors; reviewed 3 pull requests",
+            "ko": "XFS 탐지기(팀 도구): 슈퍼블록 파서와 슈퍼블록 슬랙 탐지기, 탐지기 2개 통합·테스트, PR 3건 리뷰"
+          },
+          {
+            "en": "NTFS anti-forensics detector (team of 4): the wiping rules, the 9-tool wiping dataset and about 3,200 lines of verification scripts",
+            "ko": "NTFS 안티 포렌식 탐지기(4인 팀): 와이핑 규칙, 도구 9종 와이핑 데이터셋, 약 3,200줄의 검증 스크립트"
+          }
+        ],
+        "team": [
+          {
+            "en": "XFS detector: the core, the other hiding-place detectors, the reporter and CI",
+            "ko": "XFS 탐지기: 코어, 나머지 은닉 위치 탐지기, 보고 모듈, CI"
+          },
+          {
+            "en": "NTFS detector: the rest of the tool, including the hiding and timestomping rules",
+            "ko": "NTFS 탐지기: 은닉·타임스톰핑 규칙을 포함한 나머지 부분"
+          }
+        ]
+      },
       "sections": [
         {
           "heading": {
@@ -1292,6 +1398,18 @@
         },
         "Ghidra / JADX"
       ],
+      "image": {
+        "src": "malware-lab-loop.webp",
+        "alt": {
+          "en": "Diagram of the loop: write a technique in C, run it in an isolated lab with a fake internet, capture memory and host artifacts, then detect it with Volatility 3, YARA and Ghidra.",
+          "ko": "C로 기법을 작성하고, 가짜 인터넷이 있는 격리된 실습 환경에서 실행하고, 메모리와 호스트 아티팩트를 수집한 뒤 Volatility 3, YARA, Ghidra로 탐지하는 흐름도."
+        },
+        "caption": {
+          "en": "Techniques are written in order to analyze and detect them; the keylogger write-up follows one sample through this loop.",
+          "ko": "기법은 분석하고 탐지하기 위해 작성했습니다. 키로거 분석 글이 이 흐름 전체를 한 샘플로 보여 줍니다."
+        }
+      },
+      "ogImage": "malware-re-og.png",
       "cardLink": {
         "label": {
           "en": "repo",
@@ -1325,6 +1443,36 @@
           "value": "C, C++, x86/x64 ASM, Win32 API, Ghidra, IDA, JADX, ILSpy, ndisasm"
         }
       ],
+      "contribution": {
+        "mine": [
+          {
+            "en": "malware-dev: every module and write-up (solo)",
+            "ko": "malware-dev: 모든 모듈과 설명 글(단독)"
+          },
+          {
+            "en": "Voice-phishing APK, Kotlin DEX loader and .NET infostealer analysis (individual BoB work)",
+            "ko": "보이스피싱 APK, Kotlin DEX 로더, .NET 인포스틸러 분석(BoB 개인 과제)"
+          },
+          {
+            "en": "WmiFail memory case (team of 4): the report's content, cross-checking the evidence and catching logical leaps",
+            "ko": "WmiFail 메모리 사건(4인 팀): 보고서 내용 작성, 증거 교차 확인, 논리 비약 점검"
+          },
+          {
+            "en": "KakaoTalk decryption (team task): encType 8 to 15 and the key-derivation bug fix",
+            "ko": "카카오톡 복호화(팀 과제): encType 8~15 담당과 키 유도 버그 수정"
+          }
+        ],
+        "team": [
+          {
+            "en": "WmiFail: the rest of the analysis",
+            "ko": "WmiFail: 나머지 분석"
+          },
+          {
+            "en": "KakaoTalk decryption: the other encType values",
+            "ko": "카카오톡 복호화: 나머지 encType"
+          }
+        ]
+      },
       "sections": [
         {
           "heading": {
@@ -1406,6 +1554,18 @@
         "Suricata / Zeek",
         "MITRE ATT&CK"
       ],
+      "image": {
+        "src": "net-soc-pipeline.webp",
+        "alt": {
+          "en": "Diagram of three lanes: a C packet sniffer parsing Ethernet up to HTTP, a fake-internet simulator for malware labs, and a SOC lab sending Suricata and Zeek data through Filebeat to Elasticsearch and Kibana.",
+          "ko": "세 갈래 구성도: Ethernet부터 HTTP까지 파싱하는 C 패킷 스니퍼, 악성코드 실습용 가짜 인터넷 시뮬레이터, Suricata와 Zeek 데이터를 Filebeat로 Elasticsearch와 Kibana에 보내는 SOC 실습 환경."
+        },
+        "caption": {
+          "en": "The sniffer and the simulator are public in networking-tools; the SOC lab guides are in LogOn_learning_material.",
+          "ko": "스니퍼와 시뮬레이터는 networking-tools에, SOC 실습 가이드는 LogOn_learning_material에 공개되어 있습니다."
+        }
+      },
+      "ogImage": "net-soc-og.png",
       "cardLink": {
         "label": {
           "en": "repo",
