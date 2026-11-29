@@ -3,6 +3,127 @@
   "image_max_width": 1400,
   "posts": [
     {
+      "slug": "ad-intrusion-lab",
+      "source": "File System Forensics/Post 2 - attacking AD environment.md",
+      "edits": [
+        {
+          "why": "Drop the screenshot of lab credentials",
+          "find": "- password txt file\n![[password_file.png]]",
+          "replace": "- password txt file (screenshot omitted here: it shows the lab credentials)"
+        },
+        {
+          "why": "Drop the screenshot of dummy contact details",
+          "find": "- customer list\n![[Customer_list.png]]",
+          "replace": "- customer list (screenshot omitted here: dummy contact details)"
+        },
+        {
+          "why": "Drop the screenshot of dummy contact details",
+          "find": "- contacts list\n![[contacts_file.png]]",
+          "replace": "- contacts list (screenshot omitted here: dummy contact details)"
+        },
+        {
+          "why": "Drop the screenshot of lab account passwords",
+          "find": "so I created a table for that as well:\n![[DB_create_table.png]]",
+          "replace": "so I created a table for that as well. (The screenshot is omitted here because it shows the lab account passwords.)"
+        },
+        {
+          "why": "Mask a lab credential",
+          "find": "php -r '$conn = sqlsrv_connect(\"3.3.152.162\", array(\"UID\"=>\"webapp_admin\",\"PWD\"=>\"webapp_admin123\",\"TrustServerCertificate\"=>true)); sqlsrv_query($conn, \"EXEC sp_configure '\\''show advanced options'\\'',1; RECONFIGURE;\"); echo \"DONE\";'",
+          "replace": "php -r '$conn = sqlsrv_connect(\"3.3.152.162\", array(\"UID\"=>\"webapp_admin\",\"PWD\"=>\"[redacted]\",\"TrustServerCertificate\"=>true)); sqlsrv_query($conn, \"EXEC sp_configure '\\''show advanced options'\\'',1; RECONFIGURE;\"); echo \"DONE\";'"
+        },
+        {
+          "why": "Mask a lab credential",
+          "find": "net user backupsvc S3rvice!2026 /add\nnet localgroup administrators backupsvc /add",
+          "replace": "net user backupsvc [redacted] /add\nnet localgroup administrators backupsvc /add"
+        },
+        {
+          "why": "Mask a lab credential",
+          "find": "2026-05-25 08:40:10.7549272 \"C:\\WINDOWS\\system32\\cmd.exe\" /c net user backupsvc S3rvice!2026 /add\n[REMOVED]",
+          "replace": "2026-05-25 08:40:10.7549272 \"C:\\WINDOWS\\system32\\cmd.exe\" /c net user backupsvc [redacted] /add\n[REMOVED]"
+        },
+        {
+          "why": "Mask a lab credential",
+          "find": "2026-05-25 08:40:10.7549272 \"C:\\WINDOWS\\system32\\cmd.exe\" /c net user backupsvc S3rvice!2026 /add",
+          "replace": "2026-05-25 08:40:10.7549272 \"C:\\WINDOWS\\system32\\cmd.exe\" /c net user backupsvc [redacted] /add"
+        },
+        {
+          "why": "Mask a lab credential",
+          "find": "net use \\\\\\\\\\\\\\\\DESKTOP-BAH7OUO\\\\IPC$ /user:HDFLAB\\\\dbadmin \\\"Dbhspace1!\\\"\nnet use \\\\\\\\\\\\\\\\DESKTOP-BAH7OUO\\\\IPC$ /user:HDFLAB\\\\dbadmin \\\"Dbhspace1!\\\"",
+          "replace": "net use \\\\\\\\\\\\\\\\DESKTOP-BAH7OUO\\\\IPC$ /user:HDFLAB\\\\dbadmin \\\"[redacted]\\\"\nnet use \\\\\\\\\\\\\\\\DESKTOP-BAH7OUO\\\\IPC$ /user:HDFLAB\\\\dbadmin \\\"[redacted]\\\""
+        },
+        {
+          "why": "Mask a lab credential",
+          "find": "2026-05-26 10:10:43.4555379 \"C:\\WINDOWS\\system32\\cmd.exe\" /c net use \\\\\\\\DESKTOP-BAH7OUO\\IPC$ /user:HDFLAB\\dbadmin \"Dbhspace1!\"",
+          "replace": "2026-05-26 10:10:43.4555379 \"C:\\WINDOWS\\system32\\cmd.exe\" /c net use \\\\\\\\DESKTOP-BAH7OUO\\IPC$ /user:HDFLAB\\dbadmin \"[redacted]\""
+        },
+        {
+          "why": "Mask a lab credential",
+          "find": "2026-05-26 10:32:24.8142307 \"C:\\WINDOWS\\system32\\cmd.exe\" /c net use \\\\\\\\DESKTOP-BAH7OUO\\IPC$ /user:HDFLAB\\dbadmin \"Dbhspace1!\"",
+          "replace": "2026-05-26 10:32:24.8142307 \"C:\\WINDOWS\\system32\\cmd.exe\" /c net use \\\\\\\\DESKTOP-BAH7OUO\\IPC$ /user:HDFLAB\\dbadmin \"[redacted]\""
+        },
+        {
+          "why": "Mask a lab credential",
+          "find": "net use \\\\\\\\\\\\\\\\DESKTOP-BAH7OUO\\\\SharedDocs /user:HDFLAB\\\\john.doe \\\"John1283!@#\\\"",
+          "replace": "net use \\\\\\\\\\\\\\\\DESKTOP-BAH7OUO\\\\SharedDocs /user:HDFLAB\\\\john.doe \\\"[redacted]\\\""
+        },
+        {
+          "why": "Mask a lab credential",
+          "find": "net use \\\\\\\\\\\\\\\\DESKTOP-BAH7OUO\\\\C$ /user:HDFLAB\\\\john.doe \\\"John1283!@#\\\"",
+          "replace": "net use \\\\\\\\\\\\\\\\DESKTOP-BAH7OUO\\\\C$ /user:HDFLAB\\\\john.doe \\\"[redacted]\\\""
+        },
+        {
+          "why": "Mask a lab credential",
+          "find": "net use Z: \\\\\\\\DESKTOP-BAH7OUO\\\\Users /user:HDFLAB\\\\john.doe \\\"John1283!@#\\\"",
+          "replace": "net use Z: \\\\\\\\DESKTOP-BAH7OUO\\\\Users /user:HDFLAB\\\\john.doe \\\"[redacted]\\\""
+        },
+        {
+          "why": "Mask a lab credential",
+          "find": "2026-05-26 11:24:20.0239004 \"C:\\WINDOWS\\system32\\cmd.exe\" /c net use Z: \\\\DESKTOP-BAH7OUO\\Users /user:HDFLAB\\john.doe \"John1283!@#\"\n2026-05-26 11:24:30.2072564 \"C:\\WINDOWS\\system32\\cmd.exe\" /c dir Z:",
+          "replace": "2026-05-26 11:24:20.0239004 \"C:\\WINDOWS\\system32\\cmd.exe\" /c net use Z: \\\\DESKTOP-BAH7OUO\\Users /user:HDFLAB\\john.doe \"[redacted]\"\n2026-05-26 11:24:30.2072564 \"C:\\WINDOWS\\system32\\cmd.exe\" /c dir Z:"
+        },
+        {
+          "why": "Mask a lab credential",
+          "find": "john.doe, John1283!@#",
+          "replace": "john.doe, [redacted]"
+        },
+        {
+          "why": "Mask a lab credential",
+          "find": "2026-05-26 11:24:20.0239004 \"C:\\WINDOWS\\system32\\cmd.exe\" /c net use Z: \\\\DESKTOP-BAH7OUO\\Users /user:HDFLAB\\john.doe \"John1283!@#\"\n```",
+          "replace": "2026-05-26 11:24:20.0239004 \"C:\\WINDOWS\\system32\\cmd.exe\" /c net use Z: \\\\DESKTOP-BAH7OUO\\Users /user:HDFLAB\\john.doe \"[redacted]\"\n```"
+        },
+        {
+          "why": "Mask a lab credential",
+          "find": "2026-05-26 11:13:43.1320605 \"C:\\WINDOWS\\system32\\cmd.exe\" /c net use \\\\\\\\DESKTOP-BAH7OUO\\SharedDocs /user:HDFLAB\\john.doe \"John1283!@#\"",
+          "replace": "2026-05-26 11:13:43.1320605 \"C:\\WINDOWS\\system32\\cmd.exe\" /c net use \\\\\\\\DESKTOP-BAH7OUO\\SharedDocs /user:HDFLAB\\john.doe \"[redacted]\""
+        },
+        {
+          "why": "Mask a lab credential",
+          "find": "2026-05-26 11:15:31.2845371 \"C:\\WINDOWS\\system32\\cmd.exe\" /c net use \\\\\\\\DESKTOP-BAH7OUO\\C$ /user:HDFLAB\\john.doe \"John1283!@#\"",
+          "replace": "2026-05-26 11:15:31.2845371 \"C:\\WINDOWS\\system32\\cmd.exe\" /c net use \\\\\\\\DESKTOP-BAH7OUO\\C$ /user:HDFLAB\\john.doe \"[redacted]\""
+        },
+        {
+          "why": "Mask a lab credential",
+          "find": "2026-05-26 11:24:20.0239004 \"C:\\WINDOWS\\system32\\cmd.exe\" /c net use Z: \\\\DESKTOP-BAH7OUO\\Users /user:HDFLAB\\john.doe \"John1283!@#\"",
+          "replace": "2026-05-26 11:24:20.0239004 \"C:\\WINDOWS\\system32\\cmd.exe\" /c net use Z: \\\\DESKTOP-BAH7OUO\\Users /user:HDFLAB\\john.doe \"[redacted]\""
+        },
+        {
+          "why": "Mask a lab credential",
+          "find": "JohnDoe, JD@HDFL.com, d8jmf981",
+          "replace": "JohnDoe, JD@HDFL.com, [redacted]"
+        },
+        {
+          "why": "Mask a dummy phone number (it could belong to a real person)",
+          "find": "Phone: (770)932-9653",
+          "replace": "Phone: [redacted]"
+        },
+        {
+          "why": "Mask a dummy phone number (it could belong to a real person)",
+          "find": "- 010-4821-7745",
+          "replace": "- [redacted]"
+        }
+      ]
+    },
+    {
       "slug": "notepad-memory",
       "source": "Memory Forensics/Post 2 - Notepad contents.md",
       "edits": [

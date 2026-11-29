@@ -99,7 +99,7 @@
             <h3><a href="projects/ad-intrusion.html" class="title-link">AD Intrusion Lab &amp; Cross-Host Reconstruction</a></h3>
             <p class="card-summary">Built an Active Directory/Linux intrusion lab with simulated traffic; after a teammate ran the attack, reconstructed the 3-host chain from raw disk images and journals.</p>
             <div class="tag-list"><span>Active Directory</span><span>NTFS Journals</span><span>TSK</span><span>EVTX</span></div>
-            <div class="card-footer split-footer"><a href="projects/ad-intrusion.html" class="card-link">Details →</a><a href="https://github.com/DeceptiveRat/Study_Blog/blob/main/File%20System%20Forensics/Post%202%20-%20attacking%20AD%20environment.md" target="_blank" rel="noopener noreferrer" class="repo-link">write-up ↗</a></div>
+            <div class="card-footer split-footer"><a href="projects/ad-intrusion.html" class="card-link">Details →</a><a href="writing/ad-intrusion-lab.html" class="repo-link">write-up →</a></div>
           </article><article class="project-card" data-categories="forensics systems">
             <div class="card-top"><span class="card-domain">FILE SYSTEMS</span><span class="status-badge mixed">public + BoB</span></div>
             <h3><a href="projects/filesystems.html" class="title-link">Filesystem Parsers, Carving &amp; Anti-Forensics</a></h3>
@@ -123,7 +123,11 @@
 
       <section id="writing" class="section">
         <div class="section-header"><span class="section-code">03 / WRITING</span><h2>Technical Write-ups</h2></div>
-        <ul class="writing-list"><li class="writing-item" data-categories="memory-forensics">
+        <ul class="writing-list"><li class="writing-item" data-categories="incident-response">
+            <div class="writing-top"><span class="card-domain">INCIDENT RESPONSE</span><span class="post-lang">EN</span><time class="post-date" datetime="2026-07-25">2026.07.25</time><span class="read-time" data-minutes="11">11 min read</span></div>
+            <a class="writing-link" href="writing/ad-intrusion-lab.html">Building an AD intrusion lab, then reconstructing the attack →</a>
+            <p class="writing-desc">Built the web server and user PC for an Active Directory scenario; after a teammate attacked it, traced SQL injection, xp_cmdshell, credential dumps and exfiltration across three disk images.</p>
+          </li><li class="writing-item" data-categories="memory-forensics">
             <div class="writing-top"><span class="card-domain">MEMORY FORENSICS</span><span class="post-lang">EN</span><time class="post-date" datetime="2026-04-24">2026.04.24</time><span class="read-time" data-minutes="6">6 min read</span></div>
             <a class="writing-link" href="writing/notepad-memory.html">Recovering unsaved Notepad text from Windows memory →</a>
             <p class="writing-desc">Reverse-engineering how Notepad keeps text in the heap, and turning the finding into a Volatility 3 plugin.</p>
@@ -135,12 +139,8 @@
             <div class="writing-top"><span class="card-domain">MEMORY FORENSICS</span><span class="post-lang">EN</span><time class="post-date" datetime="2026-05-05">2026.05.05</time><span class="read-time" data-minutes="6">6 min read</span></div>
             <a class="writing-link" href="writing/kakaotalk-credentials-memory.html">Recovering KakaoTalk PC login credentials from memory →</a>
             <p class="writing-desc">Tracking how long the email, password, and phone number survive in memory across controlled dumps, and building a YARA-based Volatility 3 plugin.</p>
-          </li><li class="writing-item" data-categories="memory-forensics">
-            <div class="writing-top"><span class="card-domain">MEMORY FORENSICS</span><span class="post-lang">EN</span><time class="post-date" datetime="2026-04-08">2026.04.08</time><span class="read-time" data-minutes="6">6 min read</span></div>
-            <a class="writing-link" href="writing/keylogger-memory-triage.html">Analyzing my own downloader and keylogger in memory →</a>
-            <p class="writing-desc">Volatility 3 and Ghidra triage of a keyboard-hook keylogger, confirmed through multiple execution artifacts.</p>
           </li></ul>
-        <a class="all-writing-link" href="writing.html">All write-ups (7) →</a>
+        <a class="all-writing-link" href="writing.html">All write-ups (8) →</a>
       </section>
       <section id="capabilities" class="section">
         <div class="section-header"><span class="section-code">04 / CAPABILITIES</span><h2>Technical Stack</h2></div>

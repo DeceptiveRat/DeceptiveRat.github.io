@@ -99,7 +99,7 @@
             <h3><a href="projects/ad-intrusion.html" class="title-link">AD 침투 실습 환경 및 다중 호스트 재구성</a></h3>
             <p class="card-summary">모의 트래픽이 흐르는 Active Directory/Linux 침투 실습 환경을 구축하고, 팀원이 공격을 수행한 뒤 원본 디스크 이미지와 저널로 3개 호스트에 걸친 공격 흐름을 재구성했습니다.</p>
             <div class="tag-list"><span>Active Directory</span><span>NTFS 저널</span><span>TSK</span><span>EVTX</span></div>
-            <div class="card-footer split-footer"><a href="projects/ad-intrusion.html" class="card-link">자세히 →</a><a href="https://github.com/DeceptiveRat/Study_Blog/blob/main/File%20System%20Forensics/Post%202%20-%20attacking%20AD%20environment.md" target="_blank" rel="noopener noreferrer" class="repo-link">분석 글 ↗</a></div>
+            <div class="card-footer split-footer"><a href="projects/ad-intrusion.html" class="card-link">자세히 →</a><a href="writing/ad-intrusion-lab.html" class="repo-link">분석 글 →</a></div>
           </article><article class="project-card" data-categories="forensics systems">
             <div class="card-top"><span class="card-domain">파일 시스템</span><span class="status-badge mixed">공개 + BoB</span></div>
             <h3><a href="projects/filesystems.html" class="title-link">파일 시스템 파서, 카빙 및 안티 포렌식</a></h3>
@@ -123,7 +123,11 @@
 
       <section id="writing" class="section">
         <div class="section-header"><span class="section-code">03 / 글</span><h2>기술 글</h2></div>
-        <ul class="writing-list"><li class="writing-item" data-categories="memory-forensics">
+        <ul class="writing-list"><li class="writing-item" data-categories="incident-response">
+            <div class="writing-top"><span class="card-domain">침해 대응</span><span class="post-lang">영문</span><time class="post-date" datetime="2026-07-25">2026.07.25</time><span class="read-time" data-minutes="11">읽는 데 11분</span></div>
+            <a class="writing-link" href="writing/ad-intrusion-lab.html">AD 침투 실습 환경을 만들고 공격을 재구성하기 →</a>
+            <p class="writing-desc">Active Directory 시나리오의 웹 서버와 사용자 PC를 만들고, 팀원이 공격한 뒤 SQL 인젝션, xp_cmdshell, 자격 증명 덤프, 유출 흔적을 디스크 이미지 3개에서 추적한 과정.</p>
+          </li><li class="writing-item" data-categories="memory-forensics">
             <div class="writing-top"><span class="card-domain">메모리 포렌식</span><span class="post-lang">영문</span><time class="post-date" datetime="2026-04-24">2026.04.24</time><span class="read-time" data-minutes="6">읽는 데 6분</span></div>
             <a class="writing-link" href="writing/notepad-memory.html">Windows 메모리에서 저장되지 않은 메모장 텍스트 복구 →</a>
             <p class="writing-desc">메모장이 텍스트를 힙에 보관하는 방식을 리버스 엔지니어링하고, 그 결과를 Volatility 3 플러그인으로 만든 과정.</p>
@@ -135,12 +139,8 @@
             <div class="writing-top"><span class="card-domain">메모리 포렌식</span><span class="post-lang">영문</span><time class="post-date" datetime="2026-05-05">2026.05.05</time><span class="read-time" data-minutes="6">읽는 데 6분</span></div>
             <a class="writing-link" href="writing/kakaotalk-credentials-memory.html">메모리에서 카카오톡 PC 로그인 정보 복구 →</a>
             <p class="writing-desc">통제된 덤프로 이메일·비밀번호·전화번호가 메모리에 얼마나 남는지 추적하고, YARA 기반 Volatility 3 플러그인을 만든 과정.</p>
-          </li><li class="writing-item" data-categories="memory-forensics">
-            <div class="writing-top"><span class="card-domain">메모리 포렌식</span><span class="post-lang">영문</span><time class="post-date" datetime="2026-04-08">2026.04.08</time><span class="read-time" data-minutes="6">읽는 데 6분</span></div>
-            <a class="writing-link" href="writing/keylogger-memory-triage.html">직접 만든 다운로더와 키로거를 메모리에서 분석하기 →</a>
-            <p class="writing-desc">키보드 훅 키로거를 Volatility 3와 Ghidra로 분석하고, 여러 실행 흔적으로 교차 확인한 과정.</p>
           </li></ul>
-        <a class="all-writing-link" href="writing.html">전체 글 보기 (7) →</a>
+        <a class="all-writing-link" href="writing.html">전체 글 보기 (8) →</a>
       </section>
       <section id="capabilities" class="section">
         <div class="section-header"><span class="section-code">04 / 역량</span><h2>기술 스택</h2></div>

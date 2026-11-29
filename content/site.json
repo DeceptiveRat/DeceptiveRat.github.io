@@ -1044,7 +1044,7 @@
           "en": "write-up",
           "ko": "분석 글"
         },
-        "url": "https://github.com/DeceptiveRat/Study_Blog/blob/main/File%20System%20Forensics/Post%202%20-%20attacking%20AD%20environment.md"
+        "post": "ad-intrusion-lab"
       },
       "meta": [
         {
@@ -1149,10 +1149,10 @@
       "links": [
         {
           "label": {
-            "en": "GitHub: Study_Blog (File System Post 2)",
-            "ko": "GitHub: Study_Blog (파일 시스템 글 2)"
+            "en": "Post: AD intrusion lab",
+            "ko": "글: AD 침투 실습"
           },
-          "url": "https://github.com/DeceptiveRat/Study_Blog/blob/main/File%20System%20Forensics/Post%202%20-%20attacking%20AD%20environment.md"
+          "post": "ad-intrusion-lab"
         }
       ],
       "image": {
@@ -1650,6 +1650,24 @@
     }
   ],
   "writing": [
+    {
+      "topic": {
+        "en": "INCIDENT RESPONSE",
+        "ko": "침해 대응"
+      },
+      "postLang": "en",
+      "title": {
+        "en": "Building an AD intrusion lab, then reconstructing the attack",
+        "ko": "AD 침투 실습 환경을 만들고 공격을 재구성하기"
+      },
+      "desc": {
+        "en": "Built the web server and user PC for an Active Directory scenario; after a teammate attacked it, traced SQL injection, xp_cmdshell, credential dumps and exfiltration across three disk images.",
+        "ko": "Active Directory 시나리오의 웹 서버와 사용자 PC를 만들고, 팀원이 공격한 뒤 SQL 인젝션, xp_cmdshell, 자격 증명 덤프, 유출 흔적을 디스크 이미지 3개에서 추적한 과정."
+      },
+      "url": "https://github.com/DeceptiveRat/Study_Blog/blob/main/File%20System%20Forensics/Post%202%20-%20attacking%20AD%20environment.md",
+      "slug": "ad-intrusion-lab",
+      "date": "2026-07-25"
+    },
     {
       "topic": {
         "en": "MEMORY FORENSICS",

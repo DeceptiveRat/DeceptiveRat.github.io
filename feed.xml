@@ -4,8 +4,15 @@
   <id>https://deceptiverat.github.io/</id>
   <link rel="alternate" href="https://deceptiverat.github.io/"/>
   <link rel="self" href="https://deceptiverat.github.io/feed.xml"/>
-  <updated>2026-05-26T00:00:00Z</updated>
+  <updated>2026-07-25T00:00:00Z</updated>
   <author><name>Seungsu Kim</name></author>
+  <entry>
+    <title>Building an AD intrusion lab, then reconstructing the attack</title>
+    <link rel="alternate" href="https://deceptiverat.github.io/writing/ad-intrusion-lab.html"/>
+    <id>https://deceptiverat.github.io/writing/ad-intrusion-lab.html</id>
+    <updated>2026-07-25T00:00:00Z</updated>
+    <summary>Built the web server and user PC for an Active Directory scenario; after a teammate attacked it, traced SQL injection, xp_cmdshell, credential dumps and exfiltration across three disk images.</summary>
+  </entry>
   <entry>
     <title>What is digital forensics? (in Korean)</title>
     <link rel="alternate" href="https://deceptiverat.github.io/writing/digital-forensics-intro.html"/>

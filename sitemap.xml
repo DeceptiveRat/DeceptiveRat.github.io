@@ -109,6 +109,18 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://deceptiverat.github.io/projects/net-soc.html"/>
   </url>
   <url>
+    <loc>https://deceptiverat.github.io/writing/ad-intrusion-lab.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://deceptiverat.github.io/writing/ad-intrusion-lab.html"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://deceptiverat.github.io/ko/writing/ad-intrusion-lab.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://deceptiverat.github.io/writing/ad-intrusion-lab.html"/>
+  </url>
+  <url>
+    <loc>https://deceptiverat.github.io/ko/writing/ad-intrusion-lab.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://deceptiverat.github.io/writing/ad-intrusion-lab.html"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://deceptiverat.github.io/ko/writing/ad-intrusion-lab.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://deceptiverat.github.io/writing/ad-intrusion-lab.html"/>
+  </url>
+  <url>
     <loc>https://deceptiverat.github.io/writing/notepad-memory.html</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://deceptiverat.github.io/writing/notepad-memory.html"/>
     <xhtml:link rel="alternate" hreflang="ko" href="https://deceptiverat.github.io/ko/writing/notepad-memory.html"/>
