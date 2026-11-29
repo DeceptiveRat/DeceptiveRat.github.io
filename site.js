@@ -20,6 +20,23 @@
 
   var filterButtons = document.querySelectorAll(".filter-btn");
   var projectCards = document.querySelectorAll(".project-card");
+  var projectGrids = document.querySelectorAll(".projects-grid");
+
+  // Two-column grids: hide a grid with no visible cards, and let an odd
+  // last visible card span the whole row so no card sits alone.
+  function layoutGrids() {
+    projectGrids.forEach(function (grid) {
+      var visible = [];
+      Array.prototype.forEach.call(grid.children, function (card) {
+        card.classList.remove("span-full");
+        if (!card.hidden) visible.push(card);
+      });
+      grid.hidden = visible.length === 0;
+      if (visible.length % 2 === 1) visible[visible.length - 1].classList.add("span-full");
+    });
+  }
+  layoutGrids();
+
   filterButtons.forEach(function (btn) {
     btn.addEventListener("click", function () {
       var filter = btn.dataset.filter;
@@ -32,6 +49,7 @@
         var cats = (card.dataset.categories || "").split(" ");
         card.hidden = !(filter === "all" || cats.indexOf(filter) !== -1);
       });
+      layoutGrids();
     });
   });
 

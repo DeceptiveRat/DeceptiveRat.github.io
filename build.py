@@ -261,6 +261,8 @@ def _validate_site(raw):
         "email_user": _string(_req(email, "user", f"{p}.email"), f"{p}.email.user"),
         "email_domain": _string(_req(email, "domain", f"{p}.email"), f"{p}.email.domain"),
         "intro": _optional_text(s, "intro", p),
+        "tagline": _optional_text(s, "tagline", p),
+        "highlights": [] if s.get("highlights") is None else _label_value_list(s["highlights"], f"{p}.highlights"),
     }
 
 
@@ -324,23 +326,27 @@ def _image_size(path, error_path):
     raise ContentError(error_path, "SVG needs width/height or a viewBox")
 
 
+def _image_file(name, error_path, images_root):
+    """A bare .png/.svg/.webp file name in content/images/, with its pixel size."""
+    if not isinstance(name, str) or not IMAGE_NAME_RE.match(name) or not (images_root / name).is_file():
+        raise ContentError(error_path, "must be a .png, .svg or .webp file name in content/images/")
+    width, height = _image_size(images_root / name, error_path)
+    return {"src": name, "path": images_root / name, "width": width, "height": height}
+
+
 def _validate_image(proj, p, images_root):
     if proj.get("image") is None:
         return None
     ip = f"{p}.image"
     img = _obj(proj["image"], ip)
-    src = _req(img, "src", ip)
-    if not isinstance(src, str) or not IMAGE_NAME_RE.match(src) or not (images_root / src).is_file():
-        raise ContentError(f"{ip}.src", "must be a .png or .svg file name in content/images/")
-    width, height = _image_size(images_root / src, f"{ip}.src")
-    return {
-        "src": src,
-        "path": images_root / src,
-        "alt": _text(_req(img, "alt", ip), f"{ip}.alt"),
-        "caption": _optional_text(img, "caption", ip),
-        "width": width,
-        "height": height,
-    }
+    image = _image_file(_req(img, "src", ip), f"{ip}.src", images_root)
+    thumb = img.get("thumb")
+    image.update(
+        alt=_text(_req(img, "alt", ip), f"{ip}.alt"),
+        caption=_optional_text(img, "caption", ip),
+        thumb=None if thumb is None else _image_file(thumb, f"{ip}.thumb", images_root),
+    )
+    return image
 
 
 def _featured(proj, p):
@@ -769,13 +775,26 @@ def render_index(content, lang, cv_exists):
         for i, sid in enumerate(SECTION_IDS)
     )
 
-    def section_header(i, extra=""):
-        inner = f'<span class="section-code">{esc(ui["codes"][i])}</span><h2>{esc(ui["titles"][i])}</h2>'
-        if extra:
-            return f'<div class="section-header section-header-row"><div>{inner}</div>{extra}</div>'
-        return f'<div class="section-header">{inner}</div>'
+    def section_header(i, extra="", heading=None, css="section-header"):
+        title = heading if heading is not None else f"<h2>{esc(ui['titles'][i])}</h2>"
+        return f'<div class="{css}"><span class="section-code">{esc(ui["codes"][i])}</span>{title}{extra}</div>'
 
     intro = f'<p class="intro">{ctx.t(site["intro"])}</p>' if site["intro"] else ""
+    if site["tagline"]:
+        profile_header = section_header(0, heading=f'<h2 class="hero-title">{ctx.t(site["tagline"])}</h2>', css="section-header hero-header")
+    else:
+        profile_header = section_header(0)
+    highlights = ""
+    if site["highlights"]:
+        highlights = (
+            '<ul class="highlights">'
+            + "".join(
+                f'<li class="highlight"><span class="highlight-value">{ctx.t(value)}</span>'
+                f'<span class="highlight-label">{ctx.t(label)}</span></li>'
+                for label, value in site["highlights"]
+            )
+            + "</ul>"
+        )
     profile_rows = []
     for row in content["profile"]:
         chips = " ".join(f"<code>{esc(chip)}</code>" for chip in row["chips"])
@@ -807,10 +826,10 @@ def render_index(content, lang, cv_exists):
             right = ""
         thumb = ""
         if proj["featured"] and proj["image"]:
-            img = proj["image"]
+            img = proj["image"]["thumb"] or proj["image"]
             thumb = (
-                f'<img class="card-thumb" src="{esc(ctx.href("images/" + img["src"]))}" alt="" '
-                f'width="{img["width"]}" height="{img["height"]}" loading="lazy" decoding="async" />'
+                f'<div class="card-media"><img class="card-thumb" src="{esc(ctx.href("images/" + img["src"]))}" alt="" '
+                f'width="{img["width"]}" height="{img["height"]}" loading="lazy" decoding="async" /></div>'
             )
         css = "project-card featured" if proj["featured"] else "project-card"
         return f"""<article class="{css}" data-categories="{esc(' '.join(proj['categories']))}">
@@ -889,9 +908,10 @@ def render_index(content, lang, cv_exists):
     </aside>
 
     <main class="content">
-      <section id="profile" class="section">
-        {section_header(0)}
+      <section id="profile" class="section{' hero' if site['tagline'] else ''}">
+        {profile_header}
         {intro}
+        {highlights}
         <dl class="spec-table">{''.join(profile_rows)}</dl>
       </section>
 
@@ -1197,10 +1217,14 @@ def build_site(content_file, out_dir) -> list[str]:
         path.write_text(text, encoding="utf-8")
         written.append(rel)
     for proj in content["projects"]:
-        if proj["image"]:
+        image = proj["image"]
+        if not image:
+            continue
+        shown = [image] + ([image["thumb"]] if proj["featured"] and image["thumb"] else [])
+        for item in shown:
             (out_dir / "images").mkdir(parents=True, exist_ok=True)
-            shutil.copy2(proj["image"]["path"], out_dir / "images" / proj["image"]["src"])
-            written.append(f"images/{proj['image']['src']}")
+            shutil.copy2(item["path"], out_dir / "images" / item["src"])
+            written.append(f"images/{item['src']}")
     for post in content["writing"]:
         if not post["slug"]:
             continue

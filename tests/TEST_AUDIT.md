@@ -1,6 +1,6 @@
 # Test audit: tests/test_build.py and tests/test_import_posts.py
 
-Targets: `build.py` (`build_site`, `build_sitemap`, `ContentError`) and `import_posts.py` (`import_posts`, `PostImportError`, `make_webp_converter`). 141 test cases from 62 test functions, all passing.
+Targets: `build.py` (`build_site`, `build_sitemap`, `ContentError`) and `import_posts.py` (`import_posts`, `PostImportError`, `make_webp_converter`). 178 test cases from 69 test functions, all passing.
 
 ## Self-Audit Checklist
 
@@ -16,7 +16,7 @@ Not applied, and why:
 
 ## Sabotage Map
 
-Twenty-four of these were confirmed by planting the bug in a scratch copy and watching the suite fail; they are marked [verified].
+Thirty of these were confirmed by planting the bug in a scratch copy and watching the suite fail; they are marked [verified].
 
 | Test | Shortcut or bug it catches |
 |---|---|
@@ -71,6 +71,14 @@ Twenty-four of these were confirmed by planting the bug in a scratch copy and wa
 | `test_asset_links_carry_a_content_version` | Stylesheet or script linked without a content version, so browsers can pair new HTML with an old cached file. [verified] |
 | `test_changing_the_stylesheet_changes_its_version` | A version that does not change when the file changes (for example a fixed string or a timestamp of the build). |
 | `test_missing_assets_are_linked_without_a_version` | A broken "?v=" link when the file is absent. |
+| `test_tagline_becomes_the_profile_heading` | The tagline missing from the heading, shown in the wrong language, inserted as raw HTML, or replacing the default title when no tagline is set. [verified for raw HTML and an ignored tagline] |
+| `test_highlights_render_in_order_inside_the_profile_section` | Highlights reordered, value and label swapped, English labels on the Korean page, or tiles placed outside the profile section. [verified for swapped fields and English-only labels] |
+| `test_no_highlight_list_without_highlights` | An empty highlight list, or stray tiles, rendered when no highlights are set. |
+| `test_bad_taglines_and_highlights_are_rejected_with_their_path` | Blank, control-character, half-translated or wrongly shaped taglines and highlights accepted, an empty highlight list accepted, or the wrong field reported. [verified for an empty list] |
+| `test_one_malformed_highlight_fails_the_build_and_leaves_the_site_untouched` | Skipping a bad highlight silently, or writing pages before validation finishes. |
+| `test_tagline_and_highlight_text_round_trip` (Hypothesis) | Escaping or whitespace handling that corrupts arbitrary Unicode in the headline or the tiles. [verified for swapped fields and an ignored tagline] |
+| `test_featured_card_shows_the_thumbnail_and_the_project_page_keeps_the_full_image` | The card showing the full image instead of its thumbnail (or the project page showing the thumbnail), the thumbnail's size taken from the full image, or thumbnails copied that no card shows. [verified for an ignored thumbnail and an always-copied thumbnail] |
+| `test_bad_thumbnails_are_rejected` | Missing, unsupported, fake or path-escaping thumbnail names accepted. [verified for path escaping] |
 
 ## Sabotage Map: tests/test_import_posts.py
 

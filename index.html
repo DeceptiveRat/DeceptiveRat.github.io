@@ -22,8 +22,8 @@
   <meta property="og:site_name" content="DeceptiveRat" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-  <link rel="stylesheet" href="style.css?v=36a158a79b" />
-  <script src="site.js?v=60fe9a622a" defer></script>
+  <link rel="stylesheet" href="style.css?v=a347d8fef9" />
+  <script src="site.js?v=6359704d76" defer></script>
 </head>
 <body>
   <div class="layout">
@@ -57,40 +57,41 @@
     </aside>
 
     <main class="content">
-      <section id="profile" class="section">
-        <div class="section-header"><span class="section-code">01 / PROFILE</span><h2>Technical Scope</h2></div>
+      <section id="profile" class="section hero">
+        <div class="section-header hero-header"><span class="section-code">01 / PROFILE</span><h2 class="hero-title">From raw disk bytes to provenance graphs: forensic tooling for file systems, memory, and AI agents.</h2></div>
         <p class="intro">I&#x27;m a digital forensics engineer in the BoB 15th Digital Forensics track and a researcher at the HSPACE Digital Forensics Lab. I verify artifacts from the byte level up, across NTFS, EXT4, XFS and Windows memory, and build my own tools when existing ones fall short.</p>
-        <dl class="spec-table"><div class="spec-row"><dt>Focus</dt><dd>File System &amp; Memory Forensics, Incident Reconstruction, Malware Analysis, AI Agent Forensics &amp; Security</dd></div><div class="spec-row"><dt>Awards</dt><dd>1st place, AI-agent DFIR CTF &quot;Ralphton&quot; (BoB 15th, 2026) · Project MVP, Pay1oad (2025)</dd></div><div class="spec-row"><dt>Artifacts</dt><dd><code>$MFT</code> <code>$UsnJrnl</code> <code>$LogFile</code> <code>EXT4</code> <code>XFS</code> <code>FAT32</code> <code>EVTX</code> <code>Prefetch</code> <code>Amcache</code> <code>Shimcache</code> <code>BAM</code> <code>SRUM</code> <code>Registry</code> <code>SQLite/Protobuf</code></dd></div><div class="spec-row"><dt>Code</dt><dd><code>C</code> <code>Python</code> <code>PowerShell</code> <code>Bash</code> <code>x86/x64 ASM</code> <code>Neo4j/Cypher</code> <code>Docker</code></dd></div><div class="spec-row"><dt>Testing</dt><dd><code>pytest</code> <code>Hypothesis</code> mutation testing, cross-artifact verification</dd></div><div class="spec-row"><dt>Languages</dt><dd>Korean (Native) · English (Fluent) · German (Conversational)</dd></div></dl>
+        <ul class="highlights"><li class="highlight"><span class="highlight-value">1st</span><span class="highlight-label">AI-agent DFIR CTF &quot;Ralphton&quot; at BoB 15th, out of 4 teams</span></li><li class="highlight"><span class="highlight-value">PM</span><span class="highlight-label">and lead engineer of the 4-person AISI team</span></li><li class="highlight"><span class="highlight-value">4</span><span class="highlight-label">file systems parsed at the byte level: NTFS, EXT4, XFS, FAT32</span></li><li class="highlight"><span class="highlight-value">2,300+</span><span class="highlight-label">automated tests in agent-board and Antigravity-Rewinder</span></li></ul>
+        <dl class="spec-table"><div class="spec-row"><dt>Focus</dt><dd>File System &amp; Memory Forensics, Incident Reconstruction, Malware Analysis, AI Agent Forensics &amp; Security</dd></div><div class="spec-row"><dt>Awards</dt><dd>1st place, AI-agent DFIR CTF &quot;Ralphton&quot; (BoB 15th, 2026) · Project MVP, Pay1oad (2025)</dd></div><div class="spec-row"><dt>Testing</dt><dd><code>pytest</code> <code>Hypothesis</code> mutation testing, cross-artifact verification</dd></div><div class="spec-row"><dt>Languages</dt><dd>Korean (Native) · English (Fluent) · German (Conversational)</dd></div></dl>
       </section>
 
       <section id="projects" class="section">
-        <div class="section-header section-header-row"><div><span class="section-code">02 / PROJECTS</span><h2>Research &amp; Engineering</h2></div><div class="filter-bar js-only" role="group" aria-label="Filter projects"><button class="filter-btn active" type="button" data-filter="all" aria-pressed="true">all</button><button class="filter-btn" type="button" data-filter="forensics" aria-pressed="false">forensics</button><button class="filter-btn" type="button" data-filter="ai-agents" aria-pressed="false">ai-agents</button><button class="filter-btn" type="button" data-filter="malware" aria-pressed="false">malware/re</button><button class="filter-btn" type="button" data-filter="systems" aria-pressed="false">systems</button></div></div>
+        <div class="section-header"><span class="section-code">02 / PROJECTS</span><h2>Research &amp; Engineering</h2><div class="filter-bar js-only" role="group" aria-label="Filter projects"><button class="filter-btn active" type="button" data-filter="all" aria-pressed="true">all</button><button class="filter-btn" type="button" data-filter="forensics" aria-pressed="false">forensics</button><button class="filter-btn" type="button" data-filter="ai-agents" aria-pressed="false">ai-agents</button><button class="filter-btn" type="button" data-filter="malware" aria-pressed="false">malware/re</button><button class="filter-btn" type="button" data-filter="systems" aria-pressed="false">systems</button></div></div>
         <div class="projects-grid featured-grid"><article class="project-card featured" data-categories="forensics ai-agents systems">
-            <img class="card-thumb" src="images/aisi-pipeline.webp" alt="" width="1600" height="747" loading="lazy" decoding="async" /><div class="card-top"><span class="card-domain">AI FORENSICS</span><span class="status-badge private">private</span></div>
+            <div class="card-media"><img class="card-thumb" src="images/aisi-pipeline-thumb.webp" alt="" width="1200" height="600" loading="lazy" decoding="async" /></div><div class="card-top"><span class="card-domain">AI FORENSICS</span><span class="status-badge private">private</span></div>
             <h3><a href="projects/aisi.html" class="title-link">AISI — AI Coding Agent Forensics</a></h3>
             <p class="card-summary">AISI (AI Scene Investigation): tamper-detecting parsers, Neo4j provenance graphs, Windows OS artifact correlation, and LLM data masking across four coding agents.</p>
             <div class="tag-list"><span>Python</span><span>Neo4j / MCP</span><span>Windows DFIR</span><span>DLP</span></div>
             <div class="card-footer split-footer"><a href="projects/aisi.html" class="card-link">Details →</a><span class="footer-note">BoB 15th PM</span></div>
+          </article><article class="project-card featured" data-categories="forensics ai-agents systems">
+            <div class="card-media"><img class="card-thumb" src="images/antigravity-rewinder-session-thumb.webp" alt="" width="875" height="437" loading="lazy" decoding="async" /></div><div class="card-top"><span class="card-domain">AI FORENSICS</span><span class="status-badge public">public</span></div>
+            <h3><a href="projects/antigravity-rewinder.html" class="title-link">Antigravity-Rewinder</a></h3>
+            <p class="card-summary">Rewind and counterfactual intervention tool for local Google Antigravity sessions across SQLite Protobuf stores, transcripts, and subagents.</p>
+            <div class="tag-list"><span>Python</span><span>SQLite / Protobuf</span><span>curses TUI</span><span>1,048 tests</span></div>
+            <div class="card-footer split-footer"><a href="projects/antigravity-rewinder.html" class="card-link">Details →</a><a href="https://github.com/DeceptiveRat/Antigravity-Rewinder" target="_blank" rel="noopener noreferrer" class="repo-link">repo ↗</a></div>
           </article><article class="project-card featured" data-categories="ai-agents systems">
-            <img class="card-thumb" src="images/agent-board-architecture.webp" alt="" width="1600" height="853" loading="lazy" decoding="async" /><div class="card-top"><span class="card-domain">AI SECURITY</span><span class="status-badge private">private</span></div>
+            <div class="card-media"><img class="card-thumb" src="images/agent-board-architecture-thumb.webp" alt="" width="1200" height="600" loading="lazy" decoding="async" /></div><div class="card-top"><span class="card-domain">AI SECURITY</span><span class="status-badge private">private</span></div>
             <h3><a href="projects/agent-board.html" class="title-link">agent-board</a></h3>
             <p class="card-summary">Containerized multi-agent CTF framework with an evidence-gated findings board, allow-list egress proxy, and 181-bug mutation testing.</p>
             <div class="tag-list"><span>Python stdlib</span><span>Docker</span><span>Egress Proxy</span><span>1,273 tests</span></div>
             <div class="card-footer split-footer"><a href="projects/agent-board.html" class="card-link">Details →</a><span class="footer-note">private repo</span></div>
           </article><article class="project-card featured" data-categories="forensics malware">
-            <img class="card-thumb" src="images/notepad-vad-layout.webp" alt="" width="952" height="852" loading="lazy" decoding="async" /><div class="card-top"><span class="card-domain">MEMORY FORENSICS</span><span class="status-badge public">public</span></div>
+            <div class="card-media"><img class="card-thumb" src="images/notepad-vad-layout-thumb.webp" alt="" width="652" height="326" loading="lazy" decoding="async" /></div><div class="card-top"><span class="card-domain">MEMORY FORENSICS</span><span class="status-badge public">public</span></div>
             <h3><a href="projects/volatility-memory.html" class="title-link">Volatility 3 Plugins &amp; Heap Reverse Engineering</a></h3>
             <p class="card-summary">Custom Volatility 3 plugins recovering unsaved Notepad text/Ctrl+Z undo history and KakaoTalk PC credentials from NT heap structures.</p>
             <div class="tag-list"><span>Volatility 3</span><span>NT Heap / VAD</span><span>YARA</span><span>Ghidra</span></div>
             <div class="card-footer split-footer"><a href="projects/volatility-memory.html" class="card-link">Details →</a><a href="https://github.com/DeceptiveRat/Custom_Volatility_Utilities" target="_blank" rel="noopener noreferrer" class="repo-link">repo ↗</a></div>
           </article></div>
-        <div class="projects-grid"><article class="project-card" data-categories="forensics ai-agents systems">
-            <div class="card-top"><span class="card-domain">AI FORENSICS</span><span class="status-badge public">public</span></div>
-            <h3><a href="projects/antigravity-rewinder.html" class="title-link">Antigravity-Rewinder</a></h3>
-            <p class="card-summary">Rewind and counterfactual intervention tool for local Google Antigravity sessions across SQLite Protobuf stores, transcripts, and subagents.</p>
-            <div class="tag-list"><span>Python</span><span>SQLite / Protobuf</span><span>curses TUI</span><span>1,048 tests</span></div>
-            <div class="card-footer split-footer"><a href="projects/antigravity-rewinder.html" class="card-link">Details →</a><a href="https://github.com/DeceptiveRat/Antigravity-Rewinder" target="_blank" rel="noopener noreferrer" class="repo-link">repo ↗</a></div>
-          </article><article class="project-card" data-categories="forensics">
+        <div class="projects-grid"><article class="project-card" data-categories="forensics">
             <div class="card-top"><span class="card-domain">INCIDENT RESPONSE</span><span class="status-badge public">public</span></div>
             <h3><a href="projects/ad-intrusion.html" class="title-link">AD Intrusion Lab &amp; Cross-Host Reconstruction</a></h3>
             <p class="card-summary">Built an Active Directory/Linux intrusion lab with simulated traffic; after a teammate ran the attack, reconstructed the 3-host chain from raw disk images and journals.</p>

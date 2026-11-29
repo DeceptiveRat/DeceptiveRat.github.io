@@ -32,13 +32,18 @@ A Writing entry with a `slug` is published as a page from `content/posts/<slug>/
 ### Projects
 
 - Project links and card links can point at a post instead of a URL: `{"label": ..., "post": "<slug>"}`.
-- `"featured": true` shows a project in the wide row at the top of the Projects section, with its image as a thumbnail.
+- `"featured": true` puts a project in the featured grid at the top of the Projects section, with its image as a thumbnail. Keep the number of featured projects even: the grid has two columns, and an odd last card stretches across the row.
 - Project images: add `"image": {"src": "<file>.webp", "alt": ..., "caption": ...}` and put the file in `content/images/` (PNG, SVG or WebP). Diagrams are drawn as SVG in `content/diagrams/`; render one with `inkscape content/diagrams/<name>.svg --export-type=png --export-width=1600 --export-filename=/tmp/<name>.png`, then convert it with `magick /tmp/<name>.png -define webp:lossless=true content/images/<name>.webp`.
+- Card thumbnails: add `"thumb": "<file>-thumb.webp"` to `image` to show a 2:1 crop on the featured card instead of the full image; the project page keeps the full image. The current thumbnails were cut from the full images, then converted to WebP as above:
+  - diagrams: `inkscape content/diagrams/<name>.svg --export-type=png --export-area=<x0>:<y0>:<x1>:<y1> --export-width=1200 --export-filename=/tmp/<name>-thumb.png` (AISI: `296:28:896:328`, with the diagram's title line removed first; agent-board: `330:70:1170:490`);
+  - screenshots: `magick content/images/<name>.webp -crop <w>x<h>+<x>+<y> +repage /tmp/<name>-thumb.png` (Antigravity-Rewinder: `875x437+0+0`; Notepad VAD layout: `652x326+300+30`).
 
 ### Optional extras
 
 - **CV:** put a PDF at `cv.pdf` in the repository root and rebuild. A CV button appears in the sidebar only while that file exists.
-- **Introduction:** `site.intro` in `content/site.json` is the paragraph above the profile table.
+- **Headline:** `site.tagline` is the large headline at the top of the home page. Without it, the section keeps its plain title.
+- **Introduction:** `site.intro` in `content/site.json` is the paragraph under the headline.
+- **Highlights:** `site.highlights` is a list of `{"value": ..., "label": ...}` tiles shown under the introduction, for example `{"value": "1st", "label": "..."}`. Leave it out to show no tiles.
 - **Link preview image:** `og.png` is rendered from `content/og.svg` with `inkscape content/og.svg --export-type=png --export-filename=og.png`.
 
 Fonts (IBM Plex Sans, JetBrains Mono) are self-hosted under the SIL Open Font License; see `fonts/OFL-*.txt`.

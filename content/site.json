@@ -42,7 +42,47 @@
     "intro": {
       "en": "I'm a digital forensics engineer in the BoB 15th Digital Forensics track and a researcher at the HSPACE Digital Forensics Lab. I verify artifacts from the byte level up, across NTFS, EXT4, XFS and Windows memory, and build my own tools when existing ones fall short.",
       "ko": "BoB 15기 디지털 포렌식 트랙 교육생이자 HSPACE 디지털 포렌식 랩 연구원으로 활동하는 디지털 포렌식 엔지니어입니다. NTFS, EXT4, XFS, Windows 메모리 전반에서 아티팩트를 바이트 단위부터 검증하며, 기존 도구로 부족할 때는 직접 도구를 만듭니다."
-    }
+    },
+    "tagline": {
+      "en": "From raw disk bytes to provenance graphs: forensic tooling for file systems, memory, and AI agents.",
+      "ko": "디스크 원본 바이트에서 프로비넌스 그래프까지: 파일 시스템, 메모리, AI 에이전트를 위한 포렌식 도구."
+    },
+    "highlights": [
+      {
+        "value": {
+          "en": "1st",
+          "ko": "1위"
+        },
+        "label": {
+          "en": "AI-agent DFIR CTF \"Ralphton\" at BoB 15th, out of 4 teams",
+          "ko": "BoB 15기 AI 에이전트 DFIR CTF \"Ralphton\" (4개 팀 중)"
+        }
+      },
+      {
+        "value": "PM",
+        "label": {
+          "en": "and lead engineer of the 4-person AISI team",
+          "ko": "겸 리드 엔지니어, 4인 AISI 팀"
+        }
+      },
+      {
+        "value": {
+          "en": "4",
+          "ko": "4종"
+        },
+        "label": {
+          "en": "file systems parsed at the byte level: NTFS, EXT4, XFS, FAT32",
+          "ko": "바이트 단위로 직접 파싱한 파일 시스템: NTFS, EXT4, XFS, FAT32"
+        }
+      },
+      {
+        "value": "2,300+",
+        "label": {
+          "en": "automated tests in agent-board and Antigravity-Rewinder",
+          "ko": "agent-board와 Antigravity-Rewinder의 자동화 테스트"
+        }
+      }
+    ]
   },
   "filters": [
     {
@@ -94,43 +134,6 @@
         "en": "1st place, AI-agent DFIR CTF \"Ralphton\" (BoB 15th, 2026) · Project MVP, Pay1oad (2025)",
         "ko": "AI 에이전트 DFIR CTF \"Ralphton\" 1위 (BoB 15기, 2026) · Pay1oad 프로젝트 MVP (2025)"
       }
-    },
-    {
-      "label": {
-        "en": "Artifacts",
-        "ko": "아티팩트"
-      },
-      "chips": [
-        "$MFT",
-        "$UsnJrnl",
-        "$LogFile",
-        "EXT4",
-        "XFS",
-        "FAT32",
-        "EVTX",
-        "Prefetch",
-        "Amcache",
-        "Shimcache",
-        "BAM",
-        "SRUM",
-        "Registry",
-        "SQLite/Protobuf"
-      ]
-    },
-    {
-      "label": {
-        "en": "Code",
-        "ko": "코드"
-      },
-      "chips": [
-        "C",
-        "Python",
-        "PowerShell",
-        "Bash",
-        "x86/x64 ASM",
-        "Neo4j/Cypher",
-        "Docker"
-      ]
     },
     {
       "label": {
@@ -314,6 +317,7 @@
       "links": [],
       "image": {
         "src": "aisi-pipeline.webp",
+        "thumb": "aisi-pipeline-thumb.webp",
         "alt": {
           "en": "Diagram of the AISI pipeline: agent artifacts are parsed and verified, built into a provenance graph that Windows disk evidence confirms, and queried by an LLM analyst through a masking layer.",
           "ko": "AISI 파이프라인 구성도: 에이전트 아티팩트를 파싱·검증해 프로비넌스 그래프로 만들고, Windows 디스크 증거로 확인한 뒤, 마스킹 계층을 거쳐 LLM 분석가가 질의합니다."
@@ -485,6 +489,7 @@
       ],
       "image": {
         "src": "antigravity-rewinder-session.webp",
+        "thumb": "antigravity-rewinder-session-thumb.webp",
         "alt": {
           "en": "Terminal screenshot of a Google Antigravity CLI session that was rewound to just after a tool result and then resumed: the agent continues from the restored state.",
           "ko": "도구 결과 직후 시점으로 되감은 뒤 재개한 Google Antigravity CLI 세션의 터미널 화면: 에이전트가 복원된 상태에서 이어서 작업합니다."
@@ -493,7 +498,8 @@
           "en": "A session rewound to a tool result and resumed with the real agent.",
           "ko": "도구 결과 시점으로 되감은 세션을 실제 에이전트로 재개한 모습."
         }
-      }
+      },
+      "featured": true
     },
     {
       "id": "agent-board",
@@ -657,6 +663,7 @@
       "links": [],
       "image": {
         "src": "agent-board-architecture.webp",
+        "thumb": "agent-board-architecture-thumb.webp",
         "alt": {
           "en": "Architecture diagram: a host runner wakes agent containers on an internal Docker network; agents share findings through an evidence-gated board, and the only way out is an allow-list proxy to model APIs.",
           "ko": "아키텍처 구성도: 호스트 러너가 내부 Docker 네트워크의 에이전트 컨테이너를 깨우고, 에이전트는 증거로 검증되는 보드로 발견을 공유하며, 외부로 나가는 유일한 길은 모델 API만 허용하는 프록시입니다."
@@ -817,6 +824,7 @@
       ],
       "image": {
         "src": "notepad-vad-layout.webp",
+        "thumb": "notepad-vad-layout-thumb.webp",
         "alt": {
           "en": "Diagram of Notepad's memory layout: a private read-write VAD next to the StaticCache.dat font-cache mapping holds a pointer to the note's UTF-16 text in a heap VAD.",
           "ko": "메모장 메모리 구조도: StaticCache.dat 폰트 캐시 매핑 옆의 private 읽기·쓰기 VAD에 힙 VAD 안의 UTF-16 본문을 가리키는 포인터가 있습니다."

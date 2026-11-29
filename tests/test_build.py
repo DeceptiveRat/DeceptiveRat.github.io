@@ -1160,3 +1160,248 @@ def test_changing_the_stylesheet_changes_its_version(tmp_path):
 def test_missing_assets_are_linked_without_a_version(tmp_path):
     out = build_minimal(tmp_path)
     assert asset_links(out)["index.html"] == (["style.css"], ["site.js"])
+
+
+# ---------------------------------------------------------------------------
+# Hero and card thumbnails
+#
+# Specification:
+# - site.tagline (optional text) is the heading (h2) of the profile section on
+#   both home pages, in the page language. Without it, the heading stays the
+#   default section title ("Technical Scope" / "기술 범위").
+# - site.highlights (optional; when present, a non-empty list of
+#   {"value": text, "label": text}) is shown inside the profile section in
+#   content order, each item with its value and its label in the page language.
+#   Without it, no highlight list is rendered.
+# - Bad taglines and highlights fail at site.tagline / site.highlights[i].<key>,
+#   and nothing is written.
+# - A project image may name a "thumb" file in content/images/. A featured card
+#   shows the thumb, with the thumb's own width and height, instead of the full
+#   image; the project page always shows the full image. The thumb is copied to
+#   images/ only when a featured card shows it. Bad thumb names fail at
+#   projects[i].image.thumb.
+# ---------------------------------------------------------------------------
+
+MISSING = object()
+
+
+def has_class(el, name):
+    return name in el.attrs.get("class", "").split()
+
+
+def section_elements(page, section_id):
+    """Elements inside <section id=section_id>, up to the next section or the footer."""
+    (start,) = page.find("section", id=section_id)
+    ends = [el.order for el in page.elements if el.order > start.order and el.tag in ("section", "footer")]
+    return page.elements[start.order + 1 : ends[0] if ends else len(page.elements)]
+
+
+def highlight_items(page):
+    """For each highlight item in page order: (value texts, label texts)."""
+    items = [el for el in page.elements if el.tag == "li" and has_class(el, "highlight")]
+    pairs = []
+    for i, item in enumerate(items):
+        end = items[i + 1].order if i + 1 < len(items) else len(page.elements)
+        inner = page.elements[item.order + 1 : end]
+        pairs.append(
+            (
+                [el.text for el in inner if has_class(el, "highlight-value")],
+                [el.text for el in inner if has_class(el, "highlight-label")],
+            )
+        )
+    return pairs
+
+
+def card_images(out, rel):
+    """(card title, image bytes, width, height, alt) for every image inside a project card."""
+    page = read_page(out / rel)
+    found = []
+    for card in page.find("article", class_="project-card"):
+        ends = [
+            el.order
+            for el in page.elements
+            if el.order > card.order and (el.tag == "section" or (el.tag == "article" and has_class(el, "project-card")))
+        ]
+        inner = page.elements[card.order + 1 : ends[0] if ends else len(page.elements)]
+        title = [a.text for a in inner if a.tag == "a" and has_class(a, "title-link")][0]
+        for img in (el for el in inner if el.tag == "img"):
+            data = ((out / rel).parent / unquote(img.attrs["src"])).resolve().read_bytes()
+            found.append((title, data, img.attrs["width"], img.attrs["height"], img.attrs["alt"]))
+    return found
+
+
+@pytest.mark.parametrize(
+    "tagline, expected",
+    [
+        (MISSING, {"index.html": ["Technical Scope"], "ko/index.html": ["기술 범위"]}),
+        (None, {"index.html": ["Technical Scope"], "ko/index.html": ["기술 범위"]}),
+        (
+            {"en": "From raw bytes up.", "ko": "원본 바이트부터."},
+            {"index.html": ["From raw bytes up."], "ko/index.html": ["원본 바이트부터."]},
+        ),
+        ("<b>Same</b> & both", {"index.html": ["<b>Same</b> & both"], "ko/index.html": ["<b>Same</b> & both"]}),
+    ],
+)
+def test_tagline_becomes_the_profile_heading(tmp_path, tagline, expected):
+    content = make_content()
+    if tagline is not MISSING:
+        content["site"]["tagline"] = tagline
+    out = build_minimal(tmp_path, content)
+    found = {
+        rel: [el.text for el in section_elements(read_page(out / rel), "profile") if el.tag == "h2"] for rel in expected
+    }
+    assert found == expected
+
+
+def test_highlights_render_in_order_inside_the_profile_section(tmp_path):
+    content = make_content()
+    content["site"]["highlights"] = [
+        {"value": "1st", "label": {"en": "CTF win", "ko": "CTF 우승"}},
+        {"value": {"en": "4", "ko": "4종"}, "label": "file systems"},
+        {"value": "2,300+", "label": {"en": "tests", "ko": "테스트"}},
+    ]
+    out = build_minimal(tmp_path, content)
+    observed = {}
+    for rel in ("index.html", "ko/index.html"):
+        page = read_page(out / rel)
+        in_profile = [el for el in section_elements(page, "profile") if el.tag == "li" and has_class(el, "highlight")]
+        observed[rel] = (highlight_items(page), len(in_profile))
+    assert observed == {
+        "index.html": ([(["1st"], ["CTF win"]), (["4"], ["file systems"]), (["2,300+"], ["tests"])], 3),
+        "ko/index.html": ([(["1st"], ["CTF 우승"]), (["4종"], ["file systems"]), (["2,300+"], ["테스트"])], 3),
+    }
+
+
+@pytest.mark.parametrize("highlights", [MISSING, None])
+def test_no_highlight_list_without_highlights(tmp_path, highlights):
+    content = make_content()
+    if highlights is not MISSING:
+        content["site"]["highlights"] = highlights
+    out = build_minimal(tmp_path, content)
+    observed = {}
+    for rel in ("index.html", "ko/index.html"):
+        page = read_page(out / rel)
+        observed[rel] = (highlight_items(page), page.find("ul", class_="highlights"))
+    assert observed == {"index.html": ([], []), "ko/index.html": ([], [])}
+
+
+@pytest.mark.parametrize(
+    "field, value, expected_path",
+    [
+        ("tagline", "", "site.tagline"),
+        ("tagline", " \t", "site.tagline"),
+        ("tagline", "a\x00b", "site.tagline"),
+        ("tagline", 7, "site.tagline"),
+        ("tagline", [], "site.tagline"),
+        ("tagline", {"en": "x"}, "site.tagline.ko"),
+        ("tagline", {"en": "x", "ko": "\x07"}, "site.tagline.ko"),
+        ("highlights", [], "site.highlights"),
+        ("highlights", "1st", "site.highlights"),
+        ("highlights", {"value": "1st", "label": "CTF"}, "site.highlights"),
+        ("highlights", ["1st"], "site.highlights[0]"),
+        ("highlights", [{"value": "1st"}], "site.highlights[0].label"),
+        ("highlights", [{"label": "CTF"}], "site.highlights[0].value"),
+        ("highlights", [{"value": "", "label": "CTF"}], "site.highlights[0].value"),
+        ("highlights", [{"value": "\x00", "label": "CTF"}], "site.highlights[0].value"),
+        ("highlights", [{"value": "1st", "label": {"en": "CTF"}}], "site.highlights[0].label.ko"),
+        ("highlights", [{"value": "1st", "label": {"en": "CTF", "ko": "  "}}], "site.highlights[0].label.ko"),
+    ],
+)
+def test_bad_taglines_and_highlights_are_rejected_with_their_path(tmp_path, field, value, expected_path):
+    content = make_content()
+    content["site"][field] = value
+    out = tmp_path / "out"
+    out.mkdir()
+    with pytest.raises(ContentError) as info:
+        build_site(write_content(tmp_path, content), out)
+    assert (info.value.path, file_set(out)) == (expected_path, set())
+
+
+def test_one_malformed_highlight_fails_the_build_and_leaves_the_site_untouched(tmp_path):
+    out = build_minimal(tmp_path)
+    before = snapshot(out)
+    content = make_content()
+    content["site"]["highlights"] = [
+        {"value": "1st", "label": "CTF"},
+        {"value": "4", "label": "file systems"},
+        {"value": "2,300+", "label": {"en": "tests"}},
+    ]
+    with pytest.raises(ContentError) as info:
+        build_site(write_content(tmp_path, content), out)
+    assert (info.value.path, snapshot(out)) == ("site.highlights[2].label.ko", before)
+
+
+@settings(max_examples=30, deadline=None, suppress_health_check=[HealthCheck.too_slow])
+@given(tagline=TEXT, value=TEXT, label=TEXT)
+def test_tagline_and_highlight_text_round_trip(tagline, value, label):
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        out = tmp / "out"
+        out.mkdir()
+        content = make_content()
+        content["site"]["tagline"] = tagline
+        content["site"]["highlights"] = [{"value": value, "label": label}]
+        build_site(write_content(tmp, content), out)
+        page = read_page(out / "index.html")
+        heading = [el.text for el in section_elements(page, "profile") if el.tag == "h2"]
+        assert (heading, highlight_items(page)) == ([tagline], [([value], [label])])
+
+
+def test_featured_card_shows_the_thumbnail_and_the_project_page_keeps_the_full_image(tmp_path):
+    full, thumb = png_bytes(1600, 750), png_bytes(800, 400)
+    other, other_thumb = png_bytes(640, 360), png_bytes(320, 160)
+    images = tmp_path / "images"
+    images.mkdir()
+    files = {
+        "full.png": full,
+        "full-thumb.png": thumb,
+        "other.png": other,
+        "other-thumb.png": other_thumb,
+        "unused.png": png_bytes(1, 1),
+    }
+    for name, data in files.items():
+        (images / name).write_bytes(data)
+    projects = [
+        make_project("alpha", title="A", featured=True, image={"src": "full.png", "thumb": "full-thumb.png", "alt": "A"}),
+        make_project("beta", title="B", image={"src": "other.png", "thumb": "other-thumb.png", "alt": "B"}),
+    ]
+    out = tmp_path / "out"
+    out.mkdir()
+    build_site(write_content(tmp_path, make_content(projects=projects)), out)
+    observed = (
+        card_images(out, "index.html"),
+        card_images(out, "ko/index.html"),
+        figures(out, "projects/alpha.html"),
+        figures(out, "ko/projects/beta.html"),
+        sorted(p for p in file_set(out) if p.startswith("images/")),
+    )
+    assert observed == (
+        [("A", thumb, "800", "400", "")],
+        [("A", thumb, "800", "400", "")],
+        [("A", "1600", "750", [], full)],
+        [("B", "640", "360", [], other)],
+        ["images/full-thumb.png", "images/full.png", "images/other.png"],
+    )
+
+
+@pytest.mark.parametrize(
+    "thumb, files",
+    [
+        ("missing.png", {}),
+        ("anim.gif", {"anim.gif": b"GIF89a"}),
+        ("../secret.png", {}),
+        ("sub/x.png", {}),
+        ("fake.png", {"fake.png": b"not a png at all"}),
+        ("fake.webp", {"fake.webp": b"RIFF\x00\x00\x00\x00WEBPjunk"}),
+        ("", {}),
+        ("   ", {}),
+        (5, {}),
+        (["d.png"], {}),
+    ],
+)
+def test_bad_thumbnails_are_rejected(tmp_path, thumb, files):
+    (tmp_path / "secret.png").write_bytes(png_bytes(3, 3))
+    image = {"src": "d.png", "alt": "A", "thumb": thumb}
+    with pytest.raises(ContentError) as info:
+        build_with_image(tmp_path, image, {"d.png": png_bytes(2, 2), **files})
+    assert (info.value.path, file_set(tmp_path / "out")) == ("projects[0].image.thumb", set())
