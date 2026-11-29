@@ -42,7 +42,7 @@
   <path class="line" d="M457,264 L457,304"/>
   <rect class="key" x="326" y="310" width="262" height="160" rx="4"/>
   <text class="label" x="346" y="338">RESULT</text>
-  <text class="s" x="346" y="368">deleted 15,768-byte ELF</text>
+  <text class="s" x="346" y="368">deleted ELF binary</text>
   <text class="s" x="346" y="390">recovered after reboots</text>
   <text class="s" x="346" y="412">timestamp study:</text>
   <text class="s" x="346" y="434">9 of 10 hypotheses held</text>
@@ -50,13 +50,13 @@
   <text class="t" x="632" y="118">XFS</text>
   <text class="sub" x="632" y="140">superblocks · inodes</text>
   <text class="m" x="632" y="182">V1–V5 superblock parser</text>
-  <text class="m" x="632" y="204">inode literal-area slack</text>
-  <text class="m" x="632" y="226">nanosecond timestamps</text>
+  <text class="m" x="632" y="204">CRC32C on 8 structures</text>
+  <text class="m" x="632" y="226">metadata read by hand</text>
   <path class="line" d="M743,264 L743,304"/>
   <rect class="key" x="612" y="310" width="262" height="160" rx="4"/>
   <text class="label" x="632" y="338">RESULT</text>
-  <text class="s" x="632" y="368">hidden data in 3 places</text>
-  <text class="s" x="632" y="390">found and removed</text>
+  <text class="s" x="632" y="368">hidden data found</text>
+  <text class="s" x="632" y="390">and removed by hand</text>
   <text class="s" x="632" y="412">CRC32C recomputed,</text>
   <text class="s" x="632" y="434">SHA-256 verified</text>
   <rect class="box" x="898" y="84" width="262" height="180" rx="4"/>

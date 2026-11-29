@@ -1214,13 +1214,6 @@
           }
         },
         {
-          "value": "15,768 B",
-          "label": {
-            "en": "deleted ELF recovered from the ext4 journal after reboots",
-            "ko": "재부팅 후 ext4 저널에서 복구한 삭제된 ELF"
-          }
-        },
-        {
           "value": "9 / 10",
           "label": {
             "en": "sub-second timestamp hypotheses confirmed",
@@ -1292,8 +1285,8 @@
             "ko": "EXT4 저널 복구와 초 미만 타임스탬프 연구(개인 과제)"
           },
           {
-            "en": "XFS detector (team tool): the superblock parser and the superblock-slack detector; integrated and tested two more detectors; reviewed 3 pull requests",
-            "ko": "XFS 탐지기(팀 도구): 슈퍼블록 파서와 슈퍼블록 슬랙 탐지기, 탐지기 2개 통합·테스트, PR 3건 리뷰"
+            "en": "XFS detection tool (team): the superblock parser and one of the detectors; integrated and tested two more detectors; reviewed 3 pull requests",
+            "ko": "XFS 탐지 도구(팀): 슈퍼블록 파서와 탐지기 1개, 탐지기 2개 통합·테스트, PR 3건 리뷰"
           },
           {
             "en": "NTFS anti-forensics detector (team of 4): the wiping rules, the 9-tool wiping dataset and about 3,200 lines of verification scripts",
@@ -1302,8 +1295,8 @@
         ],
         "team": [
           {
-            "en": "XFS detector: the core, the other hiding-place detectors, the reporter and CI",
-            "ko": "XFS 탐지기: 코어, 나머지 은닉 위치 탐지기, 보고 모듈, CI"
+            "en": "XFS detection tool: the core, the other detectors, the reporter and CI",
+            "ko": "XFS 탐지 도구: 코어, 나머지 탐지기, 보고 모듈, CI"
           },
           {
             "en": "NTFS detector: the rest of the tool, including the hiding and timestomping rules",
@@ -1335,16 +1328,16 @@
           },
           "bullets": [
             {
-              "en": "XFS: wrote a V1–V5 big-endian superblock parser (195 LOC) and verified CRC32C byte order across 8 on-disk structures; manually recovered data hidden in superblock slack, inode literal-area slack, and nanosecond timestamps (recomputing CRCs with xfs_db crc -r); owned the M1 superblock-slack detector and detector integration in team tool XFS_Flare.",
-              "ko": "XFS: V1–V5 빅엔디언 슈퍼블록 파서(195 LOC)를 작성하고 8개 디스크 구조의 CRC32C 바이트 순서를 검증했습니다. 슈퍼블록 슬랙, inode 리터럴 영역 슬랙, 나노초 타임스탬프에 숨겨진 데이터를 직접 복구했고(xfs_db crc -r로 CRC 재계산), 팀 도구 XFS_Flare에서 M1 슈퍼블록 슬랙 탐지기와 탐지기 통합을 맡았습니다."
+              "en": "XFS: wrote a V1–V5 big-endian superblock parser (195 LOC) and verified CRC32C byte order across 8 on-disk structures; found and removed data hidden in file-system metadata by hand, recomputing CRCs with xfs_db; built one detector and integrated others in a team detection tool.",
+              "ko": "XFS: V1–V5 빅엔디언 슈퍼블록 파서(195 LOC)를 작성하고 8개 디스크 구조의 CRC32C 바이트 순서를 검증했습니다. 파일 시스템 메타데이터에 숨겨진 데이터를 직접 찾아 제거하고 xfs_db로 CRC를 다시 계산했으며, 팀 탐지 도구에서 탐지기 1개를 만들고 다른 탐지기를 통합했습니다."
             },
             {
-              "en": "EXT4: recovered a deleted 15,768-byte ELF after 4–5 reboots by locating pre-deletion inodes in the ext4 journal (jls/jcat), decoding extent trees by hand, and trimming slack; conducted a 10-hypothesis loopback study on sub-second timestamp zeroing (9 confirmed).",
-              "ko": "EXT4: 4–5회 재부팅 뒤 삭제된 15,768바이트 ELF를 복구했습니다. ext4 저널(jls/jcat)에서 삭제 전 inode를 찾고, 익스텐트 트리를 직접 디코딩하고, 슬랙을 잘라냈습니다. 서브초 타임스탬프가 0이 되는 조건을 10개 가설로 루프백 실험했습니다(9개 확인)."
+              "en": "EXT4: recovered a deleted ELF binary after several reboots by locating pre-deletion inodes in the ext4 journal (jls/jcat), decoding extent trees by hand, and trimming slack; conducted a 10-hypothesis loopback study on sub-second timestamp zeroing (9 confirmed).",
+              "ko": "EXT4: 여러 번 재부팅한 뒤 삭제된 ELF 바이너리를 복구했습니다. ext4 저널(jls/jcat)에서 삭제 전 inode를 찾고, 익스텐트 트리를 직접 디코딩하고, 슬랙을 잘라냈습니다. 서브초 타임스탬프가 0이 되는 조건을 10개 가설로 루프백 실험했습니다(9개 확인)."
             },
             {
-              "en": "NTFS: authored wiping-detection rules (W-CNT-001 to 005), a 9-tool Windows wiping dataset, and verification scripts (~3,200 LOC) for team detector BOB15_ntfs-af-detector; ran Petya in a VM, diffed MBR/sectors/MFT, disassembled 16-bit boot code with ndisasm, and verified $Bitmap recovery by SHA-256.",
-              "ko": "NTFS: 팀 탐지기 BOB15_ntfs-af-detector를 위해 와이핑 탐지 규칙(W-CNT-001~005), 9종 도구로 만든 Windows 와이핑 데이터셋, 검증 스크립트(약 3,200 LOC)를 작성했습니다. VM에서 Petya를 실행해 MBR·섹터·MFT를 비교하고, 16비트 부트 코드를 ndisasm으로 디스어셈블했으며, $Bitmap 기반 복구 결과를 SHA-256으로 검증했습니다."
+              "en": "NTFS: authored the wiping-detection rules, a 9-tool Windows wiping dataset, and verification scripts (~3,200 LOC) for a team anti-forensics detector; ran Petya in a VM, diffed MBR/sectors/MFT, disassembled 16-bit boot code with ndisasm, and verified $Bitmap recovery by SHA-256.",
+              "ko": "NTFS: 팀의 안티 포렌식 탐지기를 위해 와이핑 탐지 규칙, 9종 도구로 만든 Windows 와이핑 데이터셋, 검증 스크립트(약 3,200 LOC)를 작성했습니다. VM에서 Petya를 실행해 MBR·섹터·MFT를 비교하고, 16비트 부트 코드를 ndisasm으로 디스어셈블했으며, $Bitmap 기반 복구 결과를 SHA-256으로 검증했습니다."
             }
           ]
         }
@@ -1454,8 +1447,8 @@
             "ko": "보이스피싱 APK, Kotlin DEX 로더, .NET 인포스틸러 분석(BoB 개인 과제)"
           },
           {
-            "en": "WmiFail memory case (team of 4): the report's content, cross-checking the evidence and catching logical leaps",
-            "ko": "WmiFail 메모리 사건(4인 팀): 보고서 내용 작성, 증거 교차 확인, 논리 비약 점검"
+            "en": "Windows memory case (team of 4): the report's content, cross-checking the evidence and catching logical leaps",
+            "ko": "Windows 메모리 사건(4인 팀): 보고서 내용 작성, 증거 교차 확인, 논리 비약 점검"
           },
           {
             "en": "KakaoTalk decryption (team task): encType 8 to 15 and the key-derivation bug fix",
@@ -1464,8 +1457,8 @@
         ],
         "team": [
           {
-            "en": "WmiFail: the rest of the analysis",
-            "ko": "WmiFail: 나머지 분석"
+            "en": "Windows memory case: the rest of the analysis",
+            "ko": "Windows 메모리 사건: 나머지 분석"
           },
           {
             "en": "KakaoTalk decryption: the other encType values",
@@ -1505,8 +1498,8 @@
               "ko": "Android: 보이스피싱 APK를 JADX로 분석하고(위험 권한 17개, 기기 관리자, 통화 가로채기, 2단계 APK 다운로드), 런타임 DEX 로딩 PoC를 Kotlin으로 만들었으며, fscrypt v2 FBE 키를 OpenSSL HKDF와 AES-CBC-CTS로 직접 유도했습니다."
             },
             {
-              "en": "Windows & Linux: analyzed a .NET infostealer in ILSpy, triaged a 5 GB Windows 10 memory dump ('WmiFail': CreateRemoteThread injection + BYOVD driver design), and fixed a PKCS#12 diversifier bug in a public KakaoTalk decryption script.",
-              "ko": "Windows·Linux: .NET 인포스틸러를 ILSpy로 분석하고, 5GB Windows 10 메모리 덤프('WmiFail': CreateRemoteThread 인젝션 + BYOVD 드라이버 설계)를 분석했으며, 공개된 카카오톡 복호화 스크립트의 PKCS#12 diversifier 버그를 수정했습니다."
+              "en": "Windows & Linux: analyzed a .NET infostealer in ILSpy, triaged a 5 GB Windows 10 memory dump in a team incident exercise, and fixed a PKCS#12 diversifier bug in a public KakaoTalk decryption script.",
+              "ko": "Windows·Linux: .NET 인포스틸러를 ILSpy로 분석하고, 팀 침해 사고 실습에서 5GB Windows 10 메모리 덤프를 분석했으며, 공개된 카카오톡 복호화 스크립트의 PKCS#12 diversifier 버그를 수정했습니다."
             }
           ]
         }
@@ -1808,8 +1801,8 @@
           "ko": "EXT4 (저널, 익스텐트 트리)"
         },
         {
-          "en": "XFS (V1–V5 Superblocks, Inode Slack, CRC32C)",
-          "ko": "XFS (V1–V5 슈퍼블록, inode 슬랙, CRC32C)"
+          "en": "XFS (V1–V5 Superblocks, Metadata, CRC32C)",
+          "ko": "XFS (V1–V5 슈퍼블록, 메타데이터, CRC32C)"
         },
         "FAT32",
         {
