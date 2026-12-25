@@ -169,6 +169,18 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://deceptiverat.github.io/writing/keylogger-memory-triage.html"/>
   </url>
   <url>
+    <loc>https://deceptiverat.github.io/writing/dfir-labs-kn1ghtfl4r3.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://deceptiverat.github.io/writing/dfir-labs-kn1ghtfl4r3.html"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://deceptiverat.github.io/ko/writing/dfir-labs-kn1ghtfl4r3.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://deceptiverat.github.io/writing/dfir-labs-kn1ghtfl4r3.html"/>
+  </url>
+  <url>
+    <loc>https://deceptiverat.github.io/ko/writing/dfir-labs-kn1ghtfl4r3.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://deceptiverat.github.io/writing/dfir-labs-kn1ghtfl4r3.html"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://deceptiverat.github.io/ko/writing/dfir-labs-kn1ghtfl4r3.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://deceptiverat.github.io/writing/dfir-labs-kn1ghtfl4r3.html"/>
+  </url>
+  <url>
     <loc>https://deceptiverat.github.io/writing/fat32-manual-recovery.html</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://deceptiverat.github.io/writing/fat32-manual-recovery.html"/>
     <xhtml:link rel="alternate" hreflang="ko" href="https://deceptiverat.github.io/ko/writing/fat32-manual-recovery.html"/>

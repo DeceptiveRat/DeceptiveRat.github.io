@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <script>(function(){var d=document.documentElement,t=null;d.className+=' js';try{t=localStorage.getItem('deceptiverat-theme')}catch(e){}if(t!=='light'&&t!=='dark'){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark'}d.setAttribute('data-theme',t)})();</script>
   <title>기술 글 — DeceptiveRat</title>
-  <meta name="description" content="글 8편" />
+  <meta name="description" content="글 9편" />
   <link rel="canonical" href="https://deceptiverat.github.io/ko/writing.html" />
   <link rel="alternate" hreflang="en" href="https://deceptiverat.github.io/writing.html" />
   <link rel="alternate" hreflang="ko" href="https://deceptiverat.github.io/ko/writing.html" />
   <link rel="alternate" hreflang="x-default" href="https://deceptiverat.github.io/writing.html" />
   <meta property="og:url" content="https://deceptiverat.github.io/ko/writing.html" />
   <meta property="og:title" content="기술 글 — DeceptiveRat" />
-  <meta property="og:description" content="글 8편" />
+  <meta property="og:description" content="글 9편" />
   <meta property="og:type" content="website" />
   <meta property="og:image" content="https://deceptiverat.github.io/og.png" />
   <meta property="og:image:width" content="1200" />
@@ -44,9 +44,10 @@
           <a href="writing/notepad-undo-history.html" class="nav-link"><span class="nav-idx">03</span> 메모장의 Ctrl+Z 실행 취소 기록 복구</a>
           <a href="writing/kakaotalk-credentials-memory.html" class="nav-link"><span class="nav-idx">04</span> 메모리에서 카카오톡 PC 로그인 정보 복구</a>
           <a href="writing/keylogger-memory-triage.html" class="nav-link"><span class="nav-idx">05</span> 직접 만든 다운로더와 키로거를 메모리에서 분석하기</a>
-          <a href="writing/fat32-manual-recovery.html" class="nav-link"><span class="nav-idx">06</span> FAT32에서 삭제된 파일을 직접 복구하기</a>
-          <a href="writing/digital-forensics-intro.html" class="nav-link"><span class="nav-idx">07</span> 디지털 포렌식이란?</a>
-          <a href="writing/digital-evidence-acquisition.html" class="nav-link"><span class="nav-idx">08</span> 디지털 증거 수집</a>
+          <a href="writing/dfir-labs-kn1ghtfl4r3.html" class="nav-link"><span class="nav-idx">06</span> 메모리 포렌식 문제 Kn1ghtfl4r3 풀이</a>
+          <a href="writing/fat32-manual-recovery.html" class="nav-link"><span class="nav-idx">07</span> FAT32에서 삭제된 파일을 직접 복구하기</a>
+          <a href="writing/digital-forensics-intro.html" class="nav-link"><span class="nav-idx">08</span> 디지털 포렌식이란?</a>
+          <a href="writing/digital-evidence-acquisition.html" class="nav-link"><span class="nav-idx">09</span> 디지털 증거 수집</a>
         </nav>
       </div>
       <div class="sidebar-bottom">
@@ -63,7 +64,7 @@
         <header class="detail-header">
           <div class="detail-top-row"><span class="section-code">03 / 글</span></div>
           <h1 class="detail-title">기술 글</h1>
-          <p class="detail-subtitle">글 8편</p>
+          <p class="detail-subtitle">글 9편</p>
         </header>
         <div class="filter-bar js-only" role="group" aria-label="글 필터"><button class="filter-btn active" type="button" data-filter="all" aria-pressed="true">전체</button><button class="filter-btn" type="button" data-filter="incident-response" aria-pressed="false">침해 대응</button><button class="filter-btn" type="button" data-filter="memory-forensics" aria-pressed="false">메모리 포렌식</button><button class="filter-btn" type="button" data-filter="file-systems" aria-pressed="false">파일 시스템</button><button class="filter-btn" type="button" data-filter="digital-forensics" aria-pressed="false">디지털 포렌식</button><button class="filter-btn" type="button" data-filter="digital-evidence" aria-pressed="false">디지털 증거</button></div>
         <ul class="writing-list"><li class="writing-item" data-categories="incident-response">
@@ -86,6 +87,10 @@
             <div class="writing-top"><span class="card-domain">메모리 포렌식</span><span class="post-lang">영문</span><time class="post-date" datetime="2026-04-08">2026.04.08</time><span class="read-time" data-minutes="6">읽는 데 6분</span></div>
             <a class="writing-link" href="writing/keylogger-memory-triage.html">직접 만든 다운로더와 키로거를 메모리에서 분석하기 →</a>
             <p class="writing-desc">키보드 훅 키로거를 Volatility 3와 Ghidra로 분석하고, 여러 실행 흔적으로 교차 확인한 과정.</p>
+          </li><li class="writing-item" data-categories="memory-forensics">
+            <div class="writing-top"><span class="card-domain">메모리 포렌식</span><span class="post-lang">영문</span><time class="post-date" datetime="2026-04-21">2026.04.21</time><span class="read-time" data-minutes="5">읽는 데 5분</span></div>
+            <a class="writing-link" href="writing/dfir-labs-kn1ghtfl4r3.html">메모리 포렌식 문제 Kn1ghtfl4r3 풀이 →</a>
+            <p class="writing-desc">DFIR-LABS 문제. Windows 메모리 덤프 하나에서 시작해 VeraCrypt 컨테이너, 암호가 걸린 zip, PyInstaller 프로그램, KeePass 데이터베이스(CVE-2023-32784)를 거쳐 AES로 암호화된 파일을 복호화한 과정(정답 포함).</p>
           </li><li class="writing-item" data-categories="file-systems">
             <div class="writing-top"><span class="card-domain">파일 시스템</span><span class="post-lang">영문</span><time class="post-date" datetime="2026-04-09">2026.04.09</time><span class="read-time" data-minutes="8">읽는 데 8분</span></div>
             <a class="writing-link" href="writing/fat32-manual-recovery.html">FAT32에서 삭제된 파일을 직접 복구하기 →</a>

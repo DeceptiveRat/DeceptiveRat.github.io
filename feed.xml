@@ -49,6 +49,13 @@
     <summary>Reverse-engineering how Notepad keeps text in the heap, and turning the finding into a Volatility 3 plugin.</summary>
   </entry>
   <entry>
+    <title>Solving the Kn1ghtfl4r3 memory forensics challenge</title>
+    <link rel="alternate" href="https://deceptiverat.github.io/writing/dfir-labs-kn1ghtfl4r3.html"/>
+    <id>https://deceptiverat.github.io/writing/dfir-labs-kn1ghtfl4r3.html</id>
+    <updated>2026-04-21T00:00:00Z</updated>
+    <summary>A DFIR-LABS challenge: from one Windows memory dump through a VeraCrypt container, a locked zip, a PyInstaller program and a KeePass database (CVE-2023-32784) to an AES-encrypted file. Contains the flag.</summary>
+  </entry>
+  <entry>
     <title>Recovering deleted files from FAT32 by hand</title>
     <link rel="alternate" href="https://deceptiverat.github.io/writing/fat32-manual-recovery.html"/>
     <id>https://deceptiverat.github.io/writing/fat32-manual-recovery.html</id>

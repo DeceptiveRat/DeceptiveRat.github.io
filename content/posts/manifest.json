@@ -303,6 +303,22 @@
       ]
     },
     {
+      "slug": "dfir-labs-kn1ghtfl4r3",
+      "source": "Writeups/DFIR-LABS/2. kn1ghtfl4r3/Solution.md",
+      "edits": [
+        {
+          "why": "Add an introduction that credits the challenge and its authors, links to the original and warns about spoilers; capitalise the heading like the second one",
+          "find": "## 1. solution\n",
+          "replace": "In this post, I will solve [Kn1ghtfl4r3](https://github.com/Azr43lKn1ght/DFIR-LABS/tree/main/Kn1ghtfl4r3), a medium-difficulty challenge from Azr43lKn1ght's DFIR-LABS collection, made by kr4z31n, __ m1m1 __ and rudraagh. The objective is finding the flag, starting from a single Windows memory dump, *chall.raw*.\n\n**Spoiler warning:** this post contains the passwords and the flag.\n\n## 1. Solution\n"
+        },
+        {
+          "why": "Repeated word",
+          "find": "within the the file",
+          "replace": "within the file"
+        }
+      ]
+    },
+    {
       "slug": "fat32-manual-recovery",
       "source": "File System Forensics/Post 1 - recovering deleted data from FAT file system.md",
       "edits": [

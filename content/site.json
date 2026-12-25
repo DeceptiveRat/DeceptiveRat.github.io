@@ -1760,6 +1760,24 @@
     },
     {
       "topic": {
+        "en": "MEMORY FORENSICS",
+        "ko": "메모리 포렌식"
+      },
+      "postLang": "en",
+      "title": {
+        "en": "Solving the Kn1ghtfl4r3 memory forensics challenge",
+        "ko": "메모리 포렌식 문제 Kn1ghtfl4r3 풀이"
+      },
+      "desc": {
+        "en": "A DFIR-LABS challenge: from one Windows memory dump through a VeraCrypt container, a locked zip, a PyInstaller program and a KeePass database (CVE-2023-32784) to an AES-encrypted file. Contains the flag.",
+        "ko": "DFIR-LABS 문제. Windows 메모리 덤프 하나에서 시작해 VeraCrypt 컨테이너, 암호가 걸린 zip, PyInstaller 프로그램, KeePass 데이터베이스(CVE-2023-32784)를 거쳐 AES로 암호화된 파일을 복호화한 과정(정답 포함)."
+      },
+      "url": "https://github.com/DeceptiveRat/Study_Blog/blob/main/Writeups/DFIR-LABS/2.%20kn1ghtfl4r3/Solution.md",
+      "slug": "dfir-labs-kn1ghtfl4r3",
+      "date": "2026-04-21"
+    },
+    {
+      "topic": {
         "en": "FILE SYSTEMS",
         "ko": "파일 시스템"
       },
