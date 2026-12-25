@@ -120,6 +120,21 @@
           "why": "Mask a dummy phone number (it could belong to a real person)",
           "find": "- 010-4821-7745",
           "replace": "- [redacted]"
+        },
+        {
+          "why": "Link the appendix: the wiki link only works inside Obsidian",
+          "find": "They can be found at [[Webserver files]]",
+          "replace": "They can be found at [Webserver files](https://github.com/DeceptiveRat/Study_Blog/blob/main/File%20System%20Forensics/Post%202%20files/Webserver%20files.md)"
+        },
+        {
+          "why": "Link the appendix: the wiki link only works inside Obsidian",
+          "find": "This file can be found under [[Webserver files]]",
+          "replace": "This file can be found under [Webserver files](https://github.com/DeceptiveRat/Study_Blog/blob/main/File%20System%20Forensics/Post%202%20files/Webserver%20files.md)"
+        },
+        {
+          "why": "Link the appendix: the wiki link only works inside Obsidian",
+          "find": "and the Python script can be found at [[Webserver files]]",
+          "replace": "and the Python script can be found at [Webserver files](https://github.com/DeceptiveRat/Study_Blog/blob/main/File%20System%20Forensics/Post%202%20files/Webserver%20files.md)"
         }
       ]
     },
@@ -163,7 +178,118 @@
     {
       "slug": "kakaotalk-credentials-memory",
       "source": "Memory Forensics/Post 4 - Kakaotalk.md",
-      "edits": []
+      "edits": [
+        {
+          "why": "Drop the screenshot that shows the login email address",
+          "find": "![[image1_login.png]]",
+          "replace": "(The screenshot is omitted here because it shows the login email address.)"
+        },
+        {
+          "why": "Mask the login email address",
+          "find": "--wide --yara-string \"0101087ssk",
+          "replace": "--wide --yara-string \"xxxxxxxxxx"
+        },
+        {
+          "why": "Mask the login email address",
+          "find": "0x548eb70       8172    2026-05-05 00:02:32.000000 UTC  4420    KakaoTalk.exe   1       26      r1      $a\n30 00 31 00 30 00 31 00 30 00 38 00 37 00 73 00 0.1.0.1.0.8.7.s.\n73 00 6b 00 40 00 67 00 6d 00 61 00 69 00 6c 00 s.k.@.g.m.a.i.l.",
+          "replace": "0x548eb70       8172    2026-05-05 00:02:32.000000 UTC  4420    KakaoTalk.exe   1       26      r1      $a\nxx 00 xx 00 xx 00 xx 00 xx 00 xx 00 xx 00 xx 00 x.x.x.x.x.x.x.x.\nxx 00 xx 00 40 00 67 00 6d 00 61 00 69 00 6c 00 x.x.@.g.m.a.i.l."
+        },
+        {
+          "why": "Mask the login email address",
+          "find": "0x548f2f0       8172    2026-05-05 00:02:32.000000 UTC  4420    KakaoTalk.exe   1       26      r1      $a\n30 00 31 00 30 00 31 00 30 00 38 00 37 00 73 00 0.1.0.1.0.8.7.s.\n73 00 6b 00 40 00 67 00 6d 00 61 00 69 00 6c 00 s.k.@.g.m.a.i.l.",
+          "replace": "0x548f2f0       8172    2026-05-05 00:02:32.000000 UTC  4420    KakaoTalk.exe   1       26      r1      $a\nxx 00 xx 00 xx 00 xx 00 xx 00 xx 00 xx 00 xx 00 x.x.x.x.x.x.x.x.\nxx 00 xx 00 40 00 67 00 6d 00 61 00 69 00 6c 00 x.x.@.g.m.a.i.l."
+        },
+        {
+          "why": "Mask the login email address",
+          "find": "0x4f7d600       8172    2026-05-05 00:02:32.000000 UTC  4420    KakaoTalk.exe   1       26      r1      $a\n30 00 31 00 30 00 31 00 30 00 38 00 37 00 73 00 0.1.0.1.0.8.7.s.\n73 00 6b 00 40 00 67 00 6d 00 61 00 69 00 6c 00 s.k.@.g.m.a.i.l.",
+          "replace": "0x4f7d600       8172    2026-05-05 00:02:32.000000 UTC  4420    KakaoTalk.exe   1       26      r1      $a\nxx 00 xx 00 xx 00 xx 00 xx 00 xx 00 xx 00 xx 00 x.x.x.x.x.x.x.x.\nxx 00 xx 00 40 00 67 00 6d 00 61 00 69 00 6c 00 x.x.@.g.m.a.i.l."
+        },
+        {
+          "why": "Mask the login email address",
+          "find": "0x5a0e251       8172    2026-05-05 00:02:32.000000 UTC  4420    KakaoTalk.exe   1       26      r1      $a\n30 31 30 31 30 38 37 73 73 6b 40 67 6d 61 69 6c 0101087ssk",
+          "replace": "0x5a0e251       8172    2026-05-05 00:02:32.000000 UTC  4420    KakaoTalk.exe   1       26      r1      $a\nxx xx xx xx xx xx xx xx xx xx 40 67 6d 61 69 6c xxxxxxxxxx"
+        },
+        {
+          "why": "Mask the login email address",
+          "find": "0x5a0e2cc       8172    2026-05-05 00:02:32.000000 UTC  4420    KakaoTalk.exe   1       26      r1      $a\n30 31 30 31 30 38 37 73 73 6b 40 67 6d 61 69 6c 0101087ssk",
+          "replace": "0x5a0e2cc       8172    2026-05-05 00:02:32.000000 UTC  4420    KakaoTalk.exe   1       26      r1      $a\nxx xx xx xx xx xx xx xx xx xx 40 67 6d 61 69 6c xxxxxxxxxx"
+        },
+        {
+          "why": "Mask the login email address",
+          "find": "--pid 1832 --yara-string \"0101087ssk",
+          "replace": "--pid 1832 --yara-string \"xxxxxxxxxx"
+        },
+        {
+          "why": "Mask the login email address",
+          "find": "0x524c750       1832    2026-05-02 23:46:05.000000 UTC  3692    KakaoTalk.exe   1       26      r1      $a\n30 00 31 00 30 00 31 00 30 00 38 00 37 00 73 00 0.1.0.1.0.8.7.s.\n73 00 6b 00 40 00 67 00 6d 00 61 00 69 00 6c 00 s.k.@.g.m.a.i.l.",
+          "replace": "0x524c750       1832    2026-05-02 23:46:05.000000 UTC  3692    KakaoTalk.exe   1       26      r1      $a\nxx 00 xx 00 xx 00 xx 00 xx 00 xx 00 xx 00 xx 00 x.x.x.x.x.x.x.x.\nxx 00 xx 00 40 00 67 00 6d 00 61 00 69 00 6c 00 x.x.@.g.m.a.i.l."
+        },
+        {
+          "why": "Mask the login email address",
+          "find": "0x524cb50       1832    2026-05-02 23:46:05.000000 UTC  3692    KakaoTalk.exe   1       26      r1      $a\n30 00 31 00 30 00 31 00 30 00 38 00 37 00 73 00 0.1.0.1.0.8.7.s.\n73 00 6b 00 40 00 67 00 6d 00 61 00 69 00 6c 00 s.k.@.g.m.a.i.l.",
+          "replace": "0x524cb50       1832    2026-05-02 23:46:05.000000 UTC  3692    KakaoTalk.exe   1       26      r1      $a\nxx 00 xx 00 xx 00 xx 00 xx 00 xx 00 xx 00 xx 00 x.x.x.x.x.x.x.x.\nxx 00 xx 00 40 00 67 00 6d 00 61 00 69 00 6c 00 x.x.@.g.m.a.i.l."
+        },
+        {
+          "why": "Mask the login email address",
+          "find": "0x56f0e20       1832    2026-05-02 23:46:05.000000 UTC  3692    KakaoTalk.exe   1       26      r1      $a\n30 00 31 00 30 00 31 00 30 00 38 00 37 00 73 00 0.1.0.1.0.8.7.s.\n73 00 6b 00 40 00 67 00 6d 00 61 00 69 00 6c 00 s.k.@.g.m.a.i.l.",
+          "replace": "0x56f0e20       1832    2026-05-02 23:46:05.000000 UTC  3692    KakaoTalk.exe   1       26      r1      $a\nxx 00 xx 00 xx 00 xx 00 xx 00 xx 00 xx 00 xx 00 x.x.x.x.x.x.x.x.\nxx 00 xx 00 40 00 67 00 6d 00 61 00 69 00 6c 00 x.x.@.g.m.a.i.l."
+        },
+        {
+          "why": "Mask the login email address",
+          "find": "$ vol -f state2.raw -q windows.kakaotalk_credentials --pid 8172\nVolatility 3 Framework 2.27.0\n\nVirtual Address Pattern Number  Content type    Content\n\n0x548eb70       1       Email address   0101087ssk",
+          "replace": "$ vol -f state2.raw -q windows.kakaotalk_credentials --pid 8172\nVolatility 3 Framework 2.27.0\n\nVirtual Address Pattern Number  Content type    Content\n\n0x548eb70       1       Email address   xxxxxxxxxx"
+        },
+        {
+          "why": "Mask the login email address",
+          "find": "xxxxxxxxxx@gmail.com\n0x548f2f0       2       Email address   0101087ssk",
+          "replace": "xxxxxxxxxx@gmail.com\n0x548f2f0       2       Email address   xxxxxxxxxx"
+        },
+        {
+          "why": "Mask the login email address",
+          "find": "xxxxxxxxxx@gmail.com\n0x4f7ed30       3       Email address   0101087",
+          "replace": "xxxxxxxxxx@gmail.com\n0x4f7ed30       3       Email address   xxxxxxx"
+        },
+        {
+          "why": "Mask the login email address",
+          "find": "[PASSWORD]\n0x4f7d600       3       Email address   0101087ssk",
+          "replace": "[PASSWORD]\n0x4f7d600       3       Email address   xxxxxxxxxx"
+        },
+        {
+          "why": "Mask the login email address",
+          "find": "0x548eb70       1       Email address   0101087ssk",
+          "replace": "0x548eb70       1       Email address   xxxxxxxxxx"
+        },
+        {
+          "why": "Mask the login email address",
+          "find": "0x548f2f0       2       Email address   0101087ssk",
+          "replace": "0x548f2f0       2       Email address   xxxxxxxxxx"
+        },
+        {
+          "why": "Mask the login email address",
+          "find": "0x4f7ed30       3       Email address   0101087",
+          "replace": "0x4f7ed30       3       Email address   xxxxxxx"
+        },
+        {
+          "why": "Mask the login email address",
+          "find": "0x4f7d600       3       Email address   0101087ssk",
+          "replace": "0x4f7d600       3       Email address   xxxxxxxxxx"
+        },
+        {
+          "why": "Mask the login email address",
+          "find": "0x4c4bea0       3       Email address   0101087ssk",
+          "replace": "0x4c4bea0       3       Email address   xxxxxxxxxx"
+        },
+        {
+          "why": "Mask the login email address",
+          "find": "0x52ad2c0       2       Email address   0101087ssk",
+          "replace": "0x52ad2c0       2       Email address   xxxxxxxxxx"
+        },
+        {
+          "why": "Mask the login email address",
+          "find": "0x4c4de90       3       Email address   0101087",
+          "replace": "0x4c4de90       3       Email address   xxxxxxx"
+        }
+      ]
     },
     {
       "slug": "keylogger-memory-triage",

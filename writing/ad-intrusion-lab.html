@@ -110,9 +110,9 @@ sudo phpenmod sqlsrv pdo_sqlsrv
 sudo systemctl restart apache2
 php -m | grep sqlsrv
 </code></pre>
-<p>Next, <em>index.php</em> and <em>index.html</em> were moved to <code>/var/www/html</code> to be hosted. <em>index.php</em> contains an intentional SQLi vulnerability. They can be found at Webserver files.</p>
+<p>Next, <em>index.php</em> and <em>index.html</em> were moved to <code>/var/www/html</code> to be hosted. <em>index.php</em> contains an intentional SQLi vulnerability. They can be found at <a href="https://github.com/DeceptiveRat/Study_Blog/blob/main/File%20System%20Forensics/Post%202%20files/Webserver%20files.md">Webserver files</a>.</p>
 <p>Other dummy html files were added to the directory as well, under directories <code>1</code>, <code>2</code>, <code>3</code>, <code>4</code>, and <code>5</code>.</p>
-<p>I also needed a webshell that the admin could use to run various commands on the webserver after logging in. This is implemented in <code>secure/webshell.php</code>. This file can be found under Webserver files.</p>
+<p>I also needed a webshell that the admin could use to run various commands on the webserver after logging in. This is implemented in <code>secure/webshell.php</code>. This file can be found under <a href="https://github.com/DeceptiveRat/Study_Blog/blob/main/File%20System%20Forensics/Post%202%20files/Webserver%20files.md">Webserver files</a>.</p>
 <p>Finally, I used <em>certbot</em> to get a certificate for <code>deceptiverat.xyz</code>, which is where I would host the webserver.</p>
 <pre><code class="language-sh">sudo snap install --classic certbot
 sudo ln -s /snap/bin/certbot /usr/local/bin/certbot
@@ -121,7 +121,7 @@ sudo certbot --apache
 <h6 id="spoofing-apache-access-logs">Spoofing Apache access logs</h6>
 <p>To keep the challenge from being too easy for the investigators, I decided to add some fake access logs. I could just create a log generator and copy and paste that log into <code>/var/log/apache2/access.log</code>, but I wanted it to be more authentic.</p>
 <p>I was thinking about how to do this when I found out I could spoof IP addresses using IP Aliasing. I created a host-only network for the webserver VM with IP range 1.1.0.0./16, which contains the attacking machine IP, created another Linux machine with multiple IPs assigned, and used a Python script to test this. Sure enough, I was able to create access logs from multiple IPs with just 1 machine.</p>
-<p>This was done by (1) assigning more IPs to the attacking machine network interface (2) adding &quot;deceptiverat.xyz&quot; to <code>/etc/hosts</code> with IP <code>1.1.0.4</code> (3) using a python script to create and send spoofed packets. The shell command for assigning more IPs and the Python script can be found at Webserver files.</p>
+<p>This was done by (1) assigning more IPs to the attacking machine network interface (2) adding &quot;deceptiverat.xyz&quot; to <code>/etc/hosts</code> with IP <code>1.1.0.4</code> (3) using a python script to create and send spoofed packets. The shell command for assigning more IPs and the Python script can be found at <a href="https://github.com/DeceptiveRat/Study_Blog/blob/main/File%20System%20Forensics/Post%202%20files/Webserver%20files.md">Webserver files</a>.</p>
 <p>Unfortunately, this meant I had to disconnect the webserver from the Internet (because it would have to be connected to the host-only network) when I wanted to add benign logs, but I figured we could pause the attack every once in a while to add benign logs.</p>
 <p>Another unfortunate consequence of this method was that changing the network interface of the webserver generated logs as well:</p>
 <ul>

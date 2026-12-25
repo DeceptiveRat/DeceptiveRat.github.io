@@ -42,11 +42,11 @@ sudo systemctl restart apache2
 php -m | grep sqlsrv
 ```
 
-Next, *index.php* and *index.html* were moved to `/var/www/html` to be hosted. *index.php* contains an intentional SQLi vulnerability. They can be found at [[Webserver files]]. 
+Next, *index.php* and *index.html* were moved to `/var/www/html` to be hosted. *index.php* contains an intentional SQLi vulnerability. They can be found at [Webserver files](https://github.com/DeceptiveRat/Study_Blog/blob/main/File%20System%20Forensics/Post%202%20files/Webserver%20files.md). 
 
 Other dummy html files were added to the directory as well, under directories `1`, `2`, `3`, `4`, and `5`.
 
-I also needed a webshell that the admin could use to run various commands on the webserver after logging in. This is implemented in `secure/webshell.php`. This file can be found under [[Webserver files]]. 
+I also needed a webshell that the admin could use to run various commands on the webserver after logging in. This is implemented in `secure/webshell.php`. This file can be found under [Webserver files](https://github.com/DeceptiveRat/Study_Blog/blob/main/File%20System%20Forensics/Post%202%20files/Webserver%20files.md). 
 
 Finally, I used *certbot* to get a certificate for `deceptiverat.xyz`, which is where I would host the webserver.
 ``` sh
@@ -60,7 +60,7 @@ To keep the challenge from being too easy for the investigators, I decided to ad
 
 I was thinking about how to do this when I found out I could spoof IP addresses using IP Aliasing. I created a host-only network for the webserver VM with IP range 1.1.0.0./16, which contains the attacking machine IP, created another Linux machine with multiple IPs assigned, and used a Python script to test this. Sure enough, I was able to create access logs from multiple IPs with just 1 machine. 
 
-This was done by (1) assigning more IPs to the attacking machine network interface (2) adding "deceptiverat.xyz" to `/etc/hosts` with IP `1.1.0.4` (3) using a python script to create and send spoofed packets. The shell command for assigning more IPs and the Python script can be found at [[Webserver files]].
+This was done by (1) assigning more IPs to the attacking machine network interface (2) adding "deceptiverat.xyz" to `/etc/hosts` with IP `1.1.0.4` (3) using a python script to create and send spoofed packets. The shell command for assigning more IPs and the Python script can be found at [Webserver files](https://github.com/DeceptiveRat/Study_Blog/blob/main/File%20System%20Forensics/Post%202%20files/Webserver%20files.md).
 
 Unfortunately, this meant I had to disconnect the webserver from the Internet (because it would have to be connected to the host-only network) when I wanted to add benign logs, but I figured we could pause the attack every once in a while to add benign logs. 
 
