@@ -15,6 +15,9 @@ repository as-is (no Jekyll, no JavaScript needed to read a page):
 The generator owns projects/ and ko/: both are deleted and rebuilt on every
 run. Edit content/site.json, never the generated HTML.
 
+The build also stops, before writing anything, if a page or a post copy would
+show the site's email address, as text or inside a hex dump.
+
 Usage:  python3 build.py
 Tests:  python3 -m pytest
 """
@@ -129,6 +132,7 @@ UI = {
         "resume_sections": ["Summary", "Key achievements", "Experience & education", "Selected projects", "Skills", "Additional information"],
         "print": "Print / Save as PDF",
         "email": "Email",
+        "skip": "Skip to content",
     },
     "ko": {
         "lang_switch": "English",
@@ -170,9 +174,12 @@ UI = {
         "resume_sections": ["요약", "주요 성과", "경력 및 학력", "주요 프로젝트", "기술", "기타"],
         "print": "인쇄 / PDF로 저장",
         "email": "이메일",
+        "skip": "본문 바로가기",
     },
 }
 SECTION_IDS = ["profile", "projects", "writing", "capabilities", "background"]
+# Target of the skip link. Heading ids never contain an underscore, so no post heading can take it.
+MAIN_ID = "main_content"
 FEED_TITLE = f"DeceptiveRat — {UI['en']['titles'][2]}"
 
 
@@ -404,7 +411,7 @@ def _validate_image(proj, p, images_root):
 
 
 def _og_image(proj, p, images_root):
-    """An optional PNG used as this project's link preview (og:image)."""
+    """An optional PNG used as the link preview (og:image) of a project or a post."""
     name = proj.get("ogImage")
     if name is None:
         return None
@@ -632,7 +639,7 @@ def _reading_minutes(source):
     return max(1, -(-words // WORDS_PER_MINUTE))
 
 
-def _validate_writing(raw, posts_root):
+def _validate_writing(raw, posts_root, images_root):
     items = []
     for i, w in enumerate(_list(_req(raw, "writing", "content"), "writing", True)):
         p = f"writing[{i}]"
@@ -651,7 +658,10 @@ def _validate_writing(raw, posts_root):
             "slug": None,
             "date": None if w.get("date") is None else _date(w["date"], f"{p}.date"),
             "minutes": None,
+            "og_image": _og_image(w, p, images_root),
         }
+        if item["og_image"] and "slug" not in w:
+            raise ContentError(f"{p}.ogImage", "needs a slug: only a published post has a page to preview")
         if "slug" in w:
             slug = w["slug"]
             if not isinstance(slug, str) or not ID_RE.match(slug):
@@ -662,7 +672,9 @@ def _validate_writing(raw, posts_root):
                 raise ContentError(f"{p}.slug", f"missing posts/{slug}/index.md")
             text = source.read_text(encoding="utf-8")
             body, images, toc = render_post_markdown(text, f"{p}.slug", post_dir)
-            item.update(slug=slug, body=body, images=images, post_dir=post_dir, toc=toc, minutes=_reading_minutes(text))
+            item.update(
+                slug=slug, source=text, body=body, images=images, post_dir=post_dir, toc=toc, minutes=_reading_minutes(text)
+            )
         items.append(item)
     return items
 
@@ -746,7 +758,7 @@ def load_content(content_file: Path) -> dict:
     filters = _validate_filters(raw)
     profile = _validate_profile(raw)
     filter_keys = {key for key, _ in filters}
-    writing = _validate_writing(raw, Path(content_file).parent / "posts")
+    writing = _validate_writing(raw, Path(content_file).parent / "posts", Path(content_file).parent / "images")
     published = {w["slug"] for w in writing if w["slug"]}
     seen_ids: set[str] = set()
     projects = [
@@ -817,7 +829,27 @@ class Ctx:
         return f"{self.site['url']}/{rel}"
 
 
-def head(ctx, title, description, en_rel, ko_rel, og_type="website", indexable=True, og_image=None):
+def person_data(site, lang):
+    """The site owner for search engines: name and public profiles, never the email address."""
+    return {
+        "@type": "Person",
+        "name": site["name"][lang],
+        "url": f"{site['url']}/",
+        "sameAs": [url for url in (site["github"], site["linkedin"]) if url],
+    }
+
+
+def structured_data(data):
+    """A schema.org block for search engines. <, > and & are escaped so that no text can end the script element."""
+    if data is None:
+        return ""
+    text = json.dumps({"@context": "https://schema.org", **data}, ensure_ascii=False)
+    for ch in "<>&":
+        text = text.replace(ch, f"\\u{ord(ch):04x}")
+    return f'  <script type="application/ld+json">{text}</script>\n'
+
+
+def head(ctx, title, description, en_rel, ko_rel, og_type="website", indexable=True, og_image=None, data=None):
     url = ctx.abs_url(ctx.rel)
     og = og_image or DEFAULT_OG
     feed = ""
@@ -858,8 +890,13 @@ def head(ctx, title, description, en_rel, ko_rel, og_type="website", indexable=T
   <link rel="icon" type="image/svg+xml" href="{ctx.href('favicon.svg')}" />
 {feed}  <link rel="stylesheet" href="{ctx.asset('style.css')}" />
   <script src="{ctx.asset('site.js')}" defer></script>
-</head>
+{structured_data(data)}</head>
 """
+
+
+def skip_link(ctx):
+    """First link on pages with a sidebar, so keyboard users can go straight to the page's own content."""
+    return f'  <a class="skip-link" href="#{MAIN_ID}">{esc(ctx.ui["skip"])}</a>'
 
 
 def handle_actions(ctx, counterpart_rel):
@@ -1099,8 +1136,10 @@ def render_index(content, lang, cv_exists):
         site["description"][lang],
         page_rel("en", "index.html"),
         page_rel("ko", "index.html"),
+        data={**person_data(site, lang), "description": site["description"][lang]},
     )
     page += f"""<body>
+{skip_link(ctx)}
   <div class="layout">
     <aside class="sidebar" aria-label="Profile">
       <div class="sidebar-top">
@@ -1118,7 +1157,7 @@ def render_index(content, lang, cv_exists):
 {contact_links(ctx, cv_exists)}
     </aside>
 
-    <main class="content">
+    <main class="content" id="{MAIN_ID}">
       <section id="profile" class="section{' hero' if site['tagline'] else ''}">
         {profile_header}
         {intro}
@@ -1213,6 +1252,7 @@ def render_project(content, lang, index, cv_exists):
         og_image=proj["og_image"],
     )
     page += f"""<body>
+{skip_link(ctx)}
   <div class="layout">
     <aside class="sidebar" aria-label="{esc(ui['projects_aria'])}">
       <div class="sidebar-top">
@@ -1228,7 +1268,7 @@ def render_project(content, lang, index, cv_exists):
 {contact_links(ctx, cv_exists, all_projects)}
     </aside>
 
-    <main class="content">
+    <main class="content" id="{MAIN_ID}">
       <article class="detail-article">
         <header class="detail-header">
           <div class="detail-top-row"><span class="section-code">{ctx.t(proj['detail_domain'])}</span><span class="status-badge {proj['status']}">{status_label(ctx, proj)}</span></div>
@@ -1297,6 +1337,7 @@ def render_about(content, lang, cv_exists):
         page_rel("ko", "about.html"),
     )
     page += f"""<body>
+{skip_link(ctx)}
   <div class="layout">
     <aside class="sidebar" aria-label="{esc(title)}">
       <div class="sidebar-top">
@@ -1312,7 +1353,7 @@ def render_about(content, lang, cv_exists):
 {contact_links(ctx, cv_exists)}
     </aside>
 
-    <main class="content">
+    <main class="content" id="{MAIN_ID}">
       <article class="detail-article about-article">
         <header class="detail-header">
           <div class="detail-top-row"><span class="section-code">{esc(ui['about_code'])}</span></div>
@@ -1448,6 +1489,7 @@ def render_writing_index(content, lang, cv_exists):
         page_rel("ko", "writing.html"),
     )
     page += f"""<body>
+{skip_link(ctx)}
   <div class="layout">
     <aside class="sidebar" aria-label="{esc(ui['writing_label'])}">
       <div class="sidebar-top">
@@ -1463,7 +1505,7 @@ def render_writing_index(content, lang, cv_exists):
 {contact_links(ctx, cv_exists)}
     </aside>
 
-    <main class="content">
+    <main class="content" id="{MAIN_ID}">
       <section class="writing-index">
         <header class="detail-header">
           <div class="detail-top-row"><span class="section-code">{esc(ui['codes'][2])}</span></div>
@@ -1600,6 +1642,18 @@ def render_post(content, lang, post, published, cv_exists):
 
     back = ctx.href(page_rel(lang, "writing.html")) if content["writing_index"] else f"{ctx.href(home)}#writing"
     all_writing = f'<a href="{back}" class="action-btn all-writing-btn">{esc(ui["all_writing"])}</a>'
+    data = {
+        "@type": "BlogPosting",
+        "headline": title,
+        "description": post["desc"][lang],
+        "url": ctx.abs_url(rel),
+        "inLanguage": post["post_lang"],
+        "author": person_data(ctx.site, lang),
+    }
+    if post["date"]:
+        data["datePublished"] = post["date"]
+    if post["og_image"]:
+        data["image"] = f"{ctx.site['url']}/images/{post['og_image']['src']}"
     page = head(
         ctx,
         f"{title} — DeceptiveRat",
@@ -1607,8 +1661,11 @@ def render_post(content, lang, post, published, cv_exists):
         page_rel("en", f"writing/{slug}.html"),
         page_rel("ko", f"writing/{slug}.html"),
         og_type="article",
+        og_image=post["og_image"],
+        data=data,
     )
     page += f"""<body>
+{skip_link(ctx)}
   <div class="layout">
     <aside class="sidebar" aria-label="{esc(ui['writing_label'])}">
       <div class="sidebar-top">
@@ -1624,7 +1681,7 @@ def render_post(content, lang, post, published, cv_exists):
 {contact_links(ctx, cv_exists, all_writing)}
     </aside>
 
-    <main class="content">
+    <main class="content" id="{MAIN_ID}">
       <article class="detail-article">
         <header class="detail-header">
           <div class="detail-top-row"><span class="section-code">{ctx.t(post['topic'])}</span><span class="post-lang">{esc(ui['post_lang'][post['post_lang']])}</span>{post_meta(ctx, post)}</div>
@@ -1673,6 +1730,39 @@ def render_site(content, cv_exists):
 
 
 # ---------------------------------------------------------------------------
+# Address check: the site's email address must not be readable in what is published
+# ---------------------------------------------------------------------------
+
+TAG_RE = re.compile(r"<[^>]*>")
+
+
+def _address_re(user, domain):
+    """Matches the site's address as text, and its part up to the @ as hex bytes.
+
+    Between two characters it allows what a dump puts there: the zero bytes of
+    UTF-16 (printed as 00 or as dots), and the end of a row, meaning the rest of
+    the line and the columns before the next row's data.
+    """
+    text_gap = r"(?:(?:\.|\\x00){0,3}|[.| \t]{0,9}\n(?:[^\n]{0,120}?[ \t|])?\.{0,3})"
+    separator = r"[^0-9a-z\n]{0,4}(?:0?x)?"
+    zeros = rf"(?:00{separator}){{0,3}}"
+    hex_gap = rf"{separator}{zeros}(?:[^\n]{{0,40}}\n[ \t]*(?:\S{{4,20}}\s+)?(?:0?x)?{zeros})?"
+    text = text_gap.join(re.escape(ch) for ch in f"{user}@{domain}")
+    hexed = hex_gap.join(f"(?:{ch.lower().encode().hex()}|{ch.upper().encode().hex()})" for ch in f"{user}@")
+    return re.compile(f"{text}|{hexed}", re.IGNORECASE)
+
+
+def _check_address(content, pages):
+    """Stop the build if a page, or the post copy it is made from, shows the site's email address."""
+    address = _address_re(content["site"]["email_user"], content["site"]["email_domain"])
+    documents = [(rel, form) for rel, page in pages for form in (page, TAG_RE.sub("", page))]
+    documents += [(f"posts/{w['slug']}/index.md", w["source"]) for w in content["writing"] if w["slug"]]
+    for rel, text in documents:
+        if address.search(unquote(html.unescape(text))):
+            raise ContentError(rel, "shows the site's email address, as text or in a hex dump; mask it before publishing")
+
+
+# ---------------------------------------------------------------------------
 # Entry point
 # ---------------------------------------------------------------------------
 
@@ -1681,7 +1771,7 @@ def build_site(content_file, out_dir) -> list[str]:
     """Validate content_file and write the site into out_dir.
 
     Returns the relative paths written. Raises ContentError (and writes
-    nothing) if the content is invalid.
+    nothing) if the content is invalid or would show the site's email address.
     """
     out_dir = Path(out_dir)
     content = load_content(Path(content_file))
@@ -1691,6 +1781,7 @@ def build_site(content_file, out_dir) -> list[str]:
         if (out_dir / name).is_file()
     }
     pages = render_site(content, cv_exists=(out_dir / "cv.pdf").is_file())
+    _check_address(content, pages)
 
     for owned in OWNED_DIRS:
         target = out_dir / owned
@@ -1717,9 +1808,9 @@ def build_site(content_file, out_dir) -> list[str]:
             (out_dir / "images").mkdir(parents=True, exist_ok=True)
             shutil.copy2(item["path"], out_dir / "images" / item["src"])
             written.append(f"images/{item['src']}")
-    for proj in content["projects"]:
-        if proj["og_image"]:
-            item = proj["og_image"]
+    for owner in content["projects"] + content["writing"]:
+        if owner["og_image"]:
+            item = owner["og_image"]
             (out_dir / "images").mkdir(parents=True, exist_ok=True)
             shutil.copy2(item["path"], out_dir / "images" / item["src"])
             written.append(f"images/{item['src']}")

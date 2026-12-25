@@ -1,22 +1,28 @@
 # Test audit: tests/test_build.py and tests/test_import_posts.py
 
-Targets: `build.py` (`build_site`, `build_sitemap`, `ContentError`) and `import_posts.py` (`import_posts`, `PostImportError`, `make_webp_converter`). 306 test cases from 111 test functions, all passing.
+Targets: `build.py` (`build_site`, `build_sitemap`, `ContentError`), `draw_previews.py` (`draw_previews`) and `import_posts.py` (`import_posts`, `PostImportError`, `make_webp_converter`). 384 test cases from 132 test functions, all passing.
 
 ## Self-Audit Checklist
 
-- (a) **Zero internal mocks:** yes. Every test builds real files under `tmp_path` or a `TemporaryDirectory` and reads them back with an independent `html.parser`-based reader defined in the test file. The only patch is the autouse fixture that blocks `socket.socket.connect`. The import tests pass a small real converter function (`to_webp_name`) instead of ImageMagick; one extra test runs the real ImageMagick converter and is skipped when it is not installed.
+- (a) **Zero internal mocks:** yes. Every test builds real files under `tmp_path` or a `TemporaryDirectory` and reads them back with an independent `html.parser`-based reader defined in the test file. The only patch is the autouse fixture that blocks `socket.socket.connect`. The import tests pass a small real converter function (`to_webp_name`) instead of ImageMagick; one extra test runs the real ImageMagick converter and is skipped when it is not installed. The preview tests pass a function that saves the SVG instead of running Inkscape.
 - (b) **Zero imported implementation constants:** yes. Only the public functions and error classes listed above are imported. The UI strings, ID regex, theme script and owned-directory list in `build.py` are not imported; tests check behaviour through attributes (`data-lang-switch`, `class="title-link"`, `rel="canonical"`) and file paths.
-- (c) **Zero bare `Exception` assertions:** yes. Every error test uses `pytest.raises(ContentError)` or `pytest.raises(PostImportError)` and asserts the exact `.path` or `.slug`.
-- (d) **Exact `==` assertions on outputs:** yes, with one partial exception. `test_real_site_css_fonts_exist` asserts `len(font_urls) >= 2` inside its tuple, because the number of font faces is a styling choice. It still asserts `missing == []` exactly.
+- (c) **Zero bare `Exception` assertions:** yes. Every error test uses `pytest.raises(ContentError)` or `pytest.raises(PostImportError)` and asserts the exact `.path` or `.slug`. The address and post preview tests use a helper, `build_result`, that catches only `ContentError` and returns its path.
+- (d) **Exact `==` assertions on outputs:** yes, with two partial exceptions. `test_real_site_css_fonts_exist` asserts `len(font_urls) >= 2` inside its tuple, because the number of font faces is a styling choice. It still asserts `missing == []` exactly. `test_preview_shows_the_whole_title_inside_the_frame` compares positions with limits, because the exact layout is a design choice. It still asserts the title's words exactly.
 
 Not applied, and why:
 
 - **`tracemalloc` ceiling:** not used. `build_site` reads one small JSON file and processes no streams or large collections.
-- **Brute-force oracle:** used where an algorithm exists. The link checker, the third-party-host scan, the counterpart mapping, the output-trimming rule (`expected_block`), the PNG header (`png_bytes`), the three WebP header kinds (`webp_bytes`) and the edit-application rule (a plain `str.replace` loop) are re-derived independently in the test file instead of trusting the generator.
+- **Brute-force oracle:** used where an algorithm exists. The link checker, the third-party-host scan, the counterpart mapping, the output-trimming rule (`expected_block`), the PNG header (`png_bytes`), the three WebP header kinds (`webp_bytes`) the edit-application rule (a plain `str.replace` loop), the dump layouts of common tools (`DUMPS`) and the letter widths of the preview font (`LETTER_WIDTHS`) are re-derived independently in the test file instead of trusting the generator.
+
+Not covered by the suite:
+
+- **Inkscape:** `render_with_inkscape` was only run by hand, because the CI has no Inkscape. The pictures it drew were checked by eye.
+- **Look and keyboard behaviour of the skip link:** checked by hand in Chrome (hidden, shown on the first Tab, Enter moves to the content).
+- **Images:** the address check reads text only, so it cannot find an address in a screenshot. It also ignores a fragment, such as the first seven letters of the name.
 
 ## Sabotage Map
 
-Sixty-five of these were confirmed by planting the bug in a scratch copy and watching the suite fail; they are marked [verified].
+Eighty-six of these were confirmed by planting the bug in a scratch copy and watching the suite fail; they are marked [verified].
 
 | Test | Shortcut or bug it catches |
 |---|---|
@@ -121,6 +127,27 @@ Sixty-five of these were confirmed by planting the bug in a scratch copy and wat
 | `test_bad_contribution_is_rejected_with_its_path` | Missing or empty `mine`, wrongly shaped or empty `team`, blank or half-translated items accepted, or the wrong field reported. [verified for an empty `mine`] |
 | `test_contribution_text_is_escaped` | Contribution text inserted as raw HTML (a `<script>`, or `&amp;` decoded). [verified] |
 | `test_contribution_items_round_trip_in_order` (Hypothesis) | Items reordered, dropped or corrupted for arbitrary Unicode text. |
+| `test_address_in_a_dump_stops_the_build_wherever_the_rows_break` | A dump layout, a UTF-16 dump or a row break that hides the address from the check, or a masked hex column next to a readable text column. [verified for UTF-16, row breaks, byte prefixes and the text column] |
+| `test_masking_the_end_of_the_name_in_a_dump_lets_the_build_pass` (Hypothesis) | A check that misses the address between random bytes, or that still fires when only the domain is readable. [verified for both] |
+| `test_address_in_a_post_stops_the_build_in_every_spelling` | Upper case, percent-encoding, tags inside the address, `\x00` or dots between letters, link targets, or a dump cut off after the @ getting past the check. [verified for all] |
+| `test_address_with_a_character_that_html_escapes_stops_the_build` | Searching the page source without undoing HTML escaping, which hides an address with an `&`. [verified] |
+| `test_address_in_the_content_file_stops_the_build_at_the_page_that_shows_it` | Checking only posts or only English pages, or naming the wrong page. [verified for unchecked pages] |
+| `test_address_hidden_by_trimming_is_still_found_in_the_post_copy` | Checking only the rendered page, although the Markdown copy in `content/posts/` is public too and is not shortened. [verified] |
+| `test_text_that_only_resembles_the_address_does_not_stop_the_build` | False alarms on the domain or the name alone, on another address, or on regex characters in the address, or a crash on a letter without a one-letter upper case. [verified for all] |
+| `test_a_refused_address_leaves_the_existing_site_untouched` | Deleting or overwriting pages before the check runs. [verified] |
+| `test_every_page_with_a_sidebar_starts_with_a_link_to_its_content` | A page type without the skip link or its target, the link placed after the sidebar, English text on Korean pages, or a post heading that takes the target's id. [verified for all] |
+| `test_home_and_post_pages_describe_themselves_to_search_engines` | Structured data on the wrong pages, the page's language used instead of the post's, an English name or URL on Korean pages, or the email address included. [verified for all] |
+| `test_structured_data_leaves_out_what_the_content_does_not_have` | `null` written for a missing date or LinkedIn profile. [verified for both] |
+| `test_structured_data_cannot_end_its_script_element` | Text such as `</script>` ending the block, or escaping or trimming that changes the text. [verified for all] |
+| `test_structured_data_text_round_trips` (Hypothesis) | Escaping that corrupts arbitrary Unicode titles and descriptions. [verified for HTML escaping] |
+| `test_post_link_preview_uses_its_own_png` | The preview not copied, not linked, missing from the structured data, or used on other pages. [verified for the first three] |
+| `test_bad_post_link_previews_are_rejected` | A missing, wrong-type, truncated or outside file accepted, or a preview on an entry without a page. [verified for an entry without a page] |
+| `test_every_link_preview_of_the_real_site_exists` | A page of the real site pointing at a preview image that was never copied. [verified] |
+| `test_previews_are_drawn_only_under_the_name_of_their_post` | A hand-made picture overwritten, the wrong language drawn, or a picture for an entry without a page. [verified for all] |
+| `test_preview_shows_the_whole_title_inside_the_frame` (Hypothesis) | Words lost at line breaks, text running out of the frame or into the texts above and below, overlapping lines, or unescaped text. [verified for all] |
+| `test_preview_titles_are_large_and_break_evenly` | Titles drawn smaller than needed, or one word left alone on the last line. [verified for both] |
+| `test_a_title_that_cannot_be_drawn_fails_before_anything_is_drawn` | Some pictures replaced before a bad title is found, or a title that is too long drawn anyway. [verified for both] |
+| `test_preview_text_is_escaped` | Titles or topics inserted into the SVG as markup. [verified for both] |
 
 ## Sabotage Map: tests/test_import_posts.py
 

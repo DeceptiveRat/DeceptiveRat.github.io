@@ -76,7 +76,7 @@
         }
       },
       {
-        "value": "2,300+",
+        "value": "2,500+",
         "label": {
           "en": "automated tests in agent-board and Antigravity-Rewinder",
           "ko": "agent-board와 Antigravity-Rewinder의 자동화 테스트"
@@ -198,24 +198,24 @@
       ],
       "metrics": [
         {
-          "value": "72%",
+          "value": "67%",
           "label": {
-            "en": "of the team's non-merge commits (328 of 457)",
-            "ko": "팀 비병합 커밋 중 내 비중 (457개 중 328개)"
+            "en": "of the team's non-merge commits (500 of 750)",
+            "ko": "팀 비병합 커밋 중 내 비중 (750개 중 500개)"
           }
         },
         {
-          "value": "~1,500",
+          "value": "~2,300",
           "label": {
-            "en": "of the project's ~3,970 tests are mine",
-            "ko": "전체 약 3,970개 테스트 중 내 몫"
+            "en": "of the project's ~6,200 tests are mine",
+            "ko": "전체 약 6,200개 테스트 중 내 몫"
           }
         },
         {
           "value": "11×",
           "label": {
-            "en": "faster case preparation on a 50k-node graph (717 s → 63 s)",
-            "ko": "5만 노드 그래프의 사례 준비 속도 (717초 → 63초)"
+            "en": "faster masking-table build on a 50k-node graph (717 s → 63 s)",
+            "ko": "5만 노드 그래프의 마스킹 표 생성 속도 (717초 → 63초)"
           }
         },
         {
@@ -246,10 +246,7 @@
             "en": "Period",
             "ko": "기간"
           },
-          "value": {
-            "en": "2026.09 – Present",
-            "ko": "2026.09 – 현재"
-          }
+          "value": "2026.08 – 2026.12"
         },
         {
           "label": {
@@ -266,7 +263,7 @@
             "en": "Stack",
             "ko": "스택"
           },
-          "value": "Python 3.11–3.13, Neo4j, Cypher, MCP, pytsk3, dissect, Docker, PyInstaller, pytest, Hypothesis"
+          "value": "Python 3.11–3.13, Rust, Neo4j, Cypher, MCP, pytsk3, dissect, Docker, PyInstaller, pytest, Hypothesis"
         },
         {
           "label": {
@@ -275,31 +272,35 @@
           },
           "value": {
             "en": "Private org repository (patent disclosure & paper in progress; high-level outcomes only)",
-            "ko": "비공개 조직 저장소 (특허 출원 및 논문 진행 중으로 개략적인 결과만 공개)"
+            "ko": "비공개 조직 저장소 (발명 신고 및 논문 진행 중으로 개략적인 결과만 공개)"
           }
         }
       ],
       "contribution": {
         "mine": [
           {
-            "en": "PM: plans, schedule, weekly reports and both interim presentations",
-            "ko": "PM: 계획, 일정, 주간 보고, 두 차례 중간 발표"
+            "en": "PM: plans, schedule, weekly reports, both interim presentations and the final presentation",
+            "ko": "PM: 계획, 일정, 주간 보고, 두 차례 중간 발표와 최종 발표"
           },
           {
             "en": "Google Antigravity parser, and the reverse engineering of its 26 artifact categories",
             "ko": "Google Antigravity 파서와 아티팩트 26개 범주의 리버스 엔지니어링"
           },
           {
-            "en": "Shared Neo4j provenance graph core (96% mine) that every agent pipeline extends",
-            "ko": "모든 에이전트 파이프라인이 확장하는 공용 Neo4j 프로비넌스 그래프 코어(96% 직접 작성)"
+            "en": "Shared Neo4j provenance graph core (81% mine) that every agent pipeline extends",
+            "ko": "모든 에이전트 파이프라인이 확장하는 공용 Neo4j 프로비넌스 그래프 코어(81% 직접 작성)"
           },
           {
-            "en": "Windows OS correlation framework and all eight artifact parsers",
-            "ko": "Windows OS 연계 프레임워크와 아티팩트 파서 8종 전체"
+            "en": "Windows OS correlation framework and eight of its nine artifact parsers",
+            "ko": "Windows OS 연계 프레임워크와 아티팩트 파서 9종 중 8종"
           },
           {
-            "en": "LLM masking layer, benchmark harness and the Windows release build",
-            "ko": "LLM 마스킹 계층, 벤치마크 하네스, Windows 배포 빌드"
+            "en": "LLM masking layer (80% mine), benchmark harness and the Windows release build",
+            "ko": "LLM 마스킹 계층(80% 직접 작성), 벤치마크 하네스, Windows 배포 빌드"
+          },
+          {
+            "en": "Rust acceleration for the slowest parsing and recovery steps",
+            "ko": "가장 느린 파싱·복구 단계의 Rust 가속"
           }
         ],
         "team": [
@@ -314,6 +315,10 @@
           {
             "en": "Query and explore layers, and the React web UI",
             "ko": "질의·탐색 계층과 React 웹 UI"
+          },
+          {
+            "en": "The ninth OS artifact parser (registry Run keys) and the AWS deployment",
+            "ko": "아홉 번째 OS 아티팩트 파서(레지스트리 Run 키)와 AWS 배포"
           }
         ]
       },
@@ -341,20 +346,24 @@
           },
           "bullets": [
             {
-              "en": "Google Antigravity parser (~6,000 LOC): reverse-engineered 26 artifact categories and built session discovery, deleted/rewound session recovery, and multi-record tamper detection.",
-              "ko": "Google Antigravity 파서(약 6,000 LOC): 26개 아티팩트 범주를 리버스 엔지니어링하고, 세션 탐색, 삭제·되감기된 세션 복구, 다중 기록 기반 변조 탐지를 구현했습니다."
+              "en": "Google Antigravity parser (~7,000 LOC): reverse-engineered 26 artifact categories and built session discovery, deleted/rewound session recovery, and multi-record tamper detection.",
+              "ko": "Google Antigravity 파서(약 7,000 LOC): 26개 아티팩트 범주를 리버스 엔지니어링하고, 세션 탐색, 삭제·되감기된 세션 복구, 다중 기록 기반 변조 탐지를 구현했습니다."
             },
             {
-              "en": "Shared Neo4j provenance core (~4,800 LOC, 96% owned): the W3C-PROV-style graph schema and builder that all four agent pipelines (Antigravity, Claude Code, Codex, Cursor) extend.",
-              "ko": "공용 Neo4j 프로비넌스 코어(약 4,800 LOC, 96% 직접 작성): 4개 에이전트 파이프라인(Antigravity, Claude Code, Codex, Cursor)이 모두 확장하는 W3C-PROV 방식의 그래프 스키마와 빌더입니다."
+              "en": "Shared Neo4j provenance core (~5,700 LOC, 81% mine): the W3C-PROV-style graph schema and builder that all four agent pipelines (Antigravity, Claude Code, Codex, Cursor) extend.",
+              "ko": "공용 Neo4j 프로비넌스 코어(약 5,700 LOC, 81% 직접 작성): 4개 에이전트 파이프라인(Antigravity, Claude Code, Codex, Cursor)이 모두 확장하는 W3C-PROV 방식의 그래프 스키마와 빌더입니다."
             },
             {
-              "en": "Windows OS correlation framework & disk extraction: base enricher class, eight Windows parsers ($MFT, $UsnJrnl, EVTX, Security, Prefetch, Amcache, BAM, SRUM), and Sleuth Kit (pytsk3) raw disk-image extraction.",
-              "ko": "Windows OS 연계 프레임워크 및 디스크 추출: 기본 enricher 클래스, Windows 파서 8종($MFT, $UsnJrnl, EVTX, Security, Prefetch, Amcache, BAM, SRUM), Sleuth Kit(pytsk3) 기반 원본 디스크 이미지 추출."
+              "en": "Windows OS correlation framework & disk extraction: base enricher class, eight of the nine Windows parsers ($MFT, $UsnJrnl, EVTX, Security, Prefetch, Amcache, BAM, SRUM), and Sleuth Kit (pytsk3) raw disk-image extraction.",
+              "ko": "Windows OS 연계 프레임워크 및 디스크 추출: 기본 enricher 클래스, Windows 파서 9종 중 8종($MFT, $UsnJrnl, EVTX, Security, Prefetch, Amcache, BAM, SRUM), Sleuth Kit(pytsk3) 기반 원본 디스크 이미지 추출."
             },
             {
-              "en": "DLP masking layer (~7,000 LOC, 100% owned): pseudonymizes sensitive case data before external LLM queries, with 364 tests including planted-marker leak checks; batched writes reduced case prep on a 49,902-node / 296,522-edge graph from 717 s to 63 s.",
-              "ko": "DLP 마스킹 계층(약 7,000 LOC, 100% 직접 작성): 외부 LLM에 질의하기 전에 민감한 사건 데이터를 가명 처리하며, 심어 둔 마커로 유출 여부를 확인하는 테스트를 포함해 364개 테스트를 갖췄습니다. 일괄 쓰기로 49,902개 노드·296,522개 엣지 그래프의 사건 준비 시간을 717초에서 63초로 줄였습니다."
+              "en": "DLP masking layer (~10,500 LOC, 80% mine): pseudonymizes sensitive case data before external LLM queries, with about 700 tests including planted-marker leak checks; batched writes cut the masking-table build on a 49,902-node / 296,522-edge graph from 717 s to 63 s (building the index took another 23 s).",
+              "ko": "DLP 마스킹 계층(약 10,500 LOC, 80% 직접 작성): 외부 LLM에 질의하기 전에 민감한 사건 데이터를 가명 처리하며, 심어 둔 마커로 유출 여부를 확인하는 테스트를 포함해 약 700개 테스트를 갖췄습니다. 일괄 쓰기로 49,902개 노드·296,522개 엣지 그래프의 마스킹 표 생성 시간을 717초에서 63초로 줄였습니다(색인 생성에는 23초가 더 걸렸습니다)."
+            },
+            {
+              "en": "Rust acceleration for the slowest steps, with a Python fallback: a 335 MB $MFT from 10.9 s to 1.1 s, 1,002 compressed Prefetch files from 34.2 s to 0.5 s, a 31 MB Security event log from 15.9 s to 1.4 s, and deleted-record carving in a 347 MB Cursor database from 62.9 s to 8.7 s.",
+              "ko": "가장 느린 단계의 Rust 가속(Rust를 쓸 수 없으면 Python으로 실행): 335MB $MFT 10.9초 → 1.1초, 압축된 Prefetch 파일 1,002개 34.2초 → 0.5초, 31MB Security 이벤트 로그 15.9초 → 1.4초, 347MB Cursor DB의 삭제 기록 카빙 62.9초 → 8.7초."
             },
             {
               "en": "Release & QA: loopback-only Docker Neo4j provisioning, one-command MCP setup, single-file PyInstaller Windows build, and graph-verifier scorecards.",
@@ -364,8 +373,8 @@
         },
         {
           "heading": {
-            "en": "Verification & Preliminary Benchmark",
-            "ko": "검증 및 예비 벤치마크"
+            "en": "Verification & Final Evaluation",
+            "ko": "검증 및 최종 평가"
           },
           "bullets": [
             {
@@ -373,8 +382,24 @@
               "ko": "그래프 기반 LLM 분석가(MCP를 통한 Neo4j)와 원본 아티팩트를 읽는 LLM을 비교하는 컨테이너 기반 A/B 벤치마크를 구축했으며, 컨테이너 격리와 엄격한 실행 유효성 검사를 적용했습니다."
             },
             {
-              "en": "Preliminary interim-deck results: 100% vs. 94.7% and 93.2% vs. 53.2% accuracy; over 100 repeated queries, the graph-backed analyst produced 1 consistent answer vs. 19 different answers from raw logs.",
-              "ko": "중간 발표 기준 예비 결과: 정확도 100% 대 94.7%, 93.2% 대 53.2%. 동일 질의를 100회 반복했을 때 그래프 기반 분석가는 일관된 답 1개를, 원본 로그 기반은 서로 다른 답 19개를 냈습니다."
+              "en": "Final evaluation, presented 2026-12-19, using Claude Haiku 5.5: the people testing were separate from the people fixing the code, the final run used new data and new prompts with the code frozen, and answers were graded automatically against answer keys.",
+              "ko": "최종 평가(2026-12-19 발표, Claude Haiku 5.5 사용): 테스트하는 인원과 코드를 고치는 인원을 나누었고, 마지막 평가는 코드를 더 고치지 않고 새 데이터와 새 프롬프트로 진행했으며, 답은 정답지로 자동 채점했습니다."
+            },
+            {
+              "en": "Graph vs. raw logs: the graph-backed analyst was more accurate than an agent reading the raw logs on Claude Code sessions (94.2% vs. 86.0%) and Antigravity sessions (91.2% vs. 81.1%), in about a fifth of the time (20.6 vs. 98.5 minutes and 17.6 vs. 94.5 minutes).",
+              "ko": "그래프 대 원본 로그: Claude Code 세션(94.2% 대 86.0%)과 Antigravity 세션(91.2% 대 81.1%)에서는 그래프 기반 분석가가 원본 로그를 읽는 에이전트보다 정확했고, 시간은 약 5분의 1만 걸렸습니다(20.6분 대 98.5분, 17.6분 대 94.5분)."
+            },
+            {
+              "en": "Where the graph fell short: reading the raw logs was more accurate for Codex (91.1% vs. 87.4%) and Cursor (75.7% vs. 66.7%).",
+              "ko": "그래프가 뒤진 경우: Codex(91.1% 대 87.4%)와 Cursor(75.7% 대 66.7%)에서는 원본 로그를 읽는 쪽이 더 정확했습니다."
+            },
+            {
+              "en": "A smaller lead with a local model: on Claude Code sessions, Qwen3.8-27B scored 87.8% with the graph and 85.6% on the raw logs, a gap of 2.2 points instead of the 8.2 points seen with Haiku.",
+              "ko": "로컬 모델에서는 줄어든 차이: Claude Code 세션에서 Qwen3.8-27B의 정확도는 그래프 87.8%, 원본 로그 85.6%로, Haiku에서 8.2%p였던 차이가 2.2%p에 그쳤습니다."
+            },
+            {
+              "en": "Masking, reported separately because its 9 questions were chosen after seeing earlier results, to show what the graph does well. Scores out of 96, averaged over 8 runs: the harness scored 90.4 without masking and 89.1, 88.0 and 79.2 at masking levels 1 to 3; Claude Code on the raw files scored 67.0, and 57.5 behind Google Cloud DLP.",
+              "ko": "마스킹 평가는 별도로 보고합니다. 9개 문항을 앞선 결과를 본 뒤 그래프의 강점을 보여 주려고 골랐기 때문입니다. 96점 만점, 8회 평균으로 하네스는 마스킹 없이 90.4점, 마스킹 1~3단계에서 각각 89.1점, 88.0점, 79.2점이었고, 원본 파일을 읽은 Claude Code는 67.0점, Google Cloud DLP를 거친 Claude Code는 57.5점이었습니다."
             },
             {
               "en": "Designed, specified, reviewed, and verified with AI-assisted coding under test-first and property-testing discipline.",
@@ -619,8 +644,8 @@
       },
       "title": "agent-board",
       "summary": {
-        "en": "Containerized multi-agent CTF framework with an evidence-gated findings board, allow-list egress proxy, and 181-bug mutation testing.",
-        "ko": "증거로 검증되는 발견 보드, 허용 목록 방식 egress 프록시, 181개 버그 뮤테이션 테스트를 갖춘 컨테이너 기반 멀티 에이전트 CTF 프레임워크."
+        "en": "Containerized multi-agent CTF framework with an evidence-gated findings board, allow-list egress proxy, and 185-bug mutation testing.",
+        "ko": "증거로 검증되는 발견 보드, 허용 목록 방식 egress 프록시, 185개 버그 뮤테이션 테스트를 갖춘 컨테이너 기반 멀티 에이전트 CTF 프레임워크."
       },
       "subtitle": {
         "en": "Containerized multi-agent CTF framework with evidence-gated findings and strict egress isolation.",
@@ -634,27 +659,27 @@
           "ko": "Egress 프록시"
         },
         {
-          "en": "1,273 tests",
-          "ko": "테스트 1,273개"
+          "en": "1,470 tests",
+          "ko": "테스트 1,470개"
         }
       ],
       "metrics": [
         {
-          "value": "1,273",
+          "value": "1,470",
           "label": {
             "en": "test cases, with Hypothesis property tests in almost every file",
             "ko": "테스트 케이스 (대부분의 파일에 Hypothesis 속성 테스트)"
           }
         },
         {
-          "value": "179 / 181",
+          "value": "183 / 185",
           "label": {
             "en": "planted bugs caught by the tests; 2 documented survivors",
             "ko": "테스트가 잡아낸 심은 버그 (남은 2개는 문서화)"
           }
         },
         {
-          "value": "~7,000",
+          "value": "~7,600",
           "label": {
             "en": "lines of code, standard-library Python at runtime",
             "ko": "코드 줄 수 (실행 시 Python 표준 라이브러리만 사용)"
@@ -699,8 +724,8 @@
             "ko": "규모"
           },
           "value": {
-            "en": "~6,950 LOC (Python stdlib, Bash, frontend, Docker) · 11,134 LOC tests (1,273 test cases)",
-            "ko": "약 6,950 LOC(Python 표준 라이브러리, Bash, 프런트엔드, Docker) · 테스트 11,134 LOC(테스트 케이스 1,273개)"
+            "en": "~7,600 LOC (Python stdlib, Bash, frontend, Docker) · ~14,000 LOC tests (1,470 test cases)",
+            "ko": "약 7,600 LOC(Python 표준 라이브러리, Bash, 프런트엔드, Docker) · 테스트 약 14,000 LOC(테스트 케이스 1,470개)"
           }
         },
         {
@@ -744,8 +769,8 @@
               "ko": "잘못된 발견은 삭제하지 않고 반박됨으로 표시하며, 이에 직간접적으로 의존한 발견은 모두 자동으로 재확인 필요로 표시됩니다."
             },
             {
-              "en": "Headless runner (~1,100 LOC) handles event-driven wake-ups, stall replacement, time/dollar/token caps, and human escalation when blocked.",
-              "ko": "헤드리스 러너(약 1,100 LOC)가 이벤트 기반 깨우기, 정체된 에이전트 교체, 시간·비용·토큰 상한, 막혔을 때 사람에게 에스컬레이션을 처리합니다."
+              "en": "Headless runner (~1,500 LOC) handles event-driven wake-ups, stall replacement, time/dollar/token caps, and human escalation when blocked.",
+              "ko": "헤드리스 러너(약 1,500 LOC)가 이벤트 기반 깨우기, 정체된 에이전트 교체, 시간·비용·토큰 상한, 막혔을 때 사람에게 에스컬레이션을 처리합니다."
             }
           ]
         },
@@ -756,8 +781,8 @@
           },
           "bullets": [
             {
-              "en": "One container per agent (8 GB RAM / 4 CPU cap) with read-only challenge and rule mounts verified even under sudo.",
-              "ko": "에이전트마다 컨테이너 1개(메모리 8GB / CPU 4개 상한). 문제와 규칙은 읽기 전용으로 마운트하며, sudo로도 바꿀 수 없음을 검증했습니다."
+              "en": "One container per agent (8 GB memory cap, equal CPU shares) with read-only challenge and rule mounts verified even under sudo.",
+              "ko": "에이전트마다 컨테이너 1개(메모리 8GB 상한, CPU는 균등 배분). 문제와 규칙은 읽기 전용으로 마운트하며, sudo로도 바꿀 수 없음을 검증했습니다."
             },
             {
               "en": "Prompt-injection containment: orchestrator relays only IDs and counts between agents and rejects bidirectional/control characters.",
@@ -780,12 +805,12 @@
           },
           "bullets": [
             {
-              "en": "1,273 test cases including Hypothesis property tests, 24 live Docker container checks, and headless-Chrome XSS verification.",
-              "ko": "Hypothesis 속성 테스트, 실제 Docker 컨테이너 검사 24개, 헤드리스 Chrome XSS 검증을 포함한 테스트 케이스 1,273개."
+              "en": "1,470 test cases including Hypothesis property tests, 24 live Docker container checks, and headless-Chrome XSS verification.",
+              "ko": "Hypothesis 속성 테스트, 실제 Docker 컨테이너 검사 24개, 헤드리스 Chrome XSS 검증을 포함한 테스트 케이스 1,470개."
             },
             {
-              "en": "Mutation testing via tests/sabotage.py plants 181 named bugs; 179 caught and 2 documented survivors, paired with 10 per-module test-audit checklists.",
-              "ko": "tests/sabotage.py로 이름 붙인 버그 181개를 심는 뮤테이션 테스트에서 179개를 잡았고, 남은 2개는 문서화했습니다. 모듈별 테스트 감사 체크리스트 10개를 함께 둡니다."
+              "en": "Mutation testing via tests/sabotage.py plants 185 named bugs; 183 caught and 2 documented survivors, paired with 13 per-module test-audit checklists.",
+              "ko": "tests/sabotage.py로 이름 붙인 버그 185개를 심는 뮤테이션 테스트에서 183개를 잡았고, 남은 2개는 문서화했습니다. 모듈별 테스트 감사 체크리스트 13개를 함께 둡니다."
             },
             {
               "en": "Designed, specified, reviewed, and verified with AI-assisted coding under strict test-first and mutation-testing discipline.",
@@ -1285,22 +1310,22 @@
             "ko": "EXT4 저널 복구와 초 미만 타임스탬프 연구(개인 과제)"
           },
           {
-            "en": "XFS detection tool (team): the superblock parser and one of the detectors; integrated and tested two more detectors; reviewed 3 pull requests",
-            "ko": "XFS 탐지 도구(팀): 슈퍼블록 파서와 탐지기 1개, 탐지기 2개 통합·테스트, PR 3건 리뷰"
+            "en": "XFS detection tool (team): the superblock-slack detector; wired two more detectors into the CLI and tested them; merged 3 pull requests",
+            "ko": "XFS 탐지 도구(팀): 슈퍼블록 슬랙 탐지기 작성, 다른 탐지기 2개를 CLI에 연결하고 테스트, PR 3건 병합"
           },
           {
-            "en": "NTFS anti-forensics detector (team of 4): the wiping rules, the 9-tool wiping dataset and about 3,200 lines of verification scripts",
-            "ko": "NTFS 안티 포렌식 탐지기(4인 팀): 와이핑 규칙, 도구 9종 와이핑 데이터셋, 약 3,200줄의 검증 스크립트"
+            "en": "NTFS anti-forensics detector (team of 4): detection-rate fixes to the USN-journal wiping rule, about 3,200 lines of verification and evaluation scripts, the rule and scoring documents, and the curated 9-tool wiping dataset",
+            "ko": "NTFS 안티 포렌식 탐지기(4인 팀): USN 저널 와이핑 규칙의 탐지율 개선, 약 3,200줄의 검증·평가 스크립트, 규칙·채점 문서, 직접 정리한 도구 9종 와이핑 데이터셋"
           }
         ],
         "team": [
           {
-            "en": "XFS detection tool: the core, the other detectors, the reporter and CI",
-            "ko": "XFS 탐지 도구: 코어, 나머지 탐지기, 보고 모듈, CI"
+            "en": "XFS detection tool: the core and the other detectors",
+            "ko": "XFS 탐지 도구: 코어와 나머지 탐지기"
           },
           {
-            "en": "NTFS detector: the rest of the tool, including the hiding and timestomping rules",
-            "ko": "NTFS 탐지기: 은닉·타임스톰핑 규칙을 포함한 나머지 부분"
+            "en": "NTFS detector: the detection engines and rules",
+            "ko": "NTFS 탐지기: 탐지 엔진과 규칙"
           }
         ]
       },
@@ -1336,8 +1361,8 @@
               "ko": "EXT4: 여러 번 재부팅한 뒤 삭제된 ELF 바이너리를 복구했습니다. ext4 저널(jls/jcat)에서 삭제 전 inode를 찾고, 익스텐트 트리를 직접 디코딩하고, 슬랙을 잘라냈습니다. 서브초 타임스탬프가 0이 되는 조건을 10개 가설로 루프백 실험했습니다(9개 확인)."
             },
             {
-              "en": "NTFS: authored the wiping-detection rules, a 9-tool Windows wiping dataset, and verification scripts (~3,200 LOC) for a team anti-forensics detector; ran Petya in a VM, diffed MBR/sectors/MFT, disassembled 16-bit boot code with ndisasm, and verified $Bitmap recovery by SHA-256.",
-              "ko": "NTFS: 팀의 안티 포렌식 탐지기를 위해 와이핑 탐지 규칙, 9종 도구로 만든 Windows 와이핑 데이터셋, 검증 스크립트(약 3,200 LOC)를 작성했습니다. VM에서 Petya를 실행해 MBR·섹터·MFT를 비교하고, 16비트 부트 코드를 ndisasm으로 디스어셈블했으며, $Bitmap 기반 복구 결과를 SHA-256으로 검증했습니다."
+              "en": "NTFS: for a team anti-forensics detector, improved the detection rate of the USN-journal wiping rule, curated a 9-tool Windows wiping dataset, and wrote the rule and scoring documents and about 3,200 lines of verification and evaluation scripts; ran Petya in a VM, diffed MBR/sectors/MFT, disassembled 16-bit boot code with ndisasm, and verified $Bitmap recovery by SHA-256.",
+              "ko": "NTFS: 팀의 안티 포렌식 탐지기에서 USN 저널 와이핑 규칙의 탐지율을 높이고, 도구 9종의 Windows 와이핑 데이터셋을 정리했으며, 규칙·채점 문서와 약 3,200줄의 검증·평가 스크립트를 작성했습니다. VM에서 Petya를 실행해 MBR·섹터·MFT를 비교하고, 16비트 부트 코드를 ndisasm으로 디스어셈블했으며, $Bitmap 기반 복구 결과를 SHA-256으로 검증했습니다."
             }
           ]
         }
@@ -1478,8 +1503,8 @@
               "ko": "Windows 모듈: IAT·트램펄린 API 후킹, 32·64비트 다이렉트 시스콜, DLL 및 다중 프로세스 인젝션, 키로거, HTTP 다운로더, AES·난독화 헬퍼."
             },
             {
-              "en": "Linux modules: keylogger with C2 server and data hiding.",
-              "ko": "Linux 모듈: C2 서버를 갖춘 키로거, 데이터 은닉."
+              "en": "Linux modules: a C2 server that receives data from the Windows keylogger, and data hiding.",
+              "ko": "Linux 모듈: Windows 키로거가 보내는 데이터를 받는 C2 서버, 데이터 은닉."
             },
             {
               "en": "Each module includes a dedicated markdown write-up; binaries fed directly into custom Volatility 3 memory forensics scenarios.",
@@ -1659,7 +1684,8 @@
       },
       "url": "https://github.com/DeceptiveRat/Study_Blog/blob/main/File%20System%20Forensics/Post%202%20-%20attacking%20AD%20environment.md",
       "slug": "ad-intrusion-lab",
-      "date": "2026-07-25"
+      "date": "2026-07-25",
+      "ogImage": "ad-intrusion-lab-og.png"
     },
     {
       "topic": {
@@ -1677,7 +1703,8 @@
       },
       "url": "https://github.com/DeceptiveRat/Study_Blog/blob/main/Memory%20Forensics/Post%202%20-%20Notepad%20contents.md",
       "slug": "notepad-memory",
-      "date": "2026-04-24"
+      "date": "2026-04-24",
+      "ogImage": "notepad-memory-og.png"
     },
     {
       "topic": {
@@ -1695,7 +1722,8 @@
       },
       "url": "https://github.com/DeceptiveRat/Study_Blog/blob/main/Memory%20Forensics/Post%203%20-%20Notepad%20contents%202.md",
       "slug": "notepad-undo-history",
-      "date": "2026-05-04"
+      "date": "2026-05-04",
+      "ogImage": "notepad-undo-history-og.png"
     },
     {
       "topic": {
@@ -1713,7 +1741,8 @@
       },
       "url": "https://github.com/DeceptiveRat/Study_Blog/blob/main/Memory%20Forensics/Post%204%20-%20Kakaotalk.md",
       "slug": "kakaotalk-credentials-memory",
-      "date": "2026-05-05"
+      "date": "2026-05-05",
+      "ogImage": "kakaotalk-credentials-memory-og.png"
     },
     {
       "topic": {
@@ -1731,7 +1760,27 @@
       },
       "url": "https://github.com/DeceptiveRat/Study_Blog/blob/main/Memory%20Forensics/Post%201%20-%20downloader%20and%20keylogger.md",
       "slug": "keylogger-memory-triage",
-      "date": "2026-04-08"
+      "date": "2026-04-08",
+      "ogImage": "keylogger-memory-triage-og.png"
+    },
+    {
+      "topic": {
+        "en": "MEMORY FORENSICS",
+        "ko": "메모리 포렌식"
+      },
+      "postLang": "en",
+      "title": {
+        "en": "Solving the Kn1ghtfl4r3 memory forensics challenge",
+        "ko": "메모리 포렌식 문제 Kn1ghtfl4r3 풀이"
+      },
+      "desc": {
+        "en": "A DFIR-LABS challenge: from one Windows memory dump through a VeraCrypt container, a locked zip, a PyInstaller program and a KeePass database (CVE-2023-32784) to an AES-encrypted file. Contains the flag.",
+        "ko": "DFIR-LABS 문제. Windows 메모리 덤프 하나에서 시작해 VeraCrypt 컨테이너, 암호가 걸린 zip, PyInstaller 프로그램, KeePass 데이터베이스(CVE-2023-32784)를 거쳐 AES로 암호화된 파일을 복호화한 과정(정답 포함)."
+      },
+      "url": "https://github.com/DeceptiveRat/Study_Blog/blob/main/Writeups/DFIR-LABS/2.%20kn1ghtfl4r3/Solution.md",
+      "slug": "dfir-labs-kn1ghtfl4r3",
+      "date": "2026-04-21",
+      "ogImage": "dfir-labs-kn1ghtfl4r3-og.png"
     },
     {
       "topic": {
@@ -1749,7 +1798,8 @@
       },
       "url": "https://github.com/DeceptiveRat/Study_Blog/blob/main/File%20System%20Forensics/Post%201%20-%20recovering%20deleted%20data%20from%20FAT%20file%20system.md",
       "slug": "fat32-manual-recovery",
-      "date": "2026-04-09"
+      "date": "2026-04-09",
+      "ogImage": "fat32-manual-recovery-og.png"
     },
     {
       "topic": {
@@ -1767,7 +1817,8 @@
       },
       "url": "https://github.com/DeceptiveRat/Study_Blog/blob/main/%ED%95%9C%EA%B5%AD%EC%96%B4_%EC%9E%90%EB%A3%8C/%EC%9E%90%EB%A3%8C%201%20-%20%EB%94%94%EC%A7%80%ED%84%B8%20%ED%8F%AC%EB%A0%8C%EC%8B%9D%EC%9D%B4%EB%9E%80%3F.md",
       "slug": "digital-forensics-intro",
-      "date": "2026-05-26"
+      "date": "2026-05-26",
+      "ogImage": "digital-forensics-intro-og.png"
     },
     {
       "topic": {
@@ -1785,7 +1836,8 @@
       },
       "url": "https://github.com/DeceptiveRat/Study_Blog/blob/main/%ED%95%9C%EA%B5%AD%EC%96%B4_%EC%9E%90%EB%A3%8C/%EC%9E%90%EB%A3%8C%202%20-%20%EB%94%94%EC%A7%80%ED%84%B8%20%EC%A6%9D%EA%B1%B0%20%EC%88%98%EC%A7%91.md",
       "slug": "digital-evidence-acquisition",
-      "date": "2026-05-26"
+      "date": "2026-05-26",
+      "ogImage": "digital-evidence-acquisition-og.png"
     }
   ],
   "capabilities": [
@@ -2007,8 +2059,8 @@
               "ko": "디스크와 메모리 포렌식"
             },
             "text": {
-              "en": "Worked through Carrier's File System Forensic Analysis and all 26 chapters of The Art of Memory Forensics, then turned what I learned into controlled experiments and original Volatility 3 plugins.",
-              "ko": "Carrier의 「File System Forensic Analysis」와 「The Art of Memory Forensics」 26개 장 전체를 공부하고, 배운 내용을 통제된 실험과 직접 만든 Volatility 3 플러그인으로 옮겼습니다."
+              "en": "Worked through Carrier's File System Forensic Analysis and chapters 1–26 of The Art of Memory Forensics, then turned what I learned into controlled experiments and original Volatility 3 plugins.",
+              "ko": "Carrier의 「File System Forensic Analysis」와 「The Art of Memory Forensics」 1~26장을 공부하고, 배운 내용을 통제된 실험과 직접 만든 Volatility 3 플러그인으로 옮겼습니다."
             }
           },
           {
@@ -2041,8 +2093,8 @@
           },
           {
             "label": {
-              "en": "2026.09 – Present",
-              "ko": "2026.09 – 현재"
+              "en": "2026.08 – Present",
+              "ko": "2026.08 – 현재"
             },
             "title": {
               "en": "Forensics and security of AI agents",
@@ -2077,8 +2129,8 @@
               "ko": "스스로 증명하는 테스트"
             },
             "text": {
-              "en": "I write tests first, then plant deliberate bugs to show the tests catch them. In agent-board, 179 of 181 planted bugs are caught, and the 2 survivors are documented.",
-              "ko": "테스트를 먼저 쓰고, 일부러 버그를 심어 테스트가 잡아내는지 확인합니다. agent-board에서는 심은 버그 181개 중 179개를 잡았고, 남은 2개는 문서로 남겼습니다."
+              "en": "I write tests first, then plant deliberate bugs to show the tests catch them. In agent-board, 183 of 185 planted bugs are caught, and the 2 survivors are documented.",
+              "ko": "테스트를 먼저 쓰고, 일부러 버그를 심어 테스트가 잡아내는지 확인합니다. agent-board에서는 심은 버그 185개 중 183개를 잡았고, 남은 2개는 문서로 남겼습니다."
             }
           },
           {
@@ -2132,8 +2184,8 @@
     },
     "achievements": [
       {
-        "en": "Led a 4-person BoB 15th team as PM and lead engineer, building forensic tooling for AI coding agents; wrote 72% of the team's non-merge commits and designed the shared Neo4j provenance graph core that all four agent pipelines extend.",
-        "ko": "BoB 15기 4인 팀의 PM 겸 리드 엔지니어로 AI 코딩 에이전트 포렌식 도구 개발을 이끌었습니다. 팀 비병합 커밋의 72%를 작성했고, 네 에이전트 파이프라인이 모두 확장하는 공용 Neo4j 프로비넌스 그래프 코어를 설계했습니다."
+        "en": "Led a 4-person BoB 15th team as PM and lead engineer, building forensic tooling for AI coding agents; wrote 67% of the team's non-merge commits and designed the shared Neo4j provenance graph core that all four agent pipelines extend.",
+        "ko": "BoB 15기 4인 팀의 PM 겸 리드 엔지니어로 AI 코딩 에이전트 포렌식 도구 개발을 이끌었습니다. 팀 비병합 커밋의 67%를 작성했고, 네 에이전트 파이프라인이 모두 확장하는 공용 Neo4j 프로비넌스 그래프 코어를 설계했습니다."
       },
       {
         "en": "Reverse-engineered Google Antigravity's local artifacts (26 categories, including SQLite with compressed Protobuf blobs) and built a parser that cross-checks each session against a dozen independent records to detect tampering and recover deleted or rewound prompts.",
@@ -2144,12 +2196,12 @@
         "ko": "재사용 가능한 프레임워크와 아티팩트 파서 8종, The Sleuth Kit 기반 원본 디스크 이미지 추출로 AI 에이전트의 행위를 독립된 Windows 증거($MFT, USN 저널, 이벤트 로그, Prefetch, Amcache, BAM, SRUM)와 연계했습니다."
       },
       {
-        "en": "Built a masking layer that pseudonymizes forensic case data before it reaches outside LLMs, backed by 364 tests including planted-marker leak checks; batched writes cut case preparation on a 50k-node graph from 717 s to 63 s.",
-        "ko": "사건 데이터가 외부 LLM에 전달되기 전에 가명 처리하는 마스킹 계층을 만들고, 심어 둔 표식으로 유출을 검사하는 테스트를 포함한 364개 테스트로 검증했습니다. 일괄 쓰기로 5만 노드 그래프의 사례 준비 시간을 717초에서 63초로 줄였습니다."
+        "en": "Built a masking layer that pseudonymizes forensic case data before it reaches outside LLMs, backed by about 700 tests including planted-marker leak checks; batched writes cut the masking-table build on a 50k-node graph from 717 s to 63 s.",
+        "ko": "사건 데이터가 외부 LLM에 전달되기 전에 가명 처리하는 마스킹 계층을 만들고, 심어 둔 표식으로 유출을 검사하는 테스트를 포함한 약 700개 테스트로 검증했습니다. 일괄 쓰기로 5만 노드 그래프의 마스킹 표 생성 시간을 717초에서 63초로 줄였습니다."
       },
       {
-        "en": "Built agent-board, a containerized multi-agent CTF framework with evidence-gated findings, an allow-listing egress proxy and prompt-injection containment, backed by 1,273 tests and a 181-bug mutation-testing harness.",
-        "ko": "증거로 검증되는 발견 보드, 허용 목록 방식 egress 프록시, 프롬프트 인젝션 차단을 갖춘 컨테이너 기반 멀티 에이전트 CTF 프레임워크 agent-board를 만들고, 1,273개 테스트와 버그 181개를 심는 뮤테이션 테스트로 검증했습니다."
+        "en": "Built agent-board, a containerized multi-agent CTF framework with evidence-gated findings, an allow-listing egress proxy and prompt-injection containment, backed by 1,470 tests and a 185-bug mutation-testing harness.",
+        "ko": "증거로 검증되는 발견 보드, 허용 목록 방식 egress 프록시, 프롬프트 인젝션 차단을 갖춘 컨테이너 기반 멀티 에이전트 CTF 프레임워크 agent-board를 만들고, 1,470개 테스트와 버그 185개를 심는 뮤테이션 테스트로 검증했습니다."
       },
       {
         "en": "Built Antigravity-Rewinder, which rewinds an AI agent session or rewrites what the agent observed and then resumes it; validated against 8 real sessions and backed by 1,048 tests.",
@@ -2164,8 +2216,8 @@
         "ko": "BoB AI 에이전트 DFIR CTF(Ralphton)에서 4개 팀 중 1위를 했고, 에이전트가 참고할 풀이 지식 베이스를 만들었습니다."
       },
       {
-        "en": "Recovered data hidden in XFS metadata and recomputed its CRC32C checksums, recovered a deleted ELF from the ext4 journal, and wrote wiping-detection rules and a 9-tool dataset for a team NTFS anti-forensics detector.",
-        "ko": "XFS 메타데이터에 숨겨진 데이터를 복구하고 CRC32C 체크섬을 다시 계산했으며, ext4 저널에서 삭제된 ELF를 복구했고, 팀의 NTFS 안티 포렌식 탐지기를 위해 와이핑 탐지 규칙과 도구 9종 데이터셋을 만들었습니다."
+        "en": "Recovered data hidden in XFS metadata and recomputed its CRC32C checksums, recovered a deleted ELF from the ext4 journal, and, for a team NTFS anti-forensics detector, raised the detection rate of the USN-journal wiping rule and curated a 9-tool wiping dataset.",
+        "ko": "XFS 메타데이터에 숨겨진 데이터를 복구하고 CRC32C 체크섬을 다시 계산했으며, ext4 저널에서 삭제된 ELF를 복구했고, 팀의 NTFS 안티 포렌식 탐지기에서 USN 저널 와이핑 규칙의 탐지율을 높이고 도구 9종 와이핑 데이터셋을 정리했습니다."
       }
     ]
   }

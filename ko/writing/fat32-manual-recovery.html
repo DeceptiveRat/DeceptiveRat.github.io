@@ -14,7 +14,7 @@
   <meta property="og:title" content="FAT32에서 삭제된 파일을 직접 복구하기 — DeceptiveRat" />
   <meta property="og:description" content="복구 도구 없이 xxd로 MBR, 부트 섹터, 디렉터리 엔트리를 파싱해 삭제된 텍스트 파일과 JPEG를 복구한 과정." />
   <meta property="og:type" content="article" />
-  <meta property="og:image" content="https://deceptiverat.github.io/og.png" />
+  <meta property="og:image" content="https://deceptiverat.github.io/images/fat32-manual-recovery-og.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:locale" content="ko_KR" />
@@ -23,10 +23,12 @@
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
   <link rel="alternate" type="application/atom+xml" title="DeceptiveRat — Technical Write-ups" href="../../feed.xml" />
-  <link rel="stylesheet" href="../../style.css?v=ed5c5c45c7" />
+  <link rel="stylesheet" href="../../style.css?v=7c66630f43" />
   <script src="../../site.js?v=d11472a448" defer></script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "FAT32에서 삭제된 파일을 직접 복구하기", "description": "복구 도구 없이 xxd로 MBR, 부트 섹터, 디렉터리 엔트리를 파싱해 삭제된 텍스트 파일과 JPEG를 복구한 과정.", "url": "https://deceptiverat.github.io/ko/writing/fat32-manual-recovery.html", "inLanguage": "en", "author": {"@type": "Person", "name": "김승수", "url": "https://deceptiverat.github.io/", "sameAs": ["https://github.com/DeceptiveRat", "https://www.linkedin.com/in/%EC%8A%B9%EC%88%98-%EA%B9%80-8833362b3/"]}, "datePublished": "2026-04-09", "image": "https://deceptiverat.github.io/images/fat32-manual-recovery-og.png"}</script>
 </head>
 <body>
+  <a class="skip-link" href="#main_content">본문 바로가기</a>
   <div class="layout">
     <aside class="sidebar" aria-label="글">
       <div class="sidebar-top">
@@ -44,9 +46,10 @@
           <a href="notepad-undo-history.html" class="nav-link"><span class="nav-idx">03</span> 메모장의 Ctrl+Z 실행 취소 기록 복구</a>
           <a href="kakaotalk-credentials-memory.html" class="nav-link"><span class="nav-idx">04</span> 메모리에서 카카오톡 PC 로그인 정보 복구</a>
           <a href="keylogger-memory-triage.html" class="nav-link"><span class="nav-idx">05</span> 직접 만든 다운로더와 키로거를 메모리에서 분석하기</a>
-          <a href="fat32-manual-recovery.html" class="nav-link active"><span class="nav-idx">06</span> FAT32에서 삭제된 파일을 직접 복구하기</a>
-          <a href="digital-forensics-intro.html" class="nav-link"><span class="nav-idx">07</span> 디지털 포렌식이란?</a>
-          <a href="digital-evidence-acquisition.html" class="nav-link"><span class="nav-idx">08</span> 디지털 증거 수집</a>
+          <a href="dfir-labs-kn1ghtfl4r3.html" class="nav-link"><span class="nav-idx">06</span> 메모리 포렌식 문제 Kn1ghtfl4r3 풀이</a>
+          <a href="fat32-manual-recovery.html" class="nav-link active"><span class="nav-idx">07</span> FAT32에서 삭제된 파일을 직접 복구하기</a>
+          <a href="digital-forensics-intro.html" class="nav-link"><span class="nav-idx">08</span> 디지털 포렌식이란?</a>
+          <a href="digital-evidence-acquisition.html" class="nav-link"><span class="nav-idx">09</span> 디지털 증거 수집</a>
         </nav>
       </div>
       <div class="sidebar-bottom">
@@ -59,7 +62,7 @@
       </div>
     </aside>
 
-    <main class="content">
+    <main class="content" id="main_content">
       <article class="detail-article">
         <header class="detail-header">
           <div class="detail-top-row"><span class="section-code">파일 시스템</span><span class="post-lang">영문</span><time class="post-date" datetime="2026-04-09">2026.04.09</time><span class="read-time" data-minutes="8">읽는 데 8분</span></div>
@@ -364,7 +367,7 @@ fifth_recovered_image.jpg: JPEG image data, JFIF standard 1.02, resolution (DPI)
         </div>
       </article>
 
-      <nav class="detail-pager" aria-label="글"><a class="pager-link" href="keylogger-memory-triage.html">← 직접 만든 다운로더와 키로거를 메모리에서 분석하기</a><a class="pager-link" href="digital-forensics-intro.html">디지털 포렌식이란? →</a></nav>
+      <nav class="detail-pager" aria-label="글"><a class="pager-link" href="dfir-labs-kn1ghtfl4r3.html">← 메모리 포렌식 문제 Kn1ghtfl4r3 풀이</a><a class="pager-link" href="digital-forensics-intro.html">디지털 포렌식이란? →</a></nav>
 
       <footer class="site-footer">
         <span>deceptiverat.github.io · <a href="../about.html" class="footer-link">소개</a> · <a href="../resume.html" class="footer-link">이력서</a></span>

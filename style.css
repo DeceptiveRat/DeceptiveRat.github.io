@@ -190,6 +190,24 @@ button:focus-visible {
   outline-offset: 2px;
 }
 
+/* First link on every page with a sidebar: out of sight until the keyboard reaches it. */
+.skip-link {
+  position: absolute;
+  top: 0;
+  left: 16px;
+  z-index: 10;
+  padding: 10px 16px;
+  background: var(--surface);
+  border: 1px solid var(--accent);
+  border-top: none;
+  border-radius: 0 0 6px 6px;
+  transform: translateY(-110%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
 /* Controls that only work with JavaScript stay hidden without it. */
 html:not(.js) .js-only {
   display: none;
@@ -2105,6 +2123,7 @@ html:not(.js) .projects-grid > .project-card:last-child:nth-child(odd) {
     padding: 0 0 12px;
   }
 
+  .skip-link,
   .side-nav,
   .handle-actions,
   .filter-bar,

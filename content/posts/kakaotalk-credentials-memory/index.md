@@ -5,7 +5,7 @@ I created 5 memory dumps for this scenario.
 
 The first memory dump is named *kakaotalk_passwdlogin_keeploggedin.raw*. It was created by selecting "keep me logged in" then logging in with my email and password.
 
-![[image1_login.webp]]
+(The screenshot is omitted here because it shows the login email address.)
 
 The following is a diagram showing how the remaining 4 memory dumps were created.
 
@@ -44,25 +44,25 @@ We want to extract credentials for logging in, which means email or phone number
 Let's start with the email first. I will use *state4.raw* since it was created last and if the email is supposed to be overwritten(removed), state4 has the highest chance of it having happened.
 
 ``` sh
-$ vol -f state4.raw -q windows.vadyarascan --wide --yara-string "0101087ssk@gmail.com" --pid 8172
+$ vol -f state4.raw -q windows.vadyarascan --wide --yara-string "xxxxxxxxxx@gmail.com" --pid 8172
 [REMOVED]
 0x548eb70       8172    2026-05-05 00:02:32.000000 UTC  4420    KakaoTalk.exe   1       26      r1      $a
-30 00 31 00 30 00 31 00 30 00 38 00 37 00 73 00 0.1.0.1.0.8.7.s.
-73 00 6b 00 40 00 67 00 6d 00 61 00 69 00 6c 00 s.k.@.g.m.a.i.l.
+xx 00 xx 00 xx 00 xx 00 xx 00 xx 00 xx 00 xx 00 x.x.x.x.x.x.x.x.
+xx 00 xx 00 40 00 67 00 6d 00 61 00 69 00 6c 00 x.x.@.g.m.a.i.l.
 2e 00 63 00 6f 00 6d 00                         ..c.o.m.
 0x548f2f0       8172    2026-05-05 00:02:32.000000 UTC  4420    KakaoTalk.exe   1       26      r1      $a
-30 00 31 00 30 00 31 00 30 00 38 00 37 00 73 00 0.1.0.1.0.8.7.s.
-73 00 6b 00 40 00 67 00 6d 00 61 00 69 00 6c 00 s.k.@.g.m.a.i.l.
+xx 00 xx 00 xx 00 xx 00 xx 00 xx 00 xx 00 xx 00 x.x.x.x.x.x.x.x.
+xx 00 xx 00 40 00 67 00 6d 00 61 00 69 00 6c 00 x.x.@.g.m.a.i.l.
 2e 00 63 00 6f 00 6d 00                         ..c.o.m.
 0x4f7d600       8172    2026-05-05 00:02:32.000000 UTC  4420    KakaoTalk.exe   1       26      r1      $a
-30 00 31 00 30 00 31 00 30 00 38 00 37 00 73 00 0.1.0.1.0.8.7.s.
-73 00 6b 00 40 00 67 00 6d 00 61 00 69 00 6c 00 s.k.@.g.m.a.i.l.
+xx 00 xx 00 xx 00 xx 00 xx 00 xx 00 xx 00 xx 00 x.x.x.x.x.x.x.x.
+xx 00 xx 00 40 00 67 00 6d 00 61 00 69 00 6c 00 x.x.@.g.m.a.i.l.
 2e 00 63 00 6f 00 6d 00                         ..c.o.m.
 0x5a0e251       8172    2026-05-05 00:02:32.000000 UTC  4420    KakaoTalk.exe   1       26      r1      $a
-30 31 30 31 30 38 37 73 73 6b 40 67 6d 61 69 6c 0101087ssk@gmail
+xx xx xx xx xx xx xx xx xx xx 40 67 6d 61 69 6c xxxxxxxxxx@gmail
 2e 63 6f 6d                                     .com
 0x5a0e2cc       8172    2026-05-05 00:02:32.000000 UTC  4420    KakaoTalk.exe   1       26      r1      $a
-30 31 30 31 30 38 37 73 73 6b 40 67 6d 61 69 6c 0101087ssk@gmail
+xx xx xx xx xx xx xx xx xx xx 40 67 6d 61 69 6c xxxxxxxxxx@gmail
 2e 63 6f 6d                                     .com
 ```
 
@@ -132,19 +132,19 @@ Of course, with just 1 sample it is almost impossible to find a pattern. Time to
 
 ``` sh
 # find email address in memory
-$ vol -q -f kakaotalk_passwdlogin_keeploggedin.raw windows.vadyarascan --pid 1832 --yara-string "0101087ssk@gmail.com" --wide
+$ vol -q -f kakaotalk_passwdlogin_keeploggedin.raw windows.vadyarascan --pid 1832 --yara-string "xxxxxxxxxx@gmail.com" --wide
 [REMOVED]
 0x524c750       1832    2026-05-02 23:46:05.000000 UTC  3692    KakaoTalk.exe   1       26      r1      $a
-30 00 31 00 30 00 31 00 30 00 38 00 37 00 73 00 0.1.0.1.0.8.7.s.
-73 00 6b 00 40 00 67 00 6d 00 61 00 69 00 6c 00 s.k.@.g.m.a.i.l.
+xx 00 xx 00 xx 00 xx 00 xx 00 xx 00 xx 00 xx 00 x.x.x.x.x.x.x.x.
+xx 00 xx 00 40 00 67 00 6d 00 61 00 69 00 6c 00 x.x.@.g.m.a.i.l.
 2e 00 63 00 6f 00 6d 00                         ..c.o.m.
 0x524cb50       1832    2026-05-02 23:46:05.000000 UTC  3692    KakaoTalk.exe   1       26      r1      $a
-30 00 31 00 30 00 31 00 30 00 38 00 37 00 73 00 0.1.0.1.0.8.7.s.
-73 00 6b 00 40 00 67 00 6d 00 61 00 69 00 6c 00 s.k.@.g.m.a.i.l.
+xx 00 xx 00 xx 00 xx 00 xx 00 xx 00 xx 00 xx 00 x.x.x.x.x.x.x.x.
+xx 00 xx 00 40 00 67 00 6d 00 61 00 69 00 6c 00 x.x.@.g.m.a.i.l.
 2e 00 63 00 6f 00 6d 00                         ..c.o.m.
 0x56f0e20       1832    2026-05-02 23:46:05.000000 UTC  3692    KakaoTalk.exe   1       26      r1      $a
-30 00 31 00 30 00 31 00 30 00 38 00 37 00 73 00 0.1.0.1.0.8.7.s.
-73 00 6b 00 40 00 67 00 6d 00 61 00 69 00 6c 00 s.k.@.g.m.a.i.l.
+xx 00 xx 00 xx 00 xx 00 xx 00 xx 00 xx 00 xx 00 x.x.x.x.x.x.x.x.
+xx 00 xx 00 40 00 67 00 6d 00 61 00 69 00 6c 00 x.x.@.g.m.a.i.l.
 2e 00 63 00 6f 00 6d 00                         ..c.o.m.
 # find pointer to email address
 $ vol -f kakaotalk_passwdlogin_keeploggedin.raw -q windows.vadyarascan --yara-string "{ (50 c7 24 05 | 50 cb 24 05 | 20 0e 6f 05) }" --pid 1832
@@ -659,11 +659,11 @@ Volatility 3 Framework 2.27.0
 
 Virtual Address Pattern Number  Content type    Content
 
-0x548eb70       1       Email address   0101087ssk@gmail.com
-0x548f2f0       2       Email address   0101087ssk@gmail.com
-0x4f7ed30       3       Email address   0101087***@gmail.com
+0x548eb70       1       Email address   xxxxxxxxxx@gmail.com
+0x548f2f0       2       Email address   xxxxxxxxxx@gmail.com
+0x4f7ed30       3       Email address   xxxxxxx***@gmail.com
 0x55e0648       -       password        [PASSWORD]
-0x4f7d600       3       Email address   0101087ssk@gmail.com
+0x4f7d600       3       Email address   xxxxxxxxxx@gmail.com
 ```
 
 You can see that it only shows the email address once the password is overwritten. 
@@ -674,10 +674,10 @@ Volatility 3 Framework 2.27.0
 
 Virtual Address Pattern Number  Content type    Content
 
-0x548eb70       1       Email address   0101087ssk@gmail.com
-0x548f2f0       2       Email address   0101087ssk@gmail.com
-0x4f7ed30       3       Email address   0101087***@gmail.com
-0x4f7d600       3       Email address   0101087ssk@gmail.com
+0x548eb70       1       Email address   xxxxxxxxxx@gmail.com
+0x548f2f0       2       Email address   xxxxxxxxxx@gmail.com
+0x4f7ed30       3       Email address   xxxxxxx***@gmail.com
+0x4f7d600       3       Email address   xxxxxxxxxx@gmail.com
 ```
 
 Also, the plugin can find email addresses in memory even when the phone number is used to login to *Kakaotalk*.
@@ -688,9 +688,9 @@ Volatility 3 Framework 2.27.0
 
 Virtual Address Pattern Number  Content type    Content
 
-0x4c4bea0       3       Email address   0101087ssk@gmail.com
-0x52ad2c0       2       Email address   0101087ssk@gmail.com
-0x4c4de90       3       Email address   0101087***@gmail.com
+0x4c4bea0       3       Email address   xxxxxxxxxx@gmail.com
+0x52ad2c0       2       Email address   xxxxxxxxxx@gmail.com
+0x4c4de90       3       Email address   xxxxxxx***@gmail.com
 0x54ee4d8       -       password        [PASSWORD]
 ```
 

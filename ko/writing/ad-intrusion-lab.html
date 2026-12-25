@@ -14,7 +14,7 @@
   <meta property="og:title" content="AD 침투 실습 환경을 만들고 공격을 재구성하기 — DeceptiveRat" />
   <meta property="og:description" content="Active Directory 시나리오의 웹 서버와 사용자 PC를 만들고, 팀원이 공격한 뒤 SQL 인젝션, xp_cmdshell, 자격 증명 덤프, 유출 흔적을 디스크 이미지 3개에서 추적한 과정." />
   <meta property="og:type" content="article" />
-  <meta property="og:image" content="https://deceptiverat.github.io/og.png" />
+  <meta property="og:image" content="https://deceptiverat.github.io/images/ad-intrusion-lab-og.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:locale" content="ko_KR" />
@@ -23,10 +23,12 @@
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
   <link rel="alternate" type="application/atom+xml" title="DeceptiveRat — Technical Write-ups" href="../../feed.xml" />
-  <link rel="stylesheet" href="../../style.css?v=ed5c5c45c7" />
+  <link rel="stylesheet" href="../../style.css?v=7c66630f43" />
   <script src="../../site.js?v=d11472a448" defer></script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "AD 침투 실습 환경을 만들고 공격을 재구성하기", "description": "Active Directory 시나리오의 웹 서버와 사용자 PC를 만들고, 팀원이 공격한 뒤 SQL 인젝션, xp_cmdshell, 자격 증명 덤프, 유출 흔적을 디스크 이미지 3개에서 추적한 과정.", "url": "https://deceptiverat.github.io/ko/writing/ad-intrusion-lab.html", "inLanguage": "en", "author": {"@type": "Person", "name": "김승수", "url": "https://deceptiverat.github.io/", "sameAs": ["https://github.com/DeceptiveRat", "https://www.linkedin.com/in/%EC%8A%B9%EC%88%98-%EA%B9%80-8833362b3/"]}, "datePublished": "2026-07-25", "image": "https://deceptiverat.github.io/images/ad-intrusion-lab-og.png"}</script>
 </head>
 <body>
+  <a class="skip-link" href="#main_content">본문 바로가기</a>
   <div class="layout">
     <aside class="sidebar" aria-label="글">
       <div class="sidebar-top">
@@ -44,9 +46,10 @@
           <a href="notepad-undo-history.html" class="nav-link"><span class="nav-idx">03</span> 메모장의 Ctrl+Z 실행 취소 기록 복구</a>
           <a href="kakaotalk-credentials-memory.html" class="nav-link"><span class="nav-idx">04</span> 메모리에서 카카오톡 PC 로그인 정보 복구</a>
           <a href="keylogger-memory-triage.html" class="nav-link"><span class="nav-idx">05</span> 직접 만든 다운로더와 키로거를 메모리에서 분석하기</a>
-          <a href="fat32-manual-recovery.html" class="nav-link"><span class="nav-idx">06</span> FAT32에서 삭제된 파일을 직접 복구하기</a>
-          <a href="digital-forensics-intro.html" class="nav-link"><span class="nav-idx">07</span> 디지털 포렌식이란?</a>
-          <a href="digital-evidence-acquisition.html" class="nav-link"><span class="nav-idx">08</span> 디지털 증거 수집</a>
+          <a href="dfir-labs-kn1ghtfl4r3.html" class="nav-link"><span class="nav-idx">06</span> 메모리 포렌식 문제 Kn1ghtfl4r3 풀이</a>
+          <a href="fat32-manual-recovery.html" class="nav-link"><span class="nav-idx">07</span> FAT32에서 삭제된 파일을 직접 복구하기</a>
+          <a href="digital-forensics-intro.html" class="nav-link"><span class="nav-idx">08</span> 디지털 포렌식이란?</a>
+          <a href="digital-evidence-acquisition.html" class="nav-link"><span class="nav-idx">09</span> 디지털 증거 수집</a>
         </nav>
       </div>
       <div class="sidebar-bottom">
@@ -59,7 +62,7 @@
       </div>
     </aside>
 
-    <main class="content">
+    <main class="content" id="main_content">
       <article class="detail-article">
         <header class="detail-header">
           <div class="detail-top-row"><span class="section-code">침해 대응</span><span class="post-lang">영문</span><time class="post-date" datetime="2026-07-25">2026.07.25</time><span class="read-time" data-minutes="11">읽는 데 11분</span></div>
@@ -110,9 +113,9 @@ sudo phpenmod sqlsrv pdo_sqlsrv
 sudo systemctl restart apache2
 php -m | grep sqlsrv
 </code></pre>
-<p>Next, <em>index.php</em> and <em>index.html</em> were moved to <code>/var/www/html</code> to be hosted. <em>index.php</em> contains an intentional SQLi vulnerability. They can be found at Webserver files.</p>
+<p>Next, <em>index.php</em> and <em>index.html</em> were moved to <code>/var/www/html</code> to be hosted. <em>index.php</em> contains an intentional SQLi vulnerability. They can be found at <a href="https://github.com/DeceptiveRat/Study_Blog/blob/main/File%20System%20Forensics/Post%202%20files/Webserver%20files.md">Webserver files</a>.</p>
 <p>Other dummy html files were added to the directory as well, under directories <code>1</code>, <code>2</code>, <code>3</code>, <code>4</code>, and <code>5</code>.</p>
-<p>I also needed a webshell that the admin could use to run various commands on the webserver after logging in. This is implemented in <code>secure/webshell.php</code>. This file can be found under Webserver files.</p>
+<p>I also needed a webshell that the admin could use to run various commands on the webserver after logging in. This is implemented in <code>secure/webshell.php</code>. This file can be found under <a href="https://github.com/DeceptiveRat/Study_Blog/blob/main/File%20System%20Forensics/Post%202%20files/Webserver%20files.md">Webserver files</a>.</p>
 <p>Finally, I used <em>certbot</em> to get a certificate for <code>deceptiverat.xyz</code>, which is where I would host the webserver.</p>
 <pre><code class="language-sh">sudo snap install --classic certbot
 sudo ln -s /snap/bin/certbot /usr/local/bin/certbot
@@ -121,7 +124,7 @@ sudo certbot --apache
 <h6 id="spoofing-apache-access-logs">Spoofing Apache access logs</h6>
 <p>To keep the challenge from being too easy for the investigators, I decided to add some fake access logs. I could just create a log generator and copy and paste that log into <code>/var/log/apache2/access.log</code>, but I wanted it to be more authentic.</p>
 <p>I was thinking about how to do this when I found out I could spoof IP addresses using IP Aliasing. I created a host-only network for the webserver VM with IP range 1.1.0.0./16, which contains the attacking machine IP, created another Linux machine with multiple IPs assigned, and used a Python script to test this. Sure enough, I was able to create access logs from multiple IPs with just 1 machine.</p>
-<p>This was done by (1) assigning more IPs to the attacking machine network interface (2) adding &quot;deceptiverat.xyz&quot; to <code>/etc/hosts</code> with IP <code>1.1.0.4</code> (3) using a python script to create and send spoofed packets. The shell command for assigning more IPs and the Python script can be found at Webserver files.</p>
+<p>This was done by (1) assigning more IPs to the attacking machine network interface (2) adding &quot;deceptiverat.xyz&quot; to <code>/etc/hosts</code> with IP <code>1.1.0.4</code> (3) using a python script to create and send spoofed packets. The shell command for assigning more IPs and the Python script can be found at <a href="https://github.com/DeceptiveRat/Study_Blog/blob/main/File%20System%20Forensics/Post%202%20files/Webserver%20files.md">Webserver files</a>.</p>
 <p>Unfortunately, this meant I had to disconnect the webserver from the Internet (because it would have to be connected to the host-only network) when I wanted to add benign logs, but I figured we could pause the attack every once in a while to add benign logs.</p>
 <p>Another unfortunate consequence of this method was that changing the network interface of the webserver generated logs as well:</p>
 <ul>

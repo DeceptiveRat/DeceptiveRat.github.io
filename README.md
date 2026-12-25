@@ -13,13 +13,13 @@ All page text, in English and Korean, lives in one file: `content/site.json`. Th
 Setup, once: `python3 -m pip install -r requirements-dev.txt` (tested on Python 3.14).
 
 1. Edit `content/site.json`. Any text value can be a plain string (same in both languages) or `{"en": "...", "ko": "..."}`.
-2. Run `python3 build.py`. It validates the content first; on an error it names the failing field (for example `projects[2].subtitle.ko`) and writes nothing. It also writes `sitemap.xml` and `robots.txt`.
+2. Run `python3 build.py`. It validates the content first; on an error it names the failing field (for example `projects[2].subtitle.ko`) and writes nothing. It also stops if a page or a post would show the address in `site.email`, as text or in a hex dump; it cannot read images, so check screenshots yourself. It writes `sitemap.xml` and `robots.txt`.
 3. Run the tests: `python3 -m pytest`.
 4. Commit the content change together with the regenerated files. The GitHub Actions check (`.github/workflows/check.yml`) fails if you forget to rebuild, or if a test fails.
 
 Generated (do not edit): `index.html`, `about.html`, `resume.html`, `writing.html`, `feed.xml`, `404.html`, `project.html`, `sitemap.xml`, `robots.txt`, `projects/`, `ko/`, `writing/`, `images/`. The build deletes and rebuilds those four folders and the optional top-level pages (`about.html`, `resume.html`, `writing.html`, `feed.xml`) every time.
 
-Hand-edited: `style.css`, `site.js`, `favicon.svg`, `og.png`, `fonts/`, `content/`, `build.py`, `import_posts.py`, `tests/`.
+Hand-edited: `style.css`, `site.js`, `favicon.svg`, `og.png`, `fonts/`, `content/`, `build.py`, `import_posts.py`, `draw_previews.py`, `tests/`.
 
 ### Posts
 
@@ -30,6 +30,7 @@ A Writing entry with a `slug` is published as a page from `content/posts/<slug>/
 - Long posts get a table of contents automatically, and code blocks in a programming language are syntax-highlighted.
 - A Writing entry can have a `date` (`YYYY-MM-DD`, a real date). It is shown on the lists and the post page, and dated entries go into the Atom feed `feed.xml`, newest first. Published posts also show a reading time: the words outside code blocks divided by 200, rounded up.
 - `site.writingOnHome` (a number) shows only the first N entries on the home page, with a link to `writing.html`, which lists every entry with a topic filter. Leave it out to show everything on the home page (and build no `writing.html`).
+- Link preview: `"ogImage": "<slug>-og.png"` on a Writing entry is the picture shown when the post is shared. `python3 draw_previews.py` draws it in `content/images/` from the post's title and topic (needs Inkscape); run it again after changing either one, then rebuild. It only draws files with that exact name, so a picture you made yourself is safe under any other name.
 - To add one new post without re-importing the others, add it to the manifest and import a one-entry copy of the manifest (see `import_posts.import_posts`).
 
 ### Projects
