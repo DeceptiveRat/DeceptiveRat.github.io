@@ -1684,7 +1684,8 @@
       },
       "url": "https://github.com/DeceptiveRat/Study_Blog/blob/main/File%20System%20Forensics/Post%202%20-%20attacking%20AD%20environment.md",
       "slug": "ad-intrusion-lab",
-      "date": "2026-07-25"
+      "date": "2026-07-25",
+      "ogImage": "ad-intrusion-lab-og.png"
     },
     {
       "topic": {
@@ -1702,7 +1703,8 @@
       },
       "url": "https://github.com/DeceptiveRat/Study_Blog/blob/main/Memory%20Forensics/Post%202%20-%20Notepad%20contents.md",
       "slug": "notepad-memory",
-      "date": "2026-04-24"
+      "date": "2026-04-24",
+      "ogImage": "notepad-memory-og.png"
     },
     {
       "topic": {
@@ -1720,7 +1722,8 @@
       },
       "url": "https://github.com/DeceptiveRat/Study_Blog/blob/main/Memory%20Forensics/Post%203%20-%20Notepad%20contents%202.md",
       "slug": "notepad-undo-history",
-      "date": "2026-05-04"
+      "date": "2026-05-04",
+      "ogImage": "notepad-undo-history-og.png"
     },
     {
       "topic": {
@@ -1738,7 +1741,8 @@
       },
       "url": "https://github.com/DeceptiveRat/Study_Blog/blob/main/Memory%20Forensics/Post%204%20-%20Kakaotalk.md",
       "slug": "kakaotalk-credentials-memory",
-      "date": "2026-05-05"
+      "date": "2026-05-05",
+      "ogImage": "kakaotalk-credentials-memory-og.png"
     },
     {
       "topic": {
@@ -1756,7 +1760,8 @@
       },
       "url": "https://github.com/DeceptiveRat/Study_Blog/blob/main/Memory%20Forensics/Post%201%20-%20downloader%20and%20keylogger.md",
       "slug": "keylogger-memory-triage",
-      "date": "2026-04-08"
+      "date": "2026-04-08",
+      "ogImage": "keylogger-memory-triage-og.png"
     },
     {
       "topic": {
@@ -1774,7 +1779,8 @@
       },
       "url": "https://github.com/DeceptiveRat/Study_Blog/blob/main/Writeups/DFIR-LABS/2.%20kn1ghtfl4r3/Solution.md",
       "slug": "dfir-labs-kn1ghtfl4r3",
-      "date": "2026-04-21"
+      "date": "2026-04-21",
+      "ogImage": "dfir-labs-kn1ghtfl4r3-og.png"
     },
     {
       "topic": {
@@ -1792,7 +1798,8 @@
       },
       "url": "https://github.com/DeceptiveRat/Study_Blog/blob/main/File%20System%20Forensics/Post%201%20-%20recovering%20deleted%20data%20from%20FAT%20file%20system.md",
       "slug": "fat32-manual-recovery",
-      "date": "2026-04-09"
+      "date": "2026-04-09",
+      "ogImage": "fat32-manual-recovery-og.png"
     },
     {
       "topic": {
@@ -1810,7 +1817,8 @@
       },
       "url": "https://github.com/DeceptiveRat/Study_Blog/blob/main/%ED%95%9C%EA%B5%AD%EC%96%B4_%EC%9E%90%EB%A3%8C/%EC%9E%90%EB%A3%8C%201%20-%20%EB%94%94%EC%A7%80%ED%84%B8%20%ED%8F%AC%EB%A0%8C%EC%8B%9D%EC%9D%B4%EB%9E%80%3F.md",
       "slug": "digital-forensics-intro",
-      "date": "2026-05-26"
+      "date": "2026-05-26",
+      "ogImage": "digital-forensics-intro-og.png"
     },
     {
       "topic": {
@@ -1828,7 +1836,8 @@
       },
       "url": "https://github.com/DeceptiveRat/Study_Blog/blob/main/%ED%95%9C%EA%B5%AD%EC%96%B4_%EC%9E%90%EB%A3%8C/%EC%9E%90%EB%A3%8C%202%20-%20%EB%94%94%EC%A7%80%ED%84%B8%20%EC%A6%9D%EA%B1%B0%20%EC%88%98%EC%A7%91.md",
       "slug": "digital-evidence-acquisition",
-      "date": "2026-05-26"
+      "date": "2026-05-26",
+      "ogImage": "digital-evidence-acquisition-og.png"
     }
   ],
   "capabilities": [

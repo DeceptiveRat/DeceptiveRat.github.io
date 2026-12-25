@@ -2417,3 +2417,473 @@ def test_contribution_items_round_trip_in_order(items):
         out.mkdir()
         build_site(write_content(tmp, make_content(projects=[make_project("alpha", contribution={"mine": items})])), out)
         assert contribution_columns(read_page(out / "projects/alpha.html")) == [(["mine"], ["My part"], items)]
+
+
+# ---------------------------------------------------------------------------
+# Address check, skip link, structured data, link previews of posts
+#
+# Specification:
+# - The build fails, and writes nothing, when a page or the Markdown copy of a
+#   published post shows site.email, either
+#   - written out: in any letter case, percent-encoded, with character
+#     references, or with a dot or \x00 after each letter (UTF-16), or
+#   - as hex bytes, at least up to the @, in UTF-8 or UTF-16: one long number,
+#     separate bytes, or rows of a hex dump, wherever the rows break. A dump
+#     whose hex column is masked but whose text column is not counts too.
+#   ContentError.path is the page, or posts/<slug>/index.md when only the copy
+#   shows it. Masked dumps and other addresses do not stop the build.
+# - Every page with a sidebar starts with a link, in the page's language, that
+#   skips to its <main>. The résumé, 404.html and project.html have none.
+# - Both home pages carry one JSON-LD block about the site's owner, and both
+#   pages of a post one about the post. No other page has any.
+# - writing[i].ogImage (optional) names a PNG in images/, used as the link
+#   preview of the post and as the image in its JSON-LD. It needs a slug.
+# - draw_previews(content_file, images_root, render) draws <slug>-og.png for
+#   each writing entry whose ogImage is exactly that name: 1200x630, with the
+#   site's handle and the post's title and topic in the post's language. All
+#   words of the title appear, in order and inside the frame. A title that is
+#   invalid or cannot fit raises ContentError at its path, and nothing is drawn.
+# ---------------------------------------------------------------------------
+
+from draw_previews import draw_previews
+
+ADDRESS = {"user": "kim.fe-01", "domain": "mail.example.com"}
+WRITTEN_OUT = "kim.fe-01@mail.example.com"
+
+
+def printable(data):
+    return "".join(chr(b) if 32 <= b < 127 else "." for b in data)
+
+
+def dump_rows(data, width, line):
+    return "\n".join(line(at, data[at : at + width]) for at in range(0, len(data), width))
+
+
+# Independent oracle: how common tools print bytes.
+DUMPS = {
+    "volatility": lambda data: dump_rows(data, 16, lambda at, row: f"{row.hex(' '):<47} {printable(row)}"),
+    "xxd": lambda data: dump_rows(data, 16, lambda at, row: f"{at:08x}: {row.hex(' ', -2):<39}  {printable(row)}"),
+    "xxd -p": lambda data: dump_rows(data, 30, lambda at, row: row.hex()),
+    "hexdump -C": lambda data: dump_rows(
+        data, 16, lambda at, row: f"{at:08x}  {row[:8].hex(' '):<23}  {row[8:].hex(' '):<23}  |{printable(row)}|"
+    ),
+    "windbg db": lambda data: dump_rows(
+        data, 16, lambda at, row: f"00007ff6`{at:08x}  {row[:8].hex(' '):<23}-{row[8:].hex(' '):<23}  {printable(row)}"
+    ),
+    "eight bytes a row": lambda data: dump_rows(data, 8, lambda at, row: f"{at:04X}  {row.hex(' ').upper():<23} {printable(row)}"),
+    "gdb x/8xb": lambda data: dump_rows(data, 8, lambda at, row: f"0x7ffe{at:08x}:\t" + "\t".join(f"0x{b:02x}" for b in row)),
+    "yara match on one line": lambda data: f"0x548eb70\t8172\tapp.exe\tr1\t$a\t{data.hex(' ')}",
+    "C array": lambda data: "{" + ", ".join(f"0x{b:02x}" for b in data) + "}",
+    "escaped bytes": lambda data: "".join(f"\\x{b:02x}" for b in data),
+    "hex column masked": lambda data: dump_rows(
+        data, 16, lambda at, row: f"{at:08x}  {' '.join('xx' for _ in row):<47}  |{printable(row)}|"
+    ),
+}
+
+
+def build_result(directory, body="text", email=ADDRESS, **overrides):
+    """(ContentError path or None, whether files were written) for a site with one post."""
+    make_post_dir(directory, "post", body)
+    content = make_content(**{"writing": [writing_entry("Post", slug="post")], **overrides})
+    content["site"]["email"] = email
+    out = directory / "out"
+    out.mkdir(exist_ok=True)
+    path = None
+    try:
+        build_site(write_content(directory, content), out)
+    except ContentError as exc:
+        path = exc.path
+    return path, file_set(out) != set()
+
+
+def code_block(text, info=""):
+    return f"```{info}\n{text}\n```"
+
+
+@pytest.mark.parametrize("layout", DUMPS)
+def test_address_in_a_dump_stops_the_build_wherever_the_rows_break(tmp_path, layout):
+    results = {}
+    for encoding in ("utf-8", "utf-16-le"):
+        for start in range(17):
+            data = bytes(range(0x61, 0x61 + start)) + WRITTEN_OUT.encode(encoding) + b"\x00\x00tail"
+            results[encoding, start] = build_result(tmp_path, code_block(DUMPS[layout](data)))
+    assert results == {key: ("writing/post.html", False) for key in results}
+
+
+# The data around the address has none of its letters, which could stand in for the masked ones.
+OTHER_BYTES = st.lists(st.sampled_from([b for b in range(256) if chr(b).lower() not in ADDRESS["user"]]), max_size=40).map(bytes)
+
+
+@settings(max_examples=60, deadline=None, suppress_health_check=[HealthCheck.too_slow])
+@given(
+    layout=st.sampled_from(sorted(DUMPS)),
+    encoding=st.sampled_from(["utf-8", "utf-16-le", "utf-16-be"]),
+    before=OTHER_BYTES,
+    after=OTHER_BYTES,
+    kept=st.integers(0, len(ADDRESS["user"]) - 1),
+)
+def test_masking_the_end_of_the_name_in_a_dump_lets_the_build_pass(layout, encoding, before, after, kept):
+    masked = WRITTEN_OUT[:kept] + "x" * (len(ADDRESS["user"]) - kept) + "@" + ADDRESS["domain"]
+    results = []
+    for text in (WRITTEN_OUT, masked):
+        with tempfile.TemporaryDirectory() as tmp:
+            results.append(build_result(Path(tmp), code_block(DUMPS[layout](before + text.encode(encoding) + after))))
+    assert results == [("writing/post.html", False), (None, True)]
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        WRITTEN_OUT,
+        "Kim.FE-01@Mail.Example.COM",
+        "[write](https://example.com/?to=kim.fe-01%40mail.example.com)",
+        "kim.fe-01&#64;mail.example.com",
+        "**kim.fe-01**@mail.example.com",
+        ".".join(WRITTEN_OUT),
+        code_block("b'" + "\\x00".join(WRITTEN_OUT) + "'"),
+        code_block(f"id:{WRITTEN_OUT[:12]}\nrow2 {WRITTEN_OUT[12:]}"),
+        code_block(WRITTEN_OUT[:10].encode().hex(" ")),
+        code_block("char a[] = {" + ", ".join(f"0x{b:02x}" for b in WRITTEN_OUT.encode()) + "};", info="c"),
+        f"[{WRITTEN_OUT}](https://example.com/)",
+    ],
+)
+def test_address_in_a_post_stops_the_build_in_every_spelling(tmp_path, body):
+    assert build_result(tmp_path, body) == ("writing/post.html", False)
+
+
+def test_address_with_a_character_that_html_escapes_stops_the_build(tmp_path):
+    assert build_result(tmp_path, "r&d@mail.example.com", email={"user": "r&d", "domain": "mail.example.com"}) == ("writing/post.html", False)
+
+
+@pytest.mark.parametrize(
+    "overrides, expected_path",
+    [
+        ({"profile": [{"label": "Mail", "text": WRITTEN_OUT}]}, "index.html"),
+        ({"profile": [{"label": "Mail", "text": {"en": "hidden", "ko": WRITTEN_OUT}}]}, "ko/index.html"),
+        ({"projects": [make_project("alpha", sections=[{"heading": "H", "bullets": [WRITTEN_OUT]}])]}, "projects/alpha.html"),
+        ({"about": {"title": "About", "sections": [{"heading": "H", "items": [{"title": "T", "text": WRITTEN_OUT}]}]}}, "about.html"),
+        ({"resume": {"summary": WRITTEN_OUT, "achievements": ["A"]}}, "resume.html"),
+    ],
+)
+def test_address_in_the_content_file_stops_the_build_at_the_page_that_shows_it(tmp_path, overrides, expected_path):
+    assert build_result(tmp_path, **overrides) == (expected_path, False)
+
+
+def test_address_hidden_by_trimming_is_still_found_in_the_post_copy(tmp_path):
+    lines = [f"line {i}" for i in range(80)]
+    lines[40] = WRITTEN_OUT
+    assert build_result(tmp_path, code_block("\n".join(lines))) == ("posts/post/index.md", False)
+
+
+@pytest.mark.parametrize(
+    "body, email",
+    [
+        ("kim.fe-01 and mail.example.com", ADDRESS),
+        ("im.fe-01@mail.example.com", ADDRESS),
+        ("kim.fe-01@mail.example.org", ADDRESS),
+        ("kim\nalice.fe-01@mail.example.com", ADDRESS),
+        (code_block(DUMPS["volatility"](b"xxx.xx-xx@mail.example.com")), ADDRESS),
+        (code_block("6b 69 6d 2e 66 65 2d 30 31"), ADDRESS),
+        ("kkim@mail.example.com", {"user": "k+im", "domain": "mail.example.com"}),
+        ("text", {"user": "straße", "domain": "mail.example.com"}),
+    ],
+)
+def test_text_that_only_resembles_the_address_does_not_stop_the_build(tmp_path, body, email):
+    assert build_result(tmp_path, body, email=email) == (None, True)
+
+
+def test_a_refused_address_leaves_the_existing_site_untouched(tmp_path):
+    make_post_dir(tmp_path, "post", "text")
+    content = make_content(writing=[writing_entry("Post", slug="post")])
+    out = build_minimal(tmp_path, content)
+    before = snapshot(out)
+    content["projects"][1]["summary"] = "write to a@b.com"
+    with pytest.raises(ContentError) as info:
+        build_site(write_content(tmp_path, content), out)
+    assert (info.value.path, snapshot(out)) == ("index.html", before)
+
+
+def full_site(tmp_path, body="text", **post_fields):
+    """A site with every kind of page. Its one post can be given a body and extra fields."""
+    make_post_dir(tmp_path, "post", body)
+    writing = [{**writing_entry("Post", slug="post"), **post_fields}, writing_entry("Two")]
+    content = make_content(writing=writing, about=ABOUT, resume=RESUME)
+    content["site"]["writingOnHome"] = 1
+    return build_minimal(tmp_path, content)
+
+
+NO_SIDEBAR = {"404.html", "project.html", "resume.html", "ko/resume.html"}
+HOME_AND_POST = {"index.html", "ko/index.html", "writing/post.html", "ko/writing/post.html"}
+
+
+def pages_of(out):
+    return {p.relative_to(out).as_posix(): read_page(p) for p in html_pages(out)}
+
+
+def skip_links(page):
+    """For each skip link: (its place among the page's links, its text, the tags with the id it points to)."""
+    return [
+        (i, a.text, [el.tag for el in page.elements if "#" + el.attrs.get("id", "") == a.attrs["href"]])
+        for i, a in enumerate(page.find("a"))
+        if has_class(a, "skip-link")
+    ]
+
+
+def test_every_page_with_a_sidebar_starts_with_a_link_to_its_content(tmp_path):
+    pages = pages_of(full_site(tmp_path, "# main_content\n\n## Main content\n\ntext"))
+    expected = {
+        rel: [] if rel in NO_SIDEBAR else [(0, "본문 바로가기" if rel.startswith("ko/") else "Skip to content", ["main"])]
+        for rel in pages
+    }
+    assert ({rel: skip_links(page) for rel, page in pages.items()}, len(pages)) == (expected, 16)
+
+
+def json_ld(page):
+    return [json.loads(el.text) for el in page.find("script", type="application/ld+json")]
+
+
+def owner(name):
+    return {
+        "@type": "Person",
+        "name": name,
+        "url": "https://example.github.io/",
+        "sameAs": ["https://github.com/x", "https://www.linkedin.com/in/x/"],
+    }
+
+
+def test_home_and_post_pages_describe_themselves_to_search_engines(tmp_path):
+    title, desc = {"en": "Post EN", "ko": "글"}, {"en": "About it", "ko": "설명"}
+    pages = pages_of(full_site(tmp_path, title=title, desc=desc, postLang="ko", date="2026-04-24"))
+    context = {"@context": "https://schema.org"}
+    post = {**context, "@type": "BlogPosting", "inLanguage": "ko", "datePublished": "2026-04-24"}
+    assert {rel: json_ld(page) for rel, page in pages.items()} == {
+        **{rel: [] for rel in set(pages) - HOME_AND_POST},
+        "index.html": [{**context, **owner("Name"), "description": "Description"}],
+        "ko/index.html": [{**context, **owner("이름"), "description": "Description"}],
+        "writing/post.html": [
+            {**post, "headline": "Post EN", "description": "About it", "url": "https://example.github.io/writing/post.html", "author": owner("Name")}
+        ],
+        "ko/writing/post.html": [
+            {**post, "headline": "글", "description": "설명", "url": "https://example.github.io/ko/writing/post.html", "author": owner("이름")}
+        ],
+    }
+
+
+def test_structured_data_leaves_out_what_the_content_does_not_have(tmp_path):
+    make_post_dir(tmp_path, "post", "text")
+    content = make_content(writing=[writing_entry("Post", slug="post")])
+    content["site"]["linkedin"] = None
+    out = build_minimal(tmp_path, content)
+    (home,), (post,) = (json_ld(read_page(out / rel)) for rel in ("index.html", "writing/post.html"))
+    assert (home["sameAs"], post["author"]["sameAs"], sorted(post)) == (
+        ["https://github.com/x"],
+        ["https://github.com/x"],
+        ["@context", "@type", "author", "description", "headline", "inLanguage", "url"],
+    )
+
+
+@pytest.mark.parametrize(
+    "text", HOSTILE_BUT_VALID + [" outer spaces ", "</script><script>alert(1)</script>", "<!-- <script>", "a" + chr(0x2028) + "b \\" "u003c"]
+)
+def test_structured_data_cannot_end_its_script_element(tmp_path, text):
+    make_post_dir(tmp_path, "post", "text")
+    content = make_content(writing=[{**writing_entry("Post", slug="post"), "title": text, "desc": text}])
+    content["site"].update(name=text, description=text)
+    out = build_minimal(tmp_path, content)
+    observed = {}
+    for rel in ("index.html", "writing/post.html"):
+        page = read_page(out / rel)
+        (block,) = page.find("script", type="application/ld+json")
+        data = json.loads(block.text)
+        scripts = [el.attrs.get("type", el.attrs.get("src", "inline")) for el in page.find("script")]
+        observed[rel] = (data.get("name", data.get("headline")), data["description"], set("<>&") & set(block.text), scripts)
+    assert observed == {
+        "index.html": (text, text, set(), ["inline", "site.js", "application/ld+json"]),
+        "writing/post.html": (text, text, set(), ["inline", "../site.js", "application/ld+json"]),
+    }
+
+
+@settings(max_examples=30, deadline=None, suppress_health_check=[HealthCheck.too_slow])
+@given(title=TEXT, desc=TEXT)
+def test_structured_data_text_round_trips(title, desc):
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        make_post_dir(tmp, "post", "text")
+        out = build_minimal(tmp, make_content(writing=[{**writing_entry("Post", slug="post"), "title": title, "desc": desc}]))
+        assert [(d["headline"], d["description"]) for d in json_ld(read_page(out / "writing/post.html"))] == [(title, desc)]
+
+
+def test_post_link_preview_uses_its_own_png(tmp_path):
+    images = tmp_path / "images"
+    images.mkdir()
+    preview = png_bytes(1200, 628)
+    (images / "post-og.png").write_bytes(preview)
+    (images / "unused.png").write_bytes(png_bytes(1, 1))
+    out = full_site(tmp_path, ogImage="post-og.png")
+    url = "https://example.github.io/images/post-og.png"
+    own = {"og:image": url, "og:image:width": "1200", "og:image:height": "628"}
+    default = {"og:image": "https://example.github.io/og.png", "og:image:width": "1200", "og:image:height": "630"}
+    pages = pages_of(out)
+    posts = {"writing/post.html", "ko/writing/post.html"}
+    observed = (
+        {rel: og_image_meta(page) for rel, page in pages.items()},
+        {rel: [d.get("image") for d in json_ld(page)] for rel, page in pages.items() if rel in HOME_AND_POST},
+        {p: data for p, data in snapshot(out).items() if p.startswith("images/")},
+    )
+    assert observed == (
+        {**{rel: own if rel in posts else default for rel in pages}, "project.html": {}},
+        {rel: [url if rel in posts else None] for rel in HOME_AND_POST},
+        {"images/post-og.png": preview},
+    )
+
+
+@pytest.mark.parametrize(
+    "fields, files",
+    [
+        ({"ogImage": "missing.png"}, {}),
+        ({"ogImage": "a.webp"}, {"a.webp": webp_bytes("VP8X", 1200, 630)}),
+        ({"ogImage": "a.png"}, {"a.png": b"not a png"}),
+        ({"ogImage": "a.png"}, {"a.png": png_bytes(1200, 630)[:20]}),
+        ({"ogImage": "../site.png"}, {}),
+        ({"ogImage": ""}, {}),
+        ({"ogImage": 7}, {}),
+        ({"ogImage": "a.png", "slug": MISSING}, {"a.png": png_bytes(1200, 630)}),
+    ],
+)
+def test_bad_post_link_previews_are_rejected(tmp_path, fields, files):
+    (tmp_path / "images").mkdir()
+    for name, data in files.items():
+        (tmp_path / "images" / name).write_bytes(data)
+    entry = {key: value for key, value in {**writing_entry("Post", slug="post"), **fields}.items() if value is not MISSING}
+    assert build_result(tmp_path, writing=[entry]) == ("writing[0].ogImage", False)
+
+
+def test_every_link_preview_of_the_real_site_exists(real_site):
+    base = json.loads(REAL_CONTENT.read_text(encoding="utf-8"))["site"]["url"] + "/"
+    missing = {}
+    for rel, page in pages_of(real_site).items():
+        for meta in page.find("meta", property="og:image"):
+            target = real_site / meta.attrs["content"].removeprefix(base)
+            if not target.is_file() or target.read_bytes()[:8] != b"\x89PNG\r\n\x1a\n":
+                missing[rel] = meta.attrs["content"]
+    assert missing == {}
+
+
+# Independent oracle: the letter widths of Helvetica Bold, which Liberation Sans Bold copies, per 1000 units of font size.
+LETTER_WIDTHS = {
+    ch: width
+    for width, chars in {
+        238: "'", 278: " ,./I\\ijl", 280: "|", 333: "!()-:;[]`ft", 389: "*r{}", 474: '"', 500: "z",
+        556: "#$0123456789J_aceksvxy", 584: "+<=>^~", 611: "?FLTZbdghnopqu", 667: "EPSVXY", 722: "&ABCDHKNRU",
+        778: "GOQw", 833: "M", 889: "%m", 944: "W", 975: "@",
+    }.items()
+    for ch in chars
+}
+SVG = "{http://www.w3.org/2000/svg}"
+
+
+def draw(directory, *entries):
+    """(returned names, {file name: SVG}) from draw_previews with a renderer that just saves the SVG."""
+    images = directory / "images"
+    images.mkdir(exist_ok=True)
+    content_file = write_content(directory, make_content(writing=list(entries)))
+    names = draw_previews(content_file, images, lambda svg, path: Path(path).write_text(svg, encoding="utf-8"))
+    return names, {p.name: p.read_text(encoding="utf-8") for p in images.iterdir()}
+
+
+def picture(svg):
+    """(size, [(y, small text)], the title's font size, [(x, y, line)] of the title)."""
+    root = ET.fromstring(svg)
+    (title,) = [el for el in root.iter(f"{SVG}text") if list(el)]
+    lines = [(float(el.get("x")), float(el.get("y")), el.text) for el in title]
+    small = [(float(el.get("y")), el.text) for el in root.iter(f"{SVG}text") if not list(el)]
+    return (root.get("width"), root.get("height")), small, float(title.get("font-size")), lines
+
+
+def post_entry(slug, **fields):
+    return {**writing_entry(slug, slug=slug), "ogImage": f"{slug}-og.png", **fields}
+
+
+def test_previews_are_drawn_only_under_the_name_of_their_post(tmp_path):
+    (tmp_path / "images").mkdir()
+    (tmp_path / "images" / "mine.png").write_text("hand-made", encoding="utf-8")
+    names, files = draw(
+        tmp_path,
+        post_entry("one", title={"en": "Title one", "ko": "제목 하나"}, topic={"en": "DISK", "ko": "디스크"}),
+        post_entry("two", ogImage="mine.png"),
+        writing_entry("three", slug="three"),
+        {**writing_entry("four"), "ogImage": "None-og.png"},
+        post_entry("five", title={"en": "Title five", "ko": "제목 다섯"}, topic={"en": "DISK", "ko": "디스크"}, postLang="ko"),
+    )
+    texts = {}
+    for name in names:
+        size, small, _, lines = picture(files[name])
+        texts[name] = (size, [text for _, text in small], [line for _, _, line in lines])
+    assert (texts, sorted(files), files["mine.png"]) == (
+        {
+            "one-og.png": (("1200", "630"), ["example.github.io", "DISK"], ["Title one"]),
+            "five-og.png": (("1200", "630"), ["example.github.io", "디스크"], ["제목 다섯"]),
+        },
+        ["five-og.png", "mine.png", "one-og.png"],
+        "hand-made",
+    )
+
+
+# At most 15 words of 16 letters: at the smallest size a line holds two of the widest, and ten lines fit.
+WORDS = st.lists(st.text(alphabet=sorted(LETTER_WIDTHS.keys() - {" "}), min_size=1, max_size=16), min_size=1, max_size=15).map(" ".join)
+
+
+@settings(max_examples=150, deadline=None, suppress_health_check=[HealthCheck.too_slow])
+@given(title=st.one_of(WORDS, XML_TEXT))
+def test_preview_shows_the_whole_title_inside_the_frame(title):
+    with tempfile.TemporaryDirectory() as tmp:
+        _, files = draw(Path(tmp), post_entry("post", title=title))
+    _, small, size, lines = picture(files["post-og.png"])
+    (above, _), (below, _) = sorted(small)
+    right_edge = max(x + size * sum(LETTER_WIDTHS.get(ch, 1000) for ch in line) / 1000 for x, _, line in lines)
+    baselines = [y for _, y, _ in lines]
+    assert (
+        " ".join(line for _, _, line in lines).split(),
+        right_edge <= 1160,  # the frame around the picture
+        baselines[0] - size >= above,
+        baselines[-1] + 0.25 * size <= below - 30,
+        [b for a, b in zip(baselines, baselines[1:]) if b - a < size],
+    ) == (title.split(), True, True, True, [])
+
+
+@pytest.mark.parametrize(
+    "title, lines",
+    [
+        ("Short", ["Short"]),
+        ("aaaa aaaa aaaa aaaa aaaa aaaa", ["aaaa aaaa aaaa", "aaaa aaaa aaaa"]),
+        ("Recovering unsaved Notepad text from Windows memory", ["Recovering unsaved", "Notepad text from", "Windows memory"]),
+    ],
+)
+def test_preview_titles_are_large_and_break_evenly(tmp_path, title, lines):
+    _, files = draw(tmp_path, post_entry("post", title=title))
+    _, _, size, drawn = picture(files["post-og.png"])
+    assert (size, [line for _, _, line in drawn]) == (80, lines)
+
+
+@pytest.mark.parametrize(
+    "title, expected_path",
+    [
+        ("w" * 60, "writing[1].title"),
+        ("word " * 400, "writing[1].title"),
+        ("", "writing[1].title"),
+        ("   ", "writing[1].title"),
+        ("a\x00b", "writing[1].title"),
+        ({"en": "only English"}, "writing[1].title.ko"),
+    ],
+)
+def test_a_title_that_cannot_be_drawn_fails_before_anything_is_drawn(tmp_path, title, expected_path):
+    with pytest.raises(ContentError) as info:
+        draw(tmp_path, post_entry("good"), post_entry("bad", title=title))
+    assert (info.value.path, file_set(tmp_path / "images")) == (expected_path, set())
+
+
+@pytest.mark.parametrize("text", HOSTILE_BUT_VALID)
+def test_preview_text_is_escaped(tmp_path, text):
+    _, files = draw(tmp_path, post_entry("post", title=text, topic=text))
+    _, small, _, lines = picture(files["post-og.png"])
+    assert (sorted(t for _, t in small), " ".join(line for _, _, line in lines)) == (sorted(["example.github.io", text]), text)
